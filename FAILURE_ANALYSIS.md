@@ -43,14 +43,25 @@ Cross-cutting observations:
   guardrail (`require_sql_evidence`) rejects answers that have no successful
   query behind them.
 
-## Final configuration: 27/28 dev (96.4%), 12/13 test (92.3%)
+## Final configuration: dev 27/28 (96.4%) / 28/28 (100%) across two greedy runs; test 12/13 (92.3%)
+
+Two reruns of the identical frozen v7 configuration (greedy, same prompt):
+
+| run | dev | dev strict | test | test strict |
+|---|---|---|---|---|
+| first | 27/28 (96.4%; dev-25 failed) | 25/28 (89.3%) | 12/13 (92.3%) | 12/13 (92.3%) |
+| second (latest) | **28/28 (100%)** | 26/28 (92.9%) | 12/13 (92.3%) | 11/13 (84.6%; test-06 unrounded 1.9604) |
+
+`dev-25` is borderline: the same prompt fails it in one greedy run and passes it
+in the next; `test-02` fails in both runs. Token accounting was added in the
+second run only (mean 9,096 input / 160 output tokens on dev; 9,232 / 163 on test).
 
 Remaining failures:
 
 | case | split | symptom | diagnosis |
 |---|---|---|---|
-| dev-25 | dev | `AVG(quantity * unit_price) GROUP BY country` | averaged line revenue instead of per-invoice totals; two-level aggregation not planned |
-| test-02 | test | `ROUND(AVG(quantity * unit_price), 2)` | same family: "average invoice value" answered as average line value |
+| dev-25 | dev (borderline) | `AVG(quantity * unit_price) GROUP BY country` | averaged line revenue instead of per-invoice totals; failed in run 1, passed in run 2 |
+| test-02 | test (stable) | `ROUND(AVG(quantity * unit_price), 2)` | same family: "average invoice value" answered as average line value |
 
 Both residual failures are the same missing skill: **compute per-invoice
 totals first, then aggregate those totals**. The agent passed a harder variant
@@ -76,3 +87,13 @@ stated the correct number in prose. One baseline failure (`dev-15`) showed a
 prose answer that contradicted its own SQL result (`4` = Thursday, answer said
 Friday), which is why the report keeps both the SQL trace and the final answer.
 Execution accuracy alone would not catch that kind of prose error.
+
+
+## Optional retrieval layer (2026-12-26)
+
+The BM25 knowledge layer retrieves the right business-definition note with
+hit@1 93.3%, hit@3 100% (MRR 0.967) on 15 queries. Wiring it into the agent as
+a fourth tool (`--with-knowledge`) scored dev 24/28 (85.7%) — worse than 28/28
+without it; failures were dev-17/25/26/28 (extra tool/context distracts the 7B
+model). Kept optional and off by default; deterministic pre-retrieval or a
+router is the natural next experiment.
