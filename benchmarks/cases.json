@@ -1,0 +1,289 @@
+[
+  {
+    "id": "dev-01",
+    "split": "dev",
+    "category": "ranking",
+    "question": "Which five countries have the highest total sales revenue? Return the country name and revenue rounded to 2 decimals, ordered from highest to lowest revenue (break ties alphabetically by country). Exclude cancelled invoices and non-positive quantities.",
+    "reference_sql": "SELECT country, ROUND(SUM(quantity * unit_price), 2) AS revenue FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 GROUP BY country ORDER BY revenue DESC, country ASC LIMIT 5"
+  },
+  {
+    "id": "dev-02",
+    "split": "dev",
+    "category": "filtering",
+    "question": "How many distinct non-cancelled invoices are there? Count only invoices with at least one positive-quantity line item.",
+    "reference_sql": "SELECT COUNT(DISTINCT invoice_no) AS invoice_count FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0"
+  },
+  {
+    "id": "dev-03",
+    "split": "dev",
+    "category": "ranking",
+    "question": "Which five products (identified by stock_code) sold the most units? Return stock_code and total units sold, ordered from highest to lowest units (break ties by stock_code). Exclude cancelled invoices and non-positive quantities.",
+    "reference_sql": "SELECT stock_code, SUM(quantity) AS units_sold FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 GROUP BY stock_code ORDER BY units_sold DESC, stock_code ASC LIMIT 5"
+  },
+  {
+    "id": "dev-04",
+    "split": "dev",
+    "category": "time",
+    "question": "Which calendar month had the highest gross sales revenue? Return the month formatted as YYYY-MM and the revenue rounded to 2 decimals. Exclude cancelled invoices and non-positive quantities.",
+    "reference_sql": "SELECT strftime('%Y-%m', invoice_date) AS month, ROUND(SUM(quantity * unit_price), 2) AS revenue FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 GROUP BY month ORDER BY revenue DESC, month ASC LIMIT 1"
+  },
+  {
+    "id": "dev-05",
+    "split": "dev",
+    "category": "aggregation",
+    "question": "What is the total sales revenue for the United Kingdom, rounded to 2 decimals? Exclude cancelled invoices and non-positive quantities.",
+    "reference_sql": "SELECT ROUND(SUM(quantity * unit_price), 2) AS revenue FROM retail_transactions WHERE country = 'United Kingdom' AND invoice_no NOT LIKE 'C%' AND quantity > 0"
+  },
+  {
+    "id": "dev-06",
+    "split": "dev",
+    "category": "edge_case",
+    "question": "How many transaction rows have a negative quantity? Consider all rows, including cancelled invoices.",
+    "reference_sql": "SELECT COUNT(*) AS negative_line_items FROM retail_transactions WHERE quantity < 0"
+  },
+  {
+    "id": "dev-07",
+    "split": "dev",
+    "category": "filtering",
+    "question": "How many distinct cancelled invoice numbers (invoice_no starting with 'C') are in the dataset?",
+    "reference_sql": "SELECT COUNT(DISTINCT invoice_no) AS cancelled_invoices FROM retail_transactions WHERE invoice_no LIKE 'C%'"
+  },
+  {
+    "id": "dev-08",
+    "split": "dev",
+    "category": "aggregation",
+    "question": "What is the total sales revenue from all countries except the United Kingdom, rounded to 2 decimals? Exclude cancelled invoices and non-positive quantities.",
+    "reference_sql": "SELECT ROUND(SUM(quantity * unit_price), 2) AS revenue FROM retail_transactions WHERE country <> 'United Kingdom' AND invoice_no NOT LIKE 'C%' AND quantity > 0"
+  },
+  {
+    "id": "dev-09",
+    "split": "dev",
+    "category": "customer",
+    "question": "Which five customers generated the highest total revenue? Return customer_id and revenue rounded to 2 decimals, ordered from highest to lowest revenue (break ties by customer_id). Exclude cancelled invoices, non-positive quantities, and rows without a customer_id.",
+    "reference_sql": "SELECT customer_id, ROUND(SUM(quantity * unit_price), 2) AS revenue FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 AND customer_id IS NOT NULL GROUP BY customer_id ORDER BY revenue DESC, customer_id ASC LIMIT 5"
+  },
+  {
+    "id": "dev-10",
+    "split": "dev",
+    "category": "time",
+    "question": "Which month had the largest number of distinct non-cancelled invoices? Return the month formatted as YYYY-MM and the invoice count. Exclude cancelled invoices and non-positive quantities.",
+    "reference_sql": "SELECT strftime('%Y-%m', invoice_date) AS month, COUNT(DISTINCT invoice_no) AS invoice_count FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 GROUP BY month ORDER BY invoice_count DESC, month ASC LIMIT 1"
+  },
+  {
+    "id": "dev-11",
+    "split": "dev",
+    "category": "product",
+    "question": "How many distinct stock codes were sold in the United Kingdom? Exclude cancelled invoices and non-positive quantities.",
+    "reference_sql": "SELECT COUNT(DISTINCT stock_code) AS product_count FROM retail_transactions WHERE country = 'United Kingdom' AND invoice_no NOT LIKE 'C%' AND quantity > 0"
+  },
+  {
+    "id": "dev-12",
+    "split": "dev",
+    "category": "aggregation",
+    "question": "What is the average unit price across positive-quantity, non-cancelled line items? Round to 2 decimals.",
+    "reference_sql": "SELECT ROUND(AVG(unit_price), 2) AS average_unit_price FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0"
+  },
+  {
+    "id": "dev-13",
+    "split": "dev",
+    "category": "edge_case",
+    "question": "Which five stock codes have the most return line items (rows with negative quantity)? Return stock_code and the number of rows, ordered from highest to lowest count (break ties by stock_code). Consider all rows in the dataset.",
+    "reference_sql": "SELECT stock_code, COUNT(*) AS return_line_items FROM retail_transactions WHERE quantity < 0 GROUP BY stock_code ORDER BY return_line_items DESC, stock_code ASC LIMIT 5"
+  },
+  {
+    "id": "dev-14",
+    "split": "dev",
+    "category": "time",
+    "question": "What was the total revenue from Germany in calendar year 2011? Round to 2 decimals. Exclude cancelled invoices and non-positive quantities.",
+    "reference_sql": "SELECT ROUND(SUM(quantity * unit_price), 2) AS revenue FROM retail_transactions WHERE country = 'Germany' AND substr(invoice_date, 1, 4) = '2011' AND invoice_no NOT LIKE 'C%' AND quantity > 0"
+  },
+  {
+    "id": "dev-15",
+    "split": "dev",
+    "category": "time",
+    "question": "Which day of the week generated the highest total revenue? Return the English weekday name (for example, Monday) and the revenue rounded to 2 decimals. Exclude cancelled invoices and non-positive quantities.",
+    "reference_sql": "SELECT CASE strftime('%w', invoice_date) WHEN '0' THEN 'Sunday' WHEN '1' THEN 'Monday' WHEN '2' THEN 'Tuesday' WHEN '3' THEN 'Wednesday' WHEN '4' THEN 'Thursday' WHEN '5' THEN 'Friday' ELSE 'Saturday' END AS weekday, ROUND(SUM(quantity * unit_price), 2) AS revenue FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 GROUP BY weekday ORDER BY revenue DESC, weekday ASC LIMIT 1"
+  },
+  {
+    "id": "dev-16",
+    "split": "dev",
+    "category": "ratio",
+    "question": "What percentage of total sales revenue came from the United Kingdom? Round to 2 decimals and return only the number (for example, 84.58). Exclude cancelled invoices and non-positive quantities.",
+    "reference_sql": "SELECT ROUND(100.0 * SUM(CASE WHEN country = 'United Kingdom' THEN quantity * unit_price ELSE 0 END) / SUM(quantity * unit_price), 2) AS uk_revenue_share FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0"
+  },
+  {
+    "id": "dev-17",
+    "split": "dev",
+    "category": "customer",
+    "question": "How many distinct customers placed more than 10 distinct non-cancelled orders? Exclude rows with a missing customer_id and non-positive quantities.",
+    "reference_sql": "SELECT COUNT(*) AS customer_count FROM (SELECT customer_id FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 AND customer_id IS NOT NULL GROUP BY customer_id HAVING COUNT(DISTINCT invoice_no) > 10)"
+  },
+  {
+    "id": "dev-18",
+    "split": "dev",
+    "category": "customer",
+    "question": "Which three months had the highest number of distinct customers? Return the month formatted as YYYY-MM and the customer count, ordered from highest to lowest count (break ties by month). Exclude cancelled invoices, non-positive quantities, and rows with a missing customer_id.",
+    "reference_sql": "SELECT strftime('%Y-%m', invoice_date) AS month, COUNT(DISTINCT customer_id) AS customer_count FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 AND customer_id IS NOT NULL GROUP BY month ORDER BY customer_count DESC, month ASC LIMIT 3"
+  },
+  {
+    "id": "dev-19",
+    "split": "dev",
+    "category": "filtering",
+    "question": "How many units of stock_code '85123A' were sold in total? Exclude cancelled invoices and non-positive quantities.",
+    "reference_sql": "SELECT SUM(quantity) AS units_sold FROM retail_transactions WHERE stock_code = '85123A' AND invoice_no NOT LIKE 'C%' AND quantity > 0"
+  },
+  {
+    "id": "dev-20",
+    "split": "dev",
+    "category": "edge_case",
+    "question": "How many transaction rows have a unit_price equal to 0? Consider all rows.",
+    "reference_sql": "SELECT COUNT(*) AS zero_price_rows FROM retail_transactions WHERE unit_price = 0"
+  },
+  {
+    "id": "dev-21",
+    "split": "dev",
+    "category": "aggregation",
+    "question": "What is the average quantity per line item across positive-quantity, non-cancelled sales? Round to 2 decimals.",
+    "reference_sql": "SELECT ROUND(AVG(quantity), 2) AS average_quantity FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0"
+  },
+  {
+    "id": "dev-22",
+    "split": "dev",
+    "category": "time",
+    "question": "Which months had total sales revenue above 1,000,000? Return the month formatted as YYYY-MM and revenue rounded to 2 decimals, ordered from highest to lowest revenue (break ties by month). Exclude cancelled invoices and non-positive quantities.",
+    "reference_sql": "SELECT strftime('%Y-%m', invoice_date) AS month, ROUND(SUM(quantity * unit_price), 2) AS revenue FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 GROUP BY month HAVING revenue > 1000000 ORDER BY revenue DESC, month ASC"
+  },
+  {
+    "id": "dev-23",
+    "split": "dev",
+    "category": "aggregation",
+    "question": "What was the largest revenue from a single line item (quantity multiplied by unit_price), rounded to 2 decimals? Exclude cancelled invoices and non-positive quantities.",
+    "reference_sql": "SELECT ROUND(MAX(quantity * unit_price), 2) AS max_line_revenue FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0"
+  },
+  {
+    "id": "dev-24",
+    "split": "dev",
+    "category": "filtering",
+    "question": "How many transaction rows are from the country 'EIRE'? Consider all rows.",
+    "reference_sql": "SELECT COUNT(*) AS eire_rows FROM retail_transactions WHERE country = 'EIRE'"
+  },
+  {
+    "id": "dev-25",
+    "split": "dev",
+    "category": "ratio",
+    "question": "Which three countries had the highest average invoice value? Compute each invoice's total as the sum of quantity * unit_price using only positive-quantity, non-cancelled line items. Return country and the average invoice value rounded to 2 decimals, ordered from highest to lowest (break ties by country).",
+    "reference_sql": "SELECT country, ROUND(AVG(invoice_total), 2) AS average_invoice_value FROM (SELECT country, invoice_no, SUM(quantity * unit_price) AS invoice_total FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 GROUP BY country, invoice_no) GROUP BY country ORDER BY average_invoice_value DESC, country ASC LIMIT 3"
+  },
+  {
+    "id": "dev-26",
+    "split": "dev",
+    "category": "product",
+    "question": "How many distinct stock codes appear on cancelled invoices (invoice_no starting with 'C')?",
+    "reference_sql": "SELECT COUNT(DISTINCT stock_code) AS cancelled_product_count FROM retail_transactions WHERE invoice_no LIKE 'C%'"
+  },
+  {
+    "id": "dev-27",
+    "split": "dev",
+    "category": "filtering",
+    "question": "How many non-cancelled invoices in 2011 had a total value above 1,000? Use positive-quantity line items only.",
+    "reference_sql": "SELECT COUNT(*) AS high_value_invoices FROM (SELECT invoice_no FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 AND substr(invoice_date, 1, 4) = '2011' GROUP BY invoice_no HAVING SUM(quantity * unit_price) > 1000)"
+  },
+  {
+    "id": "dev-28",
+    "split": "dev",
+    "category": "product",
+    "question": "On average, how many distinct stock codes appear on a non-cancelled positive-quantity invoice? Round to 2 decimals.",
+    "reference_sql": "SELECT ROUND(AVG(product_count), 2) AS average_products_per_invoice FROM (SELECT invoice_no, COUNT(DISTINCT stock_code) AS product_count FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 GROUP BY invoice_no)"
+  },
+  {
+    "id": "test-01",
+    "split": "test",
+    "category": "customer",
+    "question": "For each country, how many distinct customers placed a positive-quantity, non-cancelled order? Return the top five countries by customer count (highest first; break ties by country), with the country name and the customer count.",
+    "reference_sql": "SELECT country, COUNT(DISTINCT customer_id) AS customers FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 GROUP BY country ORDER BY customers DESC, country ASC LIMIT 5"
+  },
+  {
+    "id": "test-02",
+    "split": "test",
+    "category": "aggregation",
+    "question": "What is the average value of a non-cancelled invoice? Only include invoices with positive-quantity line items, and round the result to 2 decimals.",
+    "reference_sql": "SELECT ROUND(AVG(invoice_total), 2) AS average_invoice_value FROM (SELECT invoice_no, SUM(quantity * unit_price) AS invoice_total FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 GROUP BY invoice_no)"
+  },
+  {
+    "id": "test-03",
+    "split": "test",
+    "category": "ranking",
+    "question": "Which five products (by stock_code) generated the most revenue? Return stock_code and revenue rounded to 2 decimals, ordered from highest to lowest revenue (break ties by stock_code). Exclude cancelled invoices and non-positive quantities.",
+    "reference_sql": "SELECT stock_code, ROUND(SUM(quantity * unit_price), 2) AS revenue FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 GROUP BY stock_code ORDER BY revenue DESC, stock_code ASC LIMIT 5"
+  },
+  {
+    "id": "test-04",
+    "split": "test",
+    "category": "customer",
+    "question": "How many unique customers are present in the transaction data, excluding missing customer IDs?",
+    "reference_sql": "SELECT COUNT(DISTINCT customer_id) AS customer_count FROM retail_transactions WHERE customer_id IS NOT NULL"
+  },
+  {
+    "id": "test-05",
+    "split": "test",
+    "category": "time",
+    "question": "How many distinct customers placed at least one non-cancelled order in November 2011 (2011-11)? Count only positive-quantity line items and exclude missing customer IDs.",
+    "reference_sql": "SELECT COUNT(DISTINCT customer_id) AS active_customers FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 AND customer_id IS NOT NULL AND substr(invoice_date, 1, 7) = '2011-11'"
+  },
+  {
+    "id": "test-06",
+    "split": "test",
+    "category": "ratio",
+    "question": "Across all rows in the dataset, what percentage of line items have a negative quantity? Round to 2 decimals and return only the number.",
+    "reference_sql": "SELECT ROUND(100.0 * SUM(CASE WHEN quantity < 0 THEN 1 ELSE 0 END) / COUNT(*), 2) AS negative_quantity_share FROM retail_transactions"
+  },
+  {
+    "id": "test-07",
+    "split": "test",
+    "category": "ranking",
+    "question": "Which five stock codes appear on the most distinct non-cancelled invoices? Count only invoices with positive-quantity line items. Return stock_code and the number of distinct invoices, ordered from highest to lowest count (break ties by stock_code).",
+    "reference_sql": "SELECT stock_code, COUNT(DISTINCT invoice_no) AS invoice_count FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 GROUP BY stock_code ORDER BY invoice_count DESC, stock_code ASC LIMIT 5"
+  },
+  {
+    "id": "test-08",
+    "split": "test",
+    "category": "edge_case",
+    "question": "How much revenue came from transactions with no recorded customer_id? Round to 2 decimals. Exclude cancelled invoices and non-positive quantities.",
+    "reference_sql": "SELECT ROUND(SUM(quantity * unit_price), 2) AS guest_revenue FROM retail_transactions WHERE customer_id IS NULL AND invoice_no NOT LIKE 'C%' AND quantity > 0"
+  },
+  {
+    "id": "test-09",
+    "split": "test",
+    "category": "edge_case",
+    "question": "How many transaction rows have a missing (NULL) description? Consider all rows.",
+    "reference_sql": "SELECT COUNT(*) AS missing_description_rows FROM retail_transactions WHERE description IS NULL"
+  },
+  {
+    "id": "test-10",
+    "split": "test",
+    "category": "aggregation",
+    "question": "What is the total number of units returned, defined as the absolute sum of all negative quantities? Consider all rows.",
+    "reference_sql": "SELECT SUM(-quantity) AS returned_units FROM retail_transactions WHERE quantity < 0"
+  },
+  {
+    "id": "test-11",
+    "split": "test",
+    "category": "time",
+    "question": "Which month in 2011 had the lowest sales revenue? Return the month formatted as YYYY-MM and revenue rounded to 2 decimals. Exclude cancelled invoices and non-positive quantities.",
+    "reference_sql": "SELECT strftime('%Y-%m', invoice_date) AS month, ROUND(SUM(quantity * unit_price), 2) AS revenue FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 AND substr(invoice_date, 1, 4) = '2011' GROUP BY month ORDER BY revenue ASC, month ASC LIMIT 1"
+  },
+  {
+    "id": "test-12",
+    "split": "test",
+    "category": "customer",
+    "question": "How many distinct customers placed more than 5 distinct non-cancelled orders? Exclude rows with a missing customer_id and non-positive quantities.",
+    "reference_sql": "SELECT COUNT(*) AS customer_count FROM (SELECT customer_id FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 AND customer_id IS NOT NULL GROUP BY customer_id HAVING COUNT(DISTINCT invoice_no) > 5)"
+  },
+  {
+    "id": "test-13",
+    "split": "test",
+    "category": "ratio",
+    "question": "Among countries with at least 100 non-cancelled invoices, which three have the highest average invoice value? Compute each invoice's total as the sum of quantity * unit_price using only positive-quantity, non-cancelled line items. Return country and the average rounded to 2 decimals, ordered from highest to lowest (break ties by country).",
+    "reference_sql": "SELECT country, ROUND(AVG(invoice_total), 2) AS average_invoice_value FROM (SELECT country, invoice_no, SUM(quantity * unit_price) AS invoice_total FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 GROUP BY country, invoice_no) GROUP BY country HAVING COUNT(*) >= 100 ORDER BY average_invoice_value DESC, country ASC LIMIT 3"
+  }
+]

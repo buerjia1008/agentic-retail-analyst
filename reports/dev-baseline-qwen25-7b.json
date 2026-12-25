@@ -1,0 +1,1542 @@
+{
+  "created_at": "2026-12-24T16:41:02.535050+00:00",
+  "provider": "transformers",
+  "model_id": "Qwen/Qwen2.5-7B-Instruct (local snapshot)",
+  "requested_revision": "main",
+  "resolved_revision": null,
+  "split": "dev",
+  "case_ids": [
+    "dev-01",
+    "dev-02",
+    "dev-03",
+    "dev-04",
+    "dev-05",
+    "dev-06",
+    "dev-07",
+    "dev-08",
+    "dev-09",
+    "dev-10",
+    "dev-11",
+    "dev-12",
+    "dev-13",
+    "dev-14",
+    "dev-15",
+    "dev-16",
+    "dev-17",
+    "dev-18",
+    "dev-19",
+    "dev-20",
+    "dev-21",
+    "dev-22",
+    "dev-23",
+    "dev-24",
+    "dev-25",
+    "dev-26",
+    "dev-27",
+    "dev-28"
+  ],
+  "metric": "Execution accuracy: the multiset of generated query rows equals the reference query rows, ignoring row order and column order, with numeric values compared at two-decimal precision.",
+  "agent_config": {
+    "framework": "smolagents.ToolCallingAgent",
+    "max_steps": 6,
+    "tools": [
+      "inspect_retail_schema",
+      "query_retail_data"
+    ]
+  },
+  "case_count": 28,
+  "passed_count": 20,
+  "execution_accuracy": 0.7143,
+  "strict_passed_count": 17,
+  "strict_execution_accuracy": 0.6071,
+  "mean_latency_ms": 3357.3,
+  "median_latency_ms": 2441.91,
+  "p95_latency_ms": 6801.33,
+  "mean_sql_queries": 1.29,
+  "total_sql_queries": 36,
+  "total_failed_sql_queries": 8,
+  "cases_with_sql_errors": 6,
+  "category_breakdown": {
+    "aggregation": {
+      "case_count": 5,
+      "passed_count": 3,
+      "execution_accuracy": 0.6
+    },
+    "customer": {
+      "case_count": 3,
+      "passed_count": 2,
+      "execution_accuracy": 0.6667
+    },
+    "edge_case": {
+      "case_count": 3,
+      "passed_count": 3,
+      "execution_accuracy": 1.0
+    },
+    "filtering": {
+      "case_count": 5,
+      "passed_count": 4,
+      "execution_accuracy": 0.8
+    },
+    "product": {
+      "case_count": 3,
+      "passed_count": 2,
+      "execution_accuracy": 0.6667
+    },
+    "ranking": {
+      "case_count": 2,
+      "passed_count": 2,
+      "execution_accuracy": 1.0
+    },
+    "ratio": {
+      "case_count": 2,
+      "passed_count": 0,
+      "execution_accuracy": 0.0
+    },
+    "time": {
+      "case_count": 5,
+      "passed_count": 4,
+      "execution_accuracy": 0.8
+    }
+  },
+  "cases": [
+    {
+      "id": "dev-01",
+      "category": "ranking",
+      "question": "Which five countries have the highest total sales revenue? Return the country name and revenue rounded to 2 decimals, ordered from highest to lowest revenue (break ties alphabetically by country). Exclude cancelled invoices and non-positive quantities.",
+      "passed": true,
+      "strict_passed": false,
+      "failure_type": "passed",
+      "agent_answer": "The five countries with the highest total sales revenue are:\n1. United Kingdom - €9,003,097.96\n2. Netherlands - €285,446.34\n3. EIRE - €283,453.96\n4. Germany - €228,867.14\n5. France - €209,715.11",
+      "executed_queries": [
+        {
+          "sql": "SELECT country, SUM(quantity * unit_price) AS revenue FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 GROUP BY country ORDER BY revenue DESC, country ASC LIMIT 5",
+          "columns": [
+            "country",
+            "revenue"
+          ],
+          "rows": [
+            {
+              "country": "United Kingdom",
+              "revenue": 9003097.964
+            },
+            {
+              "country": "Netherlands",
+              "revenue": 285446.34
+            },
+            {
+              "country": "EIRE",
+              "revenue": 283453.96
+            },
+            {
+              "country": "Germany",
+              "revenue": 228867.14
+            },
+            {
+              "country": "France",
+              "revenue": 209715.11
+            }
+          ],
+          "row_count": 5,
+          "truncated": false,
+          "duration_ms": 105.2
+        }
+      ],
+      "expected_rows": [
+        {
+          "country": "United Kingdom",
+          "revenue": 9003097.96
+        },
+        {
+          "country": "Netherlands",
+          "revenue": 285446.34
+        },
+        {
+          "country": "EIRE",
+          "revenue": 283453.96
+        },
+        {
+          "country": "Germany",
+          "revenue": 228867.14
+        },
+        {
+          "country": "France",
+          "revenue": 209715.11
+        }
+      ],
+      "actual_rows": [
+        {
+          "country": "United Kingdom",
+          "revenue": 9003097.964
+        },
+        {
+          "country": "Netherlands",
+          "revenue": 285446.34
+        },
+        {
+          "country": "EIRE",
+          "revenue": 283453.96
+        },
+        {
+          "country": "Germany",
+          "revenue": 228867.14
+        },
+        {
+          "country": "France",
+          "revenue": 209715.11
+        }
+      ],
+      "latency_ms": 3825.54,
+      "sql_query_count": 1,
+      "failed_sql_query_count": 0,
+      "error": null
+    },
+    {
+      "id": "dev-02",
+      "category": "filtering",
+      "question": "How many distinct non-cancelled invoices are there? Count only invoices with at least one positive-quantity line item.",
+      "passed": true,
+      "strict_passed": true,
+      "failure_type": "passed",
+      "agent_answer": "There are 20,728 distinct non-cancelled invoices with at least one positive-quantity line item.",
+      "executed_queries": [
+        {
+          "sql": "SELECT COUNT(DISTINCT invoice_no) FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0",
+          "columns": [
+            "COUNT(DISTINCT invoice_no)"
+          ],
+          "rows": [
+            {
+              "COUNT(DISTINCT invoice_no)": 20728
+            }
+          ],
+          "row_count": 1,
+          "truncated": false,
+          "duration_ms": 99.93
+        }
+      ],
+      "expected_rows": [
+        {
+          "invoice_count": 20728
+        }
+      ],
+      "actual_rows": [
+        {
+          "COUNT(DISTINCT invoice_no)": 20728
+        }
+      ],
+      "latency_ms": 1953.9,
+      "sql_query_count": 1,
+      "failed_sql_query_count": 0,
+      "error": null
+    },
+    {
+      "id": "dev-03",
+      "category": "ranking",
+      "question": "Which five products (identified by stock_code) sold the most units? Return stock_code and total units sold, ordered from highest to lowest units (break ties by stock_code). Exclude cancelled invoices and non-positive quantities.",
+      "passed": true,
+      "strict_passed": true,
+      "failure_type": "passed",
+      "agent_answer": "The five products that sold the most units are:\n1. Stock Code: 23843, Total Units Sold: 80,995\n2. Stock Code: 23166, Total Units Sold: 78,033\n3. Stock Code: 22197, Total Units Sold: 56,921\n4. Stock Code: 84077, Total Units Sold: 55,047\n5. Stock Code: 85099B, Total Units Sold: 48,478",
+      "executed_queries": [
+        {
+          "sql": "SELECT stock_code, SUM(quantity) AS total_units_sold FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 GROUP BY stock_code ORDER BY total_units_sold DESC, stock_code LIMIT 5",
+          "columns": [
+            "stock_code",
+            "total_units_sold"
+          ],
+          "rows": [
+            {
+              "stock_code": "23843",
+              "total_units_sold": 80995
+            },
+            {
+              "stock_code": "23166",
+              "total_units_sold": 78033
+            },
+            {
+              "stock_code": "22197",
+              "total_units_sold": 56921
+            },
+            {
+              "stock_code": "84077",
+              "total_units_sold": 55047
+            },
+            {
+              "stock_code": "85099B",
+              "total_units_sold": 48478
+            }
+          ],
+          "row_count": 5,
+          "truncated": false,
+          "duration_ms": 270.33
+        }
+      ],
+      "expected_rows": [
+        {
+          "stock_code": "23843",
+          "units_sold": 80995
+        },
+        {
+          "stock_code": "23166",
+          "units_sold": 78033
+        },
+        {
+          "stock_code": "22197",
+          "units_sold": 56921
+        },
+        {
+          "stock_code": "84077",
+          "units_sold": 55047
+        },
+        {
+          "stock_code": "85099B",
+          "units_sold": 48478
+        }
+      ],
+      "actual_rows": [
+        {
+          "stock_code": "23843",
+          "total_units_sold": 80995
+        },
+        {
+          "stock_code": "23166",
+          "total_units_sold": 78033
+        },
+        {
+          "stock_code": "22197",
+          "total_units_sold": 56921
+        },
+        {
+          "stock_code": "84077",
+          "total_units_sold": 55047
+        },
+        {
+          "stock_code": "85099B",
+          "total_units_sold": 48478
+        }
+      ],
+      "latency_ms": 3933.91,
+      "sql_query_count": 1,
+      "failed_sql_query_count": 0,
+      "error": null
+    },
+    {
+      "id": "dev-04",
+      "category": "time",
+      "question": "Which calendar month had the highest gross sales revenue? Return the month formatted as YYYY-MM and the revenue rounded to 2 decimals. Exclude cancelled invoices and non-positive quantities.",
+      "passed": true,
+      "strict_passed": true,
+      "failure_type": "passed",
+      "agent_answer": "2011-11, 1509496.33",
+      "executed_queries": [
+        {
+          "sql": "SELECT strftime('%Y-%m', invoice_date) AS month, SUM(quantity * unit_price) AS revenue FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 GROUP BY month ORDER BY revenue DESC LIMIT 1",
+          "columns": [
+            "month",
+            "revenue"
+          ],
+          "rows": [
+            {
+              "month": "2011-11",
+              "revenue": 1509496.33
+            }
+          ],
+          "row_count": 1,
+          "truncated": false,
+          "duration_ms": 283.08
+        }
+      ],
+      "expected_rows": [
+        {
+          "month": "2011-11",
+          "revenue": 1509496.33
+        }
+      ],
+      "actual_rows": [
+        {
+          "month": "2011-11",
+          "revenue": 1509496.33
+        }
+      ],
+      "latency_ms": 2391.8,
+      "sql_query_count": 1,
+      "failed_sql_query_count": 0,
+      "error": null
+    },
+    {
+      "id": "dev-05",
+      "category": "aggregation",
+      "question": "What is the total sales revenue for the United Kingdom, rounded to 2 decimals? Exclude cancelled invoices and non-positive quantities.",
+      "passed": true,
+      "strict_passed": false,
+      "failure_type": "passed",
+      "agent_answer": "The total sales revenue for the United Kingdom, rounded to 2 decimal places, is £9,003,097.96.",
+      "executed_queries": [
+        {
+          "sql": "SELECT SUM(quantity * unit_price) AS total_revenue FROM retail_transactions WHERE country = 'United Kingdom' AND invoice_no NOT LIKE 'C%' AND quantity > 0",
+          "columns": [
+            "total_revenue"
+          ],
+          "rows": [
+            {
+              "total_revenue": 9003097.964
+            }
+          ],
+          "row_count": 1,
+          "truncated": false,
+          "duration_ms": 83.22
+        }
+      ],
+      "expected_rows": [
+        {
+          "revenue": 9003097.96
+        }
+      ],
+      "actual_rows": [
+        {
+          "total_revenue": 9003097.964
+        }
+      ],
+      "latency_ms": 2180.87,
+      "sql_query_count": 1,
+      "failed_sql_query_count": 0,
+      "error": null
+    },
+    {
+      "id": "dev-06",
+      "category": "edge_case",
+      "question": "How many transaction rows have a negative quantity? Consider all rows, including cancelled invoices.",
+      "passed": true,
+      "strict_passed": true,
+      "failure_type": "passed",
+      "agent_answer": "There are 10,624 transaction rows with a negative quantity.",
+      "executed_queries": [
+        {
+          "sql": "SELECT COUNT(*) FROM retail_transactions WHERE quantity < 0",
+          "columns": [
+            "COUNT(*)"
+          ],
+          "rows": [
+            {
+              "COUNT(*)": 10624
+            }
+          ],
+          "row_count": 1,
+          "truncated": false,
+          "duration_ms": 32.51
+        }
+      ],
+      "expected_rows": [
+        {
+          "negative_line_items": 10624
+        }
+      ],
+      "actual_rows": [
+        {
+          "COUNT(*)": 10624
+        }
+      ],
+      "latency_ms": 1578.3,
+      "sql_query_count": 1,
+      "failed_sql_query_count": 0,
+      "error": null
+    },
+    {
+      "id": "dev-07",
+      "category": "filtering",
+      "question": "How many distinct cancelled invoice numbers (invoice_no starting with 'C') are in the dataset?",
+      "passed": true,
+      "strict_passed": true,
+      "failure_type": "passed",
+      "agent_answer": "There are 3,836 distinct cancelled invoice numbers in the dataset.",
+      "executed_queries": [
+        {
+          "sql": "SELECT COUNT(DISTINCT invoice_no) AS cancelled_invoices FROM retail_transactions WHERE invoice_no LIKE 'C%';",
+          "columns": [
+            "cancelled_invoices"
+          ],
+          "rows": [
+            {
+              "cancelled_invoices": 3836
+            }
+          ],
+          "row_count": 1,
+          "truncated": false,
+          "duration_ms": 24.39
+        }
+      ],
+      "expected_rows": [
+        {
+          "cancelled_invoices": 3836
+        }
+      ],
+      "actual_rows": [
+        {
+          "cancelled_invoices": 3836
+        }
+      ],
+      "latency_ms": 1827.87,
+      "sql_query_count": 1,
+      "failed_sql_query_count": 0,
+      "error": null
+    },
+    {
+      "id": "dev-08",
+      "category": "aggregation",
+      "question": "What is the total sales revenue from all countries except the United Kingdom, rounded to 2 decimals? Exclude cancelled invoices and non-positive quantities.",
+      "passed": true,
+      "strict_passed": true,
+      "failure_type": "passed",
+      "agent_answer": "The total sales revenue from all countries except the United Kingdom, rounded to 2 decimal places, is $1,641,462.46.",
+      "executed_queries": [
+        {
+          "sql": "SELECT SUM(quantity * unit_price) AS total_revenue FROM retail_transactions WHERE country != 'United Kingdom' AND invoice_no NOT LIKE 'C%' AND quantity > 0",
+          "columns": [
+            "total_revenue"
+          ],
+          "rows": [
+            {
+              "total_revenue": 1641462.46
+            }
+          ],
+          "row_count": 1,
+          "truncated": false,
+          "duration_ms": 40.29
+        }
+      ],
+      "expected_rows": [
+        {
+          "revenue": 1641462.46
+        }
+      ],
+      "actual_rows": [
+        {
+          "total_revenue": 1641462.46
+        }
+      ],
+      "latency_ms": 2178.43,
+      "sql_query_count": 1,
+      "failed_sql_query_count": 0,
+      "error": null
+    },
+    {
+      "id": "dev-09",
+      "category": "customer",
+      "question": "Which five customers generated the highest total revenue? Return customer_id and revenue rounded to 2 decimals, ordered from highest to lowest revenue (break ties by customer_id). Exclude cancelled invoices, non-positive quantities, and rows without a customer_id.",
+      "passed": true,
+      "strict_passed": true,
+      "failure_type": "passed",
+      "agent_answer": "The top five customers by total revenue are:\n1. Customer ID: 14646, Revenue: $280,206.02\n2. Customer ID: 18102, Revenue: $259,657.30\n3. Customer ID: 17450, Revenue: $194,550.79\n4. Customer ID: 16446, Revenue: $168,472.50\n5. Customer ID: 14911, Revenue: $143,825.06",
+      "executed_queries": [
+        {
+          "sql": "SELECT customer_id, SUM(quantity * unit_price) AS revenue FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 AND customer_id IS NOT NULL GROUP BY customer_id ORDER BY revenue DESC, customer_id LIMIT 5;",
+          "columns": [
+            "customer_id",
+            "revenue"
+          ],
+          "rows": [
+            {
+              "customer_id": "14646",
+              "revenue": 280206.02
+            },
+            {
+              "customer_id": "18102",
+              "revenue": 259657.3
+            },
+            {
+              "customer_id": "17450",
+              "revenue": 194550.79
+            },
+            {
+              "customer_id": "16446",
+              "revenue": 168472.5
+            },
+            {
+              "customer_id": "14911",
+              "revenue": 143825.06
+            }
+          ],
+          "row_count": 5,
+          "truncated": false,
+          "duration_ms": 164.37
+        }
+      ],
+      "expected_rows": [
+        {
+          "customer_id": "14646",
+          "revenue": 280206.02
+        },
+        {
+          "customer_id": "18102",
+          "revenue": 259657.3
+        },
+        {
+          "customer_id": "17450",
+          "revenue": 194550.79
+        },
+        {
+          "customer_id": "16446",
+          "revenue": 168472.5
+        },
+        {
+          "customer_id": "14911",
+          "revenue": 143825.06
+        }
+      ],
+      "actual_rows": [
+        {
+          "customer_id": "14646",
+          "revenue": 280206.02
+        },
+        {
+          "customer_id": "18102",
+          "revenue": 259657.3
+        },
+        {
+          "customer_id": "17450",
+          "revenue": 194550.79
+        },
+        {
+          "customer_id": "16446",
+          "revenue": 168472.5
+        },
+        {
+          "customer_id": "14911",
+          "revenue": 143825.06
+        }
+      ],
+      "latency_ms": 5781.92,
+      "sql_query_count": 1,
+      "failed_sql_query_count": 0,
+      "error": null
+    },
+    {
+      "id": "dev-10",
+      "category": "time",
+      "question": "Which month had the largest number of distinct non-cancelled invoices? Return the month formatted as YYYY-MM and the invoice count. Exclude cancelled invoices and non-positive quantities.",
+      "passed": true,
+      "strict_passed": true,
+      "failure_type": "passed",
+      "agent_answer": "The month with the largest number of distinct non-cancelled invoices is 2011-11, with a count of 2884 invoices.",
+      "executed_queries": [
+        {
+          "error": "no such function: DATE_FORMAT",
+          "sql": "SELECT DATE_FORMAT(invoice_date, '%Y-%m') AS month, COUNT(DISTINCT invoice_no) AS invoice_count FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 GROUP BY month ORDER BY invoice_count DESC LIMIT 1",
+          "duration_ms": 0.42
+        },
+        {
+          "sql": "SELECT strftime('%Y-%m', invoice_date) AS month, COUNT(DISTINCT invoice_no) AS invoice_count FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 GROUP BY month ORDER BY invoice_count DESC LIMIT 1",
+          "columns": [
+            "month",
+            "invoice_count"
+          ],
+          "rows": [
+            {
+              "month": "2011-11",
+              "invoice_count": 2884
+            }
+          ],
+          "row_count": 1,
+          "truncated": false,
+          "duration_ms": 259.54
+        }
+      ],
+      "expected_rows": [
+        {
+          "month": "2011-11",
+          "invoice_count": 2884
+        }
+      ],
+      "actual_rows": [
+        {
+          "month": "2011-11",
+          "invoice_count": 2884
+        }
+      ],
+      "latency_ms": 4511.52,
+      "sql_query_count": 2,
+      "failed_sql_query_count": 1,
+      "error": null
+    },
+    {
+      "id": "dev-11",
+      "category": "product",
+      "question": "How many distinct stock codes were sold in the United Kingdom? Exclude cancelled invoices and non-positive quantities.",
+      "passed": true,
+      "strict_passed": true,
+      "failure_type": "passed",
+      "agent_answer": "There were 3,936 distinct stock codes sold in the United Kingdom.",
+      "executed_queries": [
+        {
+          "sql": "SELECT COUNT(DISTINCT stock_code) FROM retail_transactions WHERE country = 'United Kingdom' AND invoice_no NOT LIKE 'C%' AND quantity > 0",
+          "columns": [
+            "COUNT(DISTINCT stock_code)"
+          ],
+          "rows": [
+            {
+              "COUNT(DISTINCT stock_code)": 3936
+            }
+          ],
+          "row_count": 1,
+          "truncated": false,
+          "duration_ms": 146.97
+        }
+      ],
+      "expected_rows": [
+        {
+          "product_count": 3936
+        }
+      ],
+      "actual_rows": [
+        {
+          "COUNT(DISTINCT stock_code)": 3936
+        }
+      ],
+      "latency_ms": 1996.68,
+      "sql_query_count": 1,
+      "failed_sql_query_count": 0,
+      "error": null
+    },
+    {
+      "id": "dev-12",
+      "category": "aggregation",
+      "question": "What is the average unit price across positive-quantity, non-cancelled line items? Round to 2 decimals.",
+      "passed": false,
+      "strict_passed": false,
+      "failure_type": "wrong_result",
+      "agent_answer": "The average unit price across positive-quantity, non-cancelled line items is 3.91.",
+      "executed_queries": [
+        {
+          "sql": "SELECT AVG(unit_price) FROM retail_transactions WHERE quantity > 0 AND invoice_no NOT LIKE 'C%' GROUP BY invoice_no LIMIT 1",
+          "columns": [
+            "AVG(unit_price)"
+          ],
+          "rows": [
+            {
+              "AVG(unit_price)": 3.91
+            }
+          ],
+          "row_count": 1,
+          "truncated": false,
+          "duration_ms": 0.16
+        }
+      ],
+      "expected_rows": [
+        {
+          "average_unit_price": 3.86
+        }
+      ],
+      "actual_rows": [
+        {
+          "AVG(unit_price)": 3.91
+        }
+      ],
+      "latency_ms": 1865.56,
+      "sql_query_count": 1,
+      "failed_sql_query_count": 0,
+      "error": null
+    },
+    {
+      "id": "dev-13",
+      "category": "edge_case",
+      "question": "Which five stock codes have the most return line items (rows with negative quantity)? Return stock_code and the number of rows, ordered from highest to lowest count (break ties by stock_code). Consider all rows in the dataset.",
+      "passed": true,
+      "strict_passed": true,
+      "failure_type": "passed",
+      "agent_answer": "The five stock codes with the most return line items are M with 244 returns, 22423 with 184 returns, POST with 126 returns, 22960 with 87 returns, and D with 77 returns.",
+      "executed_queries": [
+        {
+          "sql": "SELECT stock_code, COUNT(*) AS return_count FROM retail_transactions WHERE quantity < 0 GROUP BY stock_code ORDER BY return_count DESC, stock_code LIMIT 5",
+          "columns": [
+            "stock_code",
+            "return_count"
+          ],
+          "rows": [
+            {
+              "stock_code": "M",
+              "return_count": 244
+            },
+            {
+              "stock_code": "22423",
+              "return_count": 184
+            },
+            {
+              "stock_code": "POST",
+              "return_count": 126
+            },
+            {
+              "stock_code": "22960",
+              "return_count": 87
+            },
+            {
+              "stock_code": "D",
+              "return_count": 77
+            }
+          ],
+          "row_count": 5,
+          "truncated": false,
+          "duration_ms": 35.8
+        }
+      ],
+      "expected_rows": [
+        {
+          "stock_code": "M",
+          "return_line_items": 244
+        },
+        {
+          "stock_code": "22423",
+          "return_line_items": 184
+        },
+        {
+          "stock_code": "POST",
+          "return_line_items": 126
+        },
+        {
+          "stock_code": "22960",
+          "return_line_items": 87
+        },
+        {
+          "stock_code": "D",
+          "return_line_items": 77
+        }
+      ],
+      "actual_rows": [
+        {
+          "stock_code": "M",
+          "return_count": 244
+        },
+        {
+          "stock_code": "22423",
+          "return_count": 184
+        },
+        {
+          "stock_code": "POST",
+          "return_count": 126
+        },
+        {
+          "stock_code": "22960",
+          "return_count": 87
+        },
+        {
+          "stock_code": "D",
+          "return_count": 77
+        }
+      ],
+      "latency_ms": 2522.0,
+      "sql_query_count": 1,
+      "failed_sql_query_count": 0,
+      "error": null
+    },
+    {
+      "id": "dev-14",
+      "category": "time",
+      "question": "What was the total revenue from Germany in calendar year 2011? Round to 2 decimals. Exclude cancelled invoices and non-positive quantities.",
+      "passed": true,
+      "strict_passed": true,
+      "failure_type": "passed",
+      "agent_answer": "The total revenue from Germany in calendar year 2011 was 213,626.00.",
+      "executed_queries": [
+        {
+          "sql": "SELECT SUM(quantity * unit_price) AS revenue FROM retail_transactions WHERE country = 'Germany' AND strftime('%Y', invoice_date) = '2011' AND invoice_no NOT LIKE 'C%' AND quantity > 0",
+          "columns": [
+            "revenue"
+          ],
+          "rows": [
+            {
+              "revenue": 213626.0
+            }
+          ],
+          "row_count": 1,
+          "truncated": false,
+          "duration_ms": 4.28
+        }
+      ],
+      "expected_rows": [
+        {
+          "revenue": 213626.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "revenue": 213626.0
+        }
+      ],
+      "latency_ms": 2201.57,
+      "sql_query_count": 1,
+      "failed_sql_query_count": 0,
+      "error": null
+    },
+    {
+      "id": "dev-15",
+      "category": "time",
+      "question": "Which day of the week generated the highest total revenue? Return the English weekday name (for example, Monday) and the revenue rounded to 2 decimals. Exclude cancelled invoices and non-positive quantities.",
+      "passed": false,
+      "strict_passed": false,
+      "failure_type": "wrong_result",
+      "agent_answer": "Friday, with a total revenue of $2,203,161.24.",
+      "executed_queries": [
+        {
+          "sql": "SELECT strftime('%w', invoice_date) AS day_of_week, SUM(quantity * unit_price) AS total_revenue FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 GROUP BY day_of_week ORDER BY total_revenue DESC LIMIT 1",
+          "columns": [
+            "day_of_week",
+            "total_revenue"
+          ],
+          "rows": [
+            {
+              "day_of_week": "4",
+              "total_revenue": 2203161.24
+            }
+          ],
+          "row_count": 1,
+          "truncated": false,
+          "duration_ms": 257.3
+        }
+      ],
+      "expected_rows": [
+        {
+          "weekday": "Thursday",
+          "revenue": 2203161.24
+        }
+      ],
+      "actual_rows": [
+        {
+          "day_of_week": "4",
+          "total_revenue": 2203161.24
+        }
+      ],
+      "latency_ms": 2492.03,
+      "sql_query_count": 1,
+      "failed_sql_query_count": 0,
+      "error": null
+    },
+    {
+      "id": "dev-16",
+      "category": "ratio",
+      "question": "What percentage of total sales revenue came from the United Kingdom? Round to 2 decimals and return only the number (for example, 84.58). Exclude cancelled invoices and non-positive quantities.",
+      "passed": false,
+      "strict_passed": false,
+      "failure_type": "wrong_result",
+      "agent_answer": "48.58",
+      "executed_queries": [
+        {
+          "sql": "SELECT SUM(quantity * unit_price) AS uk_revenue, SUM(unit_price) AS total_revenue FROM retail_transactions WHERE country = 'United Kingdom' AND invoice_no NOT LIKE 'C%' AND quantity > 0",
+          "columns": [
+            "uk_revenue",
+            "total_revenue"
+          ],
+          "rows": [
+            {
+              "uk_revenue": 9003097.964,
+              "total_revenue": 1845443.914
+            }
+          ],
+          "row_count": 1,
+          "truncated": false,
+          "duration_ms": 92.68
+        }
+      ],
+      "expected_rows": [
+        {
+          "uk_revenue_share": 84.58
+        }
+      ],
+      "actual_rows": [
+        {
+          "uk_revenue": 9003097.964,
+          "total_revenue": 1845443.914
+        }
+      ],
+      "latency_ms": 3072.37,
+      "sql_query_count": 1,
+      "failed_sql_query_count": 0,
+      "error": null
+    },
+    {
+      "id": "dev-17",
+      "category": "customer",
+      "question": "How many distinct customers placed more than 10 distinct non-cancelled orders? Exclude rows with a missing customer_id and non-positive quantities.",
+      "passed": false,
+      "strict_passed": false,
+      "failure_type": "wrong_result",
+      "agent_answer": "0 distinct customers placed more than 10 distinct non-cancelled orders.",
+      "executed_queries": [
+        {
+          "sql": "SELECT COUNT(DISTINCT T1.customer_id) FROM retail_transactions AS T1 JOIN (SELECT customer_id, invoice_no FROM retail_transactions WHERE quantity > 0 GROUP BY customer_id, invoice_no HAVING COUNT(DISTINCT invoice_no) > 10) AS T2 ON T1.customer_id = T2.customer_id WHERE T1.customer_id IS NOT NULL",
+          "columns": [
+            "COUNT(DISTINCT T1.customer_id)"
+          ],
+          "rows": [
+            {
+              "COUNT(DISTINCT T1.customer_id)": 0
+            }
+          ],
+          "row_count": 1,
+          "truncated": false,
+          "duration_ms": 276.22
+        }
+      ],
+      "expected_rows": [
+        {
+          "customer_count": 337
+        }
+      ],
+      "actual_rows": [
+        {
+          "COUNT(DISTINCT T1.customer_id)": 0
+        }
+      ],
+      "latency_ms": 2773.27,
+      "sql_query_count": 1,
+      "failed_sql_query_count": 0,
+      "error": null
+    },
+    {
+      "id": "dev-18",
+      "category": "customer",
+      "question": "Which three months had the highest number of distinct customers? Return the month formatted as YYYY-MM and the customer count, ordered from highest to lowest count (break ties by month). Exclude cancelled invoices, non-positive quantities, and rows with a missing customer_id.",
+      "passed": true,
+      "strict_passed": true,
+      "failure_type": "passed",
+      "agent_answer": "The three months with the highest number of distinct customers are:\n- 2011-11 with 1665 customers\n- 2011-10 with 1364 customers\n- 2011-09 with 1266 customers",
+      "executed_queries": [
+        {
+          "error": "no such function: DATE_FORMAT",
+          "sql": "SELECT DATE_FORMAT(invoice_date, '%Y-%m') AS month, COUNT(DISTINCT customer_id) AS customer_count FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 AND customer_id IS NOT NULL GROUP BY month ORDER BY customer_count DESC, month LIMIT 3",
+          "duration_ms": 0.42
+        },
+        {
+          "sql": "SELECT strftime('%Y-%m', invoice_date) AS month, COUNT(DISTINCT customer_id) AS customer_count FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 AND customer_id IS NOT NULL GROUP BY month ORDER BY customer_count DESC, month LIMIT 3",
+          "columns": [
+            "month",
+            "customer_count"
+          ],
+          "rows": [
+            {
+              "month": "2011-11",
+              "customer_count": 1665
+            },
+            {
+              "month": "2011-10",
+              "customer_count": 1364
+            },
+            {
+              "month": "2011-09",
+              "customer_count": 1266
+            }
+          ],
+          "row_count": 3,
+          "truncated": false,
+          "duration_ms": 236.48
+        }
+      ],
+      "expected_rows": [
+        {
+          "month": "2011-11",
+          "customer_count": 1665
+        },
+        {
+          "month": "2011-10",
+          "customer_count": 1364
+        },
+        {
+          "month": "2011-09",
+          "customer_count": 1266
+        }
+      ],
+      "actual_rows": [
+        {
+          "month": "2011-11",
+          "customer_count": 1665
+        },
+        {
+          "month": "2011-10",
+          "customer_count": 1364
+        },
+        {
+          "month": "2011-09",
+          "customer_count": 1266
+        }
+      ],
+      "latency_ms": 6314.89,
+      "sql_query_count": 2,
+      "failed_sql_query_count": 1,
+      "error": null
+    },
+    {
+      "id": "dev-19",
+      "category": "filtering",
+      "question": "How many units of stock_code '85123A' were sold in total? Exclude cancelled invoices and non-positive quantities.",
+      "passed": true,
+      "strict_passed": true,
+      "failure_type": "passed",
+      "agent_answer": "The total number of units of stock_code '85123A' sold is 41664.",
+      "executed_queries": [
+        {
+          "sql": "SELECT SUM(quantity) FROM retail_transactions WHERE stock_code = '85123A' AND invoice_no NOT LIKE 'C%' AND quantity > 0",
+          "columns": [
+            "SUM(quantity)"
+          ],
+          "rows": [
+            {
+              "SUM(quantity)": 41664
+            }
+          ],
+          "row_count": 1,
+          "truncated": false,
+          "duration_ms": 35.56
+        }
+      ],
+      "expected_rows": [
+        {
+          "units_sold": 41664
+        }
+      ],
+      "actual_rows": [
+        {
+          "SUM(quantity)": 41664
+        }
+      ],
+      "latency_ms": 2014.57,
+      "sql_query_count": 1,
+      "failed_sql_query_count": 0,
+      "error": null
+    },
+    {
+      "id": "dev-20",
+      "category": "edge_case",
+      "question": "How many transaction rows have a unit_price equal to 0? Consider all rows.",
+      "passed": true,
+      "strict_passed": true,
+      "failure_type": "passed",
+      "agent_answer": "There are 2,515 transaction rows with a unit_price equal to 0.",
+      "executed_queries": [
+        {
+          "sql": "SELECT COUNT(*) FROM retail_transactions WHERE unit_price = 0",
+          "columns": [
+            "COUNT(*)"
+          ],
+          "rows": [
+            {
+              "COUNT(*)": 2515
+            }
+          ],
+          "row_count": 1,
+          "truncated": false,
+          "duration_ms": 36.35
+        }
+      ],
+      "expected_rows": [
+        {
+          "zero_price_rows": 2515
+        }
+      ],
+      "actual_rows": [
+        {
+          "COUNT(*)": 2515
+        }
+      ],
+      "latency_ms": 1726.91,
+      "sql_query_count": 1,
+      "failed_sql_query_count": 0,
+      "error": null
+    },
+    {
+      "id": "dev-21",
+      "category": "aggregation",
+      "question": "What is the average quantity per line item across positive-quantity, non-cancelled sales? Round to 2 decimals.",
+      "passed": false,
+      "strict_passed": false,
+      "failure_type": "wrong_result",
+      "agent_answer": "The average quantity per line item across positive-quantity, non-cancelled sales is 5.71.",
+      "executed_queries": [
+        {
+          "sql": "SELECT AVG(quantity) FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 GROUP BY invoice_no LIMIT 1",
+          "columns": [
+            "AVG(quantity)"
+          ],
+          "rows": [
+            {
+              "AVG(quantity)": 5.714285714285714
+            }
+          ],
+          "row_count": 1,
+          "truncated": false,
+          "duration_ms": 0.14
+        }
+      ],
+      "expected_rows": [
+        {
+          "average_quantity": 10.66
+        }
+      ],
+      "actual_rows": [
+        {
+          "AVG(quantity)": 5.714285714285714
+        }
+      ],
+      "latency_ms": 3292.28,
+      "sql_query_count": 1,
+      "failed_sql_query_count": 0,
+      "error": null
+    },
+    {
+      "id": "dev-22",
+      "category": "time",
+      "question": "Which months had total sales revenue above 1,000,000? Return the month formatted as YYYY-MM and revenue rounded to 2 decimals, ordered from highest to lowest revenue (break ties by month). Exclude cancelled invoices and non-positive quantities.",
+      "passed": true,
+      "strict_passed": false,
+      "failure_type": "passed",
+      "agent_answer": "The months with total sales revenue above 1,000,000 are:\n2011-11 with a revenue of 1,509,496.33\n2011-10 with a revenue of 1,154,979.30\n2011-09 with a revenue of 1,058,590.17",
+      "executed_queries": [
+        {
+          "error": "no such function: DATE_FORMAT",
+          "sql": "SELECT DATE_FORMAT(invoice_date, '%Y-%m') AS month, SUM(quantity * unit_price) AS revenue FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 GROUP BY month HAVING revenue > 1000000 ORDER BY revenue DESC, month",
+          "duration_ms": 0.41
+        },
+        {
+          "sql": "SELECT strftime('%Y-%m', invoice_date) AS month, SUM(quantity * unit_price) AS revenue FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 GROUP BY month HAVING revenue > 1000000 ORDER BY revenue DESC, month",
+          "columns": [
+            "month",
+            "revenue"
+          ],
+          "rows": [
+            {
+              "month": "2011-11",
+              "revenue": 1509496.33
+            },
+            {
+              "month": "2011-10",
+              "revenue": 1154979.3
+            },
+            {
+              "month": "2011-09",
+              "revenue": 1058590.172
+            }
+          ],
+          "row_count": 3,
+          "truncated": false,
+          "duration_ms": 275.75
+        }
+      ],
+      "expected_rows": [
+        {
+          "month": "2011-11",
+          "revenue": 1509496.33
+        },
+        {
+          "month": "2011-10",
+          "revenue": 1154979.3
+        },
+        {
+          "month": "2011-09",
+          "revenue": 1058590.17
+        }
+      ],
+      "actual_rows": [
+        {
+          "month": "2011-11",
+          "revenue": 1509496.33
+        },
+        {
+          "month": "2011-10",
+          "revenue": 1154979.3
+        },
+        {
+          "month": "2011-09",
+          "revenue": 1058590.172
+        }
+      ],
+      "latency_ms": 6801.33,
+      "sql_query_count": 2,
+      "failed_sql_query_count": 1,
+      "error": null
+    },
+    {
+      "id": "dev-23",
+      "category": "aggregation",
+      "question": "What was the largest revenue from a single line item (quantity multiplied by unit_price), rounded to 2 decimals? Exclude cancelled invoices and non-positive quantities.",
+      "passed": true,
+      "strict_passed": true,
+      "failure_type": "passed",
+      "agent_answer": "The largest revenue from a single line item, rounded to 2 decimals, is $168,469.60.",
+      "executed_queries": [
+        {
+          "sql": "SELECT MAX(quantity * unit_price) AS max_revenue FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0",
+          "columns": [
+            "max_revenue"
+          ],
+          "rows": [
+            {
+              "max_revenue": 168469.6
+            }
+          ],
+          "row_count": 1,
+          "truncated": false,
+          "duration_ms": 67.33
+        }
+      ],
+      "expected_rows": [
+        {
+          "max_line_revenue": 168469.6
+        }
+      ],
+      "actual_rows": [
+        {
+          "max_revenue": 168469.6
+        }
+      ],
+      "latency_ms": 2026.57,
+      "sql_query_count": 1,
+      "failed_sql_query_count": 0,
+      "error": null
+    },
+    {
+      "id": "dev-24",
+      "category": "filtering",
+      "question": "How many transaction rows are from the country 'EIRE'? Consider all rows.",
+      "passed": true,
+      "strict_passed": true,
+      "failure_type": "passed",
+      "agent_answer": "There are 8196 transaction rows from the country 'EIRE'.",
+      "executed_queries": [
+        {
+          "sql": "SELECT COUNT(*) FROM retail_transactions WHERE country = 'EIRE'",
+          "columns": [
+            "COUNT(*)"
+          ],
+          "rows": [
+            {
+              "COUNT(*)": 8196
+            }
+          ],
+          "row_count": 1,
+          "truncated": false,
+          "duration_ms": 0.38
+        }
+      ],
+      "expected_rows": [
+        {
+          "eire_rows": 8196
+        }
+      ],
+      "actual_rows": [
+        {
+          "COUNT(*)": 8196
+        }
+      ],
+      "latency_ms": 1679.84,
+      "sql_query_count": 1,
+      "failed_sql_query_count": 0,
+      "error": null
+    },
+    {
+      "id": "dev-25",
+      "category": "ratio",
+      "question": "Which three countries had the highest average invoice value? Compute each invoice's total as the sum of quantity * unit_price using only positive-quantity, non-cancelled line items. Return country and the average invoice value rounded to 2 decimals, ordered from highest to lowest (break ties by country).",
+      "passed": false,
+      "strict_passed": false,
+      "failure_type": "wrong_result",
+      "agent_answer": "The three countries with the highest average invoice value are:\n1. United Kingdom with an average invoice value of $9,003,097.96\n2. Netherlands with an average invoice value of $285,446.34\n3. EIRE with an average invoice value of $283,453.96",
+      "executed_queries": [
+        {
+          "error": "no such column: t.avg_invoice_value",
+          "sql": "SELECT t.country, ROUND(AVG(t.total_value), 2) AS avg_invoice_value FROM (SELECT country, SUM(quantity * unit_price) AS total_value FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 GROUP BY country) t GROUP BY t.country ORDER BY t.avg_invoice_value DESC LIMIT 3",
+          "duration_ms": 0.41
+        },
+        {
+          "sql": "SELECT country, ROUND(AVG(total_value), 2) AS avg_invoice_value FROM (SELECT country, SUM(quantity * unit_price) AS total_value FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 GROUP BY country) t GROUP BY country ORDER BY avg_invoice_value DESC LIMIT 3",
+          "columns": [
+            "country",
+            "avg_invoice_value"
+          ],
+          "rows": [
+            {
+              "country": "United Kingdom",
+              "avg_invoice_value": 9003097.96
+            },
+            {
+              "country": "Netherlands",
+              "avg_invoice_value": 285446.34
+            },
+            {
+              "country": "EIRE",
+              "avg_invoice_value": 283453.96
+            }
+          ],
+          "row_count": 3,
+          "truncated": false,
+          "duration_ms": 105.31
+        }
+      ],
+      "expected_rows": [
+        {
+          "country": "Singapore",
+          "average_invoice_value": 3039.9
+        },
+        {
+          "country": "Netherlands",
+          "average_invoice_value": 3004.7
+        },
+        {
+          "country": "Australia",
+          "average_invoice_value": 2430.2
+        }
+      ],
+      "actual_rows": [
+        {
+          "country": "United Kingdom",
+          "avg_invoice_value": 9003097.96
+        },
+        {
+          "country": "Netherlands",
+          "avg_invoice_value": 285446.34
+        },
+        {
+          "country": "EIRE",
+          "avg_invoice_value": 283453.96
+        }
+      ],
+      "latency_ms": 6613.87,
+      "sql_query_count": 2,
+      "failed_sql_query_count": 1,
+      "error": null
+    },
+    {
+      "id": "dev-26",
+      "category": "product",
+      "question": "How many distinct stock codes appear on cancelled invoices (invoice_no starting with 'C')?",
+      "passed": true,
+      "strict_passed": true,
+      "failure_type": "passed",
+      "agent_answer": "There are 1,947 distinct stock codes appearing on cancelled invoices.",
+      "executed_queries": [
+        {
+          "sql": "SELECT COUNT(DISTINCT stock_code) FROM retail_transactions WHERE invoice_no LIKE 'C%';",
+          "columns": [
+            "COUNT(DISTINCT stock_code)"
+          ],
+          "rows": [
+            {
+              "COUNT(DISTINCT stock_code)": 1947
+            }
+          ],
+          "row_count": 1,
+          "truncated": false,
+          "duration_ms": 41.27
+        }
+      ],
+      "expected_rows": [
+        {
+          "cancelled_product_count": 1947
+        }
+      ],
+      "actual_rows": [
+        {
+          "COUNT(DISTINCT stock_code)": 1947
+        }
+      ],
+      "latency_ms": 1791.98,
+      "sql_query_count": 1,
+      "failed_sql_query_count": 0,
+      "error": null
+    },
+    {
+      "id": "dev-27",
+      "category": "filtering",
+      "question": "How many non-cancelled invoices in 2011 had a total value above 1,000? Use positive-quantity line items only.",
+      "passed": false,
+      "strict_passed": false,
+      "failure_type": "wrong_result",
+      "agent_answer": "There were 197 non-cancelled invoices in 2011 with a total value above 1,000, using positive-quantity line items only.",
+      "executed_queries": [
+        {
+          "error": "misuse of aggregate: SUM()",
+          "sql": "SELECT COUNT(DISTINCT invoice_no) FROM retail_transactions WHERE invoice_date >= '2011-01-01' AND invoice_date < '2012-01-01' AND invoice_no NOT LIKE 'C%' AND SUM(quantity * unit_price) > 1000",
+          "duration_ms": 0.53
+        },
+        {
+          "sql": "SELECT COUNT(DISTINCT invoice_no) FROM retail_transactions WHERE invoice_date >= '2011-01-01' AND invoice_date < '2012-01-01' AND invoice_no NOT LIKE 'C%' AND quantity * unit_price > 1000",
+          "columns": [
+            "COUNT(DISTINCT invoice_no)"
+          ],
+          "rows": [
+            {
+              "COUNT(DISTINCT invoice_no)": 197
+            }
+          ],
+          "row_count": 1,
+          "truncated": false,
+          "duration_ms": 77.92
+        }
+      ],
+      "expected_rows": [
+        {
+          "high_value_invoices": 1694
+        }
+      ],
+      "actual_rows": [
+        {
+          "COUNT(DISTINCT invoice_no)": 197
+        }
+      ],
+      "latency_ms": 6021.32,
+      "sql_query_count": 2,
+      "failed_sql_query_count": 1,
+      "error": null
+    },
+    {
+      "id": "dev-28",
+      "category": "product",
+      "question": "On average, how many distinct stock codes appear on a non-cancelled positive-quantity invoice? Round to 2 decimals.",
+      "passed": false,
+      "strict_passed": false,
+      "failure_type": "wrong_result",
+      "agent_answer": "The average number of distinct stock codes per non-cancelled positive-quantity invoice is approximately 0.01 (rounded to 2 decimal places).",
+      "executed_queries": [
+        {
+          "error": "misuse of aggregate function COUNT()",
+          "sql": "SELECT AVG(COUNT(DISTINCT stock_code)) AS avg_distinct_stock_codes FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0",
+          "duration_ms": 0.36
+        },
+        {
+          "error": "misuse of aggregate function COUNT()",
+          "sql": "SELECT AVG(COUNT(DISTINCT stock_code)) AS avg_distinct_stock_codes FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 GROUP BY invoice_no",
+          "duration_ms": 0.36
+        },
+        {
+          "error": "no such column: stock_code",
+          "sql": "SELECT CAST(SUM(COUNT(DISTINCT stock_code)) AS REAL) / COUNT(*) AS avg_distinct_stock_codes FROM (SELECT DISTINCT invoice_no FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0)",
+          "duration_ms": 0.39
+        },
+        {
+          "sql": "SELECT CAST(COUNT(DISTINCT stock_code) AS REAL) / COUNT(*) AS avg_distinct_stock_codes FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0",
+          "columns": [
+            "avg_distinct_stock_codes"
+          ],
+          "rows": [
+            {
+              "avg_distinct_stock_codes": 0.007417864234826882
+            }
+          ],
+          "row_count": 1,
+          "truncated": false,
+          "duration_ms": 137.77
+        }
+      ],
+      "expected_rows": [
+        {
+          "average_products_per_invoice": 25.12
+        }
+      ],
+      "actual_rows": [
+        {
+          "avg_distinct_stock_codes": 0.007417864234826882
+        }
+      ],
+      "latency_ms": 8633.23,
+      "sql_query_count": 4,
+      "failed_sql_query_count": 3,
+      "error": null
+    }
+  ]
+}
