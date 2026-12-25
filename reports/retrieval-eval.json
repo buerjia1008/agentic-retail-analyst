@@ -1,0 +1,204 @@
+{
+  "metric": "BM25 retrieval over 12 curated business-definition notes",
+  "query_count": 15,
+  "hit_at_1": 0.9333,
+  "hit_at_3": 1.0,
+  "mrr": 0.9667,
+  "queries": [
+    {
+      "query": "How do I identify cancelled invoices?",
+      "expected_ids": [
+        "cancellation"
+      ],
+      "retrieved_ids": [
+        "raw_row_counts",
+        "cancellation",
+        "sales_filter"
+      ],
+      "rank": 2,
+      "top_score": 4.4198
+    },
+    {
+      "query": "What filter applies to sales and revenue questions?",
+      "expected_ids": [
+        "sales_filter"
+      ],
+      "retrieved_ids": [
+        "sales_filter",
+        "raw_row_counts",
+        "rounding_and_ties"
+      ],
+      "rank": 1,
+      "top_score": 9.861
+    },
+    {
+      "query": "How is revenue calculated?",
+      "expected_ids": [
+        "revenue_definition"
+      ],
+      "retrieved_ids": [
+        "revenue_definition",
+        "two_level_subquery",
+        "sales_filter"
+      ],
+      "rank": 1,
+      "top_score": 2.954
+    },
+    {
+      "query": "What is the difference between a line item and an invoice?",
+      "expected_ids": [
+        "line_item_vs_invoice"
+      ],
+      "retrieved_ids": [
+        "line_item_vs_invoice",
+        "weekday",
+        "two_level_subquery"
+      ],
+      "rank": 1,
+      "top_score": 12.3335
+    },
+    {
+      "query": "How do I compute average invoice value?",
+      "expected_ids": [
+        "two_level_subquery"
+      ],
+      "retrieved_ids": [
+        "two_level_subquery",
+        "line_item_vs_invoice",
+        "revenue_definition"
+      ],
+      "rank": 1,
+      "top_score": 7.6288
+    },
+    {
+      "query": "How to count invoices whose total value is above a threshold?",
+      "expected_ids": [
+        "two_level_subquery"
+      ],
+      "retrieved_ids": [
+        "two_level_subquery",
+        "revenue_definition",
+        "raw_row_counts"
+      ],
+      "rank": 1,
+      "top_score": 8.6483
+    },
+    {
+      "query": "How should I compute a percentage share of revenue?",
+      "expected_ids": [
+        "share_percentage"
+      ],
+      "retrieved_ids": [
+        "share_percentage",
+        "two_level_subquery",
+        "line_item_vs_invoice"
+      ],
+      "rank": 1,
+      "top_score": 6.1715
+    },
+    {
+      "query": "What format is invoice_date and how do I extract a month?",
+      "expected_ids": [
+        "date_format"
+      ],
+      "retrieved_ids": [
+        "date_format",
+        "weekday",
+        "two_level_subquery"
+      ],
+      "rank": 1,
+      "top_score": 8.8375
+    },
+    {
+      "query": "How do I get an English weekday name from invoice_date?",
+      "expected_ids": [
+        "weekday"
+      ],
+      "retrieved_ids": [
+        "weekday",
+        "two_level_subquery",
+        "date_format"
+      ],
+      "rank": 1,
+      "top_score": 12.123
+    },
+    {
+      "query": "How should missing customer_id values be handled?",
+      "expected_ids": [
+        "customer_nulls"
+      ],
+      "retrieved_ids": [
+        "customer_nulls",
+        "sales_filter",
+        "two_level_subquery"
+      ],
+      "rank": 1,
+      "top_score": 7.9629
+    },
+    {
+      "query": "What are non-product stock codes?",
+      "expected_ids": [
+        "stock_code"
+      ],
+      "retrieved_ids": [
+        "stock_code",
+        "cancellation",
+        "sales_filter"
+      ],
+      "rank": 1,
+      "top_score": 10.6181
+    },
+    {
+      "query": "How should results be rounded and ordered with ties?",
+      "expected_ids": [
+        "rounding_and_ties"
+      ],
+      "retrieved_ids": [
+        "rounding_and_ties",
+        "two_level_subquery",
+        "date_format"
+      ],
+      "rank": 1,
+      "top_score": 4.1103
+    },
+    {
+      "query": "Do raw row counts exclude cancelled invoices?",
+      "expected_ids": [
+        "raw_row_counts"
+      ],
+      "retrieved_ids": [
+        "raw_row_counts",
+        "sales_filter",
+        "cancellation"
+      ],
+      "rank": 1,
+      "top_score": 8.8488
+    },
+    {
+      "query": "How to compute average distinct products per invoice?",
+      "expected_ids": [
+        "two_level_subquery"
+      ],
+      "retrieved_ids": [
+        "two_level_subquery",
+        "line_item_vs_invoice",
+        "stock_code"
+      ],
+      "rank": 1,
+      "top_score": 9.0523
+    },
+    {
+      "query": "Average quantity per line item: should I group by invoice_no?",
+      "expected_ids": [
+        "line_item_vs_invoice"
+      ],
+      "retrieved_ids": [
+        "line_item_vs_invoice",
+        "two_level_subquery",
+        "cancellation"
+      ],
+      "rank": 1,
+      "top_score": 17.5742
+    }
+  ]
+}

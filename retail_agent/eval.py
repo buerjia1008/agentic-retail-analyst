@@ -57,6 +57,11 @@ def main():
         action="store_true",
         help="Omit the SQL pattern examples from the agent instructions.",
     )
+    parser.add_argument(
+        "--with-knowledge",
+        action="store_true",
+        help="Add the BM25 business-definition search tool to the agent.",
+    )
     args = parser.parse_args()
     if not args.database.is_file():
         parser.error(f"Database not found: {args.database}. Run python -m retail_agent.setup_data first.")
@@ -75,6 +80,7 @@ def main():
         args.database,
         include_examples=not args.no_examples,
         planning_interval=args.planning_interval,
+        include_knowledge=args.with_knowledge,
     )
     cases = _filter_cases(load_cases(args.cases, args.split), args.case_id)
     result = evaluate_agent(agent, query_audit, args.database, cases)
@@ -101,6 +107,7 @@ def main():
             "max_steps": getattr(agent, "max_steps", None),
             "planning_interval": getattr(agent, "planning_interval", None),
             "include_examples": not args.no_examples,
+            "include_knowledge": args.with_knowledge,
             "final_answer_checks": ["require_sql_evidence"],
             "tools": sorted(getattr(agent, "tools", {}).keys()),
         },

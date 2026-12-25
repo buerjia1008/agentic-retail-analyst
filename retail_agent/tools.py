@@ -9,6 +9,7 @@ from retail_agent.database import (
     inspect_schema,
     profile_retail_data as build_dataset_profile,
 )
+from retail_agent.knowledge import search_definitions
 
 
 COLUMN_DESCRIPTIONS = {
@@ -40,7 +41,7 @@ COLUMN_DESCRIPTIONS = {
 }
 
 
-def build_tools(database_path):
+def build_tools(database_path, include_knowledge=False):
     query_audit = []
 
     @tool
@@ -102,4 +103,22 @@ def build_tools(database_path):
         query_audit.append(result)
         return json.dumps(result, ensure_ascii=False, default=str)
 
-    return [inspect_retail_schema, profile_retail_data, query_retail_data], query_audit
+    @tool
+    def search_retail_definitions(query: str) -> str:
+        """Search the small curated knowledge base of business definitions.
+
+        Use this when a question depends on how a metric is defined, for example
+        "sales filter", "average invoice value", "share denominator", "weekday
+        names" or "missing customer_id". Returns the top matching notes with ids
+        and scores so the answer can cite them.
+
+        Args:
+            query: A short natural-language question about a business rule.
+        """
+        results = search_definitions(query, top_k=3)
+        return json.dumps({"query": query, "results": results}, ensure_ascii=False)
+
+    tools = [inspect_retail_schema, profile_retail_data, query_retail_data]
+    if include_knowledge:
+        tools.append(search_retail_definitions)
+    return tools, query_audit

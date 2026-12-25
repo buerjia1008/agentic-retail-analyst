@@ -32,14 +32,22 @@ Examples of the required SQL patterns:
 """
 
 
-def build_instructions(include_examples=True):
+KNOWLEDGE_NOTE = """
+- A search_retail_definitions tool is available for business definitions (sales filter, per-invoice aggregation, share denominator, weekday mapping, missing customer_id). Call it when you are unsure how a metric is defined, and mention which note you relied on.
+"""
+
+
+def build_instructions(include_examples=True, include_knowledge=False):
+    instructions = AGENT_INSTRUCTIONS
     if include_examples:
-        return AGENT_INSTRUCTIONS + "\n" + SUBQUERY_EXAMPLES
-    return AGENT_INSTRUCTIONS
+        instructions = instructions + "\n" + SUBQUERY_EXAMPLES
+    if include_knowledge:
+        instructions = instructions + KNOWLEDGE_NOTE
+    return instructions
 
 
-def build_agent(model, database_path, include_examples=True, planning_interval=None):
-    tools, query_audit = build_tools(database_path)
+def build_agent(model, database_path, include_examples=True, planning_interval=None, include_knowledge=False):
+    tools, query_audit = build_tools(database_path, include_knowledge=include_knowledge)
 
     def require_sql_evidence(final_answer, memory, agent=None):
         """Final-answer guardrail: require at least one successful SQL query."""
@@ -53,7 +61,7 @@ def build_agent(model, database_path, include_examples=True, planning_interval=N
     agent = ToolCallingAgent(
         tools=tools,
         model=model,
-        instructions=build_instructions(include_examples),
+        instructions=build_instructions(include_examples, include_knowledge),
         max_steps=6,
         planning_interval=planning_interval,
         final_answer_checks=[require_sql_evidence],

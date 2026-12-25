@@ -76,6 +76,24 @@ def _percentile(values, fraction):
     return ordered[max(0, index)]
 
 
+
+
+def _collect_token_usage(agent):
+    """Sum input/output tokens reported by smolagents steps for the current run."""
+    input_tokens = 0
+    output_tokens = 0
+    memory = getattr(agent, "memory", None)
+    for step in getattr(memory, "steps", []) or []:
+        usage = getattr(step, "token_usage", None)
+        if usage is None:
+            message = getattr(step, "model_output_message", None)
+            usage = getattr(message, "token_usage", None)
+        if usage is None:
+            continue
+        input_tokens += int(getattr(usage, "input_tokens", 0) or 0)
+        output_tokens += int(getattr(usage, "output_tokens", 0) or 0)
+    return input_tokens, output_tokens
+
 def _failure_type(passed, error, actual):
     if passed:
         return "passed"
@@ -98,6 +116,7 @@ def evaluate_agent(agent, query_audit, database_path, cases):
             answer = None
             error = f"{type(exception).__name__}: {exception}"
         latency_ms = round((time.perf_counter() - started) * 1000, 2)
+        input_tokens, output_tokens = _collect_token_usage(agent)
 
         expected = execute_readonly_query(database_path, case["reference_sql"])
         successful_queries = [
@@ -120,6 +139,8 @@ def evaluate_agent(agent, query_audit, database_path, cases):
                 "expected_rows": expected["rows"],
                 "actual_rows": None if actual is None else actual["rows"],
                 "latency_ms": latency_ms,
+                "input_tokens": input_tokens,
+                "output_tokens": output_tokens,
                 "sql_query_count": len(query_audit),
                 "failed_sql_query_count": len(failed_queries),
                 "error": error,
@@ -152,6 +173,14 @@ def evaluate_agent(agent, query_audit, database_path, cases):
         "p95_latency_ms": round(_percentile(latencies, 0.95), 2),
         "mean_sql_queries": round(
             statistics.mean(result["sql_query_count"] for result in results), 2
+        ),
+        "total_input_tokens": sum(result["input_tokens"] for result in results),
+        "total_output_tokens": sum(result["output_tokens"] for result in results),
+        "mean_input_tokens": round(
+            statistics.mean(result["input_tokens"] for result in results), 1
+        ),
+        "mean_output_tokens": round(
+            statistics.mean(result["output_tokens"] for result in results), 1
         ),
         "total_sql_queries": sum(result["sql_query_count"] for result in results),
         "total_failed_sql_queries": sum(

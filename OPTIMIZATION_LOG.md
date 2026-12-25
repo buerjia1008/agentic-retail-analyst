@@ -132,3 +132,29 @@ Notes and limits:
   test-02); `test-13` shows the pattern is not completely unsolved.
 - Earlier OpenAI-compatible API path was not exercised with a live key; all
   numbers above are local `TransformersModel` runs.
+
+## 2026-12-26: RAG layer, FastAPI/Docker/MCP, token accounting, rerun
+
+- Knowledge retrieval (optional RAG): `retail_agent/knowledge.py` (12 curated
+  business-definition notes, pure-Python BM25), `eval_retrieval.py` (15 queries,
+  reports/retrieval-eval.json): **hit@1 93.3% (14/15), hit@3 100% (15/15),
+  MRR 0.967**. `search_retail_definitions` is available via `--with-knowledge`.
+- Agent ablation: with the retrieval tool on, dev scored **24/28 (85.7%)** vs
+  28/28 (100%) without it; failures dev-17/25/26/28. The small model gets
+  distracted by the extra tool/context, so the retrieval layer stays optional
+  and the default config is unchanged (honest negative result kept in
+  reports/dev-v8-knowledge-qwen25-7b.json).
+- Token accounting: evaluation now reads smolagents `token_usage` per step and
+  stores `input_tokens`/`output_tokens` per case plus totals. Final dev rerun:
+  mean 9,096 input / 160 output tokens per question (254,691 / 4,471 total);
+  test: 9,232 / 163 (120,010 / 2,118).
+- Service layer: `app.py` FastAPI (`GET /health`, `POST /ask`, `GET /stats`;
+  3 TestClient tests), `Dockerfile` + `.dockerignore` + `requirements-serve.txt`
+  (Docker not installed locally, image not built), `mcp_server.py` MCP server
+  over the same four tools (3 tests). Total unit tests 14 -> **20**.
+- Rerun of the frozen v7 config (greedy, same prompt): dev **28/28 (100%)**,
+  strict 26/28 (92.9%), mean 3.23 s, P95 7.09 s; test **12/13 (92.3%)**, strict
+  11/13 (84.6%, test-06 returned unrounded 1.9604...), 0 SQL errors, mean
+  3.28 s. Earlier run of the identical config was dev 27/28 (96.4%; dev-25
+  failed) and test 12/13 (strict 12/13). dev-25 is borderline; report dev as
+  96.4%-100% and keep both readings.

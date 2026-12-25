@@ -1,6 +1,6 @@
 # Agentic Retail Analyst
 
-![python](https://img.shields.io/badge/python-3.10%2B-blue) ![license](https://img.shields.io/badge/license-MIT-green) ![tests](https://github.com/buerjia1008/agentic-retail-analyst/actions/workflows/ci.yml/badge.svg) ![unit tests](https://img.shields.io/badge/unit%20tests-14%20passing-brightgreen) ![agent](https://img.shields.io/badge/agent-smolagents-orange)
+![python](https://img.shields.io/badge/python-3.10%2B-blue) ![license](https://img.shields.io/badge/license-MIT-green) ![tests](https://github.com/buerjia1008/agentic-retail-analyst/actions/workflows/ci.yml/badge.svg) ![unit tests](https://img.shields.io/badge/unit%20tests-20%20passing-brightgreen) ![agent](https://img.shields.io/badge/agent-smolagents-orange)
 
 A tool-calling analytics agent for the UCI Online Retail transaction dataset.
 It inspects column semantics and dataset hints, writes read-only SQLite
@@ -20,17 +20,27 @@ guardrail, and a held-out test split.
 | + per-invoice / weekday rules (v3) | 24/28 (85.7%) | 82.1% | 0 | 3.62 s |
 | + count-entity + threshold rules (v4) | 24/28 (85.7%) | 78.6% | 0 | 3.22 s |
 | + SQL-evidence guardrail, greedy decoding (v5) | 26/28 (92.9%) | 85.7% | 0 | 2.74 s |
-| **final prompt + greedy (v7)** | **27/28 (96.4%)** | **89.3%** | 1 (two retries on dev-25) | **2.96 s** |
-| **held-out test (13 questions)** | **12/13 (92.3%)** | **92.3%** | **0** | **3.05 s** |
+| **final prompt + greedy (v7), latest rerun** | **28/28 (100%)** † | 92.9% | 1 (3 retries, dev-25) | 3.23 s |
+| **held-out test (13 questions), latest rerun** | **12/13 (92.3%)** | 84.6% | **0** | 3.28 s |
+| v7 optional `--with-knowledge` (BM25 tool on) | 24/28 (85.7%) | 78.6% | 1 | 3.72 s |
 
-- Combined over all 41 questions: **39/41 (95.1%)**; test split was run once
-  after the final configuration was frozen.
-- Remaining failures: two-level per-invoice aggregation (`dev-25` average
-  invoice value by country, `test-02` average invoice value). This is the
-  documented weak spot.
+- † **Run-to-run note**: the identical greedy v7 configuration scored 27/28
+  (96.4%, dev-25 failed) in an earlier run and 28/28 (100%) in the latest rerun.
+  `dev-25` (average invoice value by country) is the borderline case. Both
+  reports are kept (`dev-v7-greedy...json` is the latest); treat dev as
+  **96.4%–100%**. The held-out test split is stable at **12/13 (92.3%)** across
+  both runs (only `test-02` fails).
+- Token usage (reported by smolagents): final dev mean **9,096 input / 160
+  output tokens** per question (total 254,691 / 4,471); test mean **9,232 /
+  163** (total 120,010 / 2,118). See "Cost and latency" below.
+- Remaining failure: two-level per-invoice aggregation (`test-02` average
+  invoice value; `dev-25` average invoice value by country is borderline and
+  passed in the latest rerun). This is the documented weak spot.
 - Reports: `reports/dev-baseline-qwen25-7b.json`,
   `reports/dev-v7-greedy-qwen25-7b.json`,
-  `reports/test-final-greedy-qwen25-7b.json`.
+  `reports/dev-v8-knowledge-qwen25-7b.json`,
+  `reports/test-final-greedy-qwen25-7b.json`,
+  `reports/retrieval-eval.json`.
 
 "Strict" means exact row order, exact column order and 6-decimal floats; the
 primary metric ignores row/column order and compares numbers at two decimals
@@ -121,6 +131,69 @@ found in the baseline (20/28) and what changed:
 
 The full step-by-step log is in `OPTIMIZATION_LOG.md`.
 
+## Knowledge retrieval (optional RAG layer)
+
+A small, dependency-free retrieval layer lives in `retail_agent/knowledge.py`:
+12 curated business-definition notes (sales filter, revenue definition,
+cancellation, line item vs invoice, two-level subquery, share denominator,
+date handling, weekday mapping, missing customer_id, stock codes, rounding/ties,
+raw row counts) indexed with a pure-Python BM25 retriever. `search_retail_definitions(query)`
+is available as an optional tool via `--with-knowledge`.
+
+Retrieval evaluation (`eval_retrieval.py`, 15 queries, one or more expected
+note ids each; `reports/retrieval-eval.json`):
+
+| metric | value |
+|---|---|
+| hit@1 | **93.3% (14/15)** |
+| hit@3 | **100% (15/15)** |
+| MRR | **0.967** |
+
+Agent integration result: turning the retrieval tool on for the agent
+(`--with-knowledge`, dev) scored **24/28 (85.7%)** versus **28/28 (100%)**
+without it (and 27/28 in the earlier run). The 7B model sometimes picks the
+search tool or extra context instead of the SQL pattern rules; the retrieval
+layer itself is strong (hit@3 100%), so the next step would be deterministic
+pre-retrieval or a router at first glance. **The default configuration stays
+without the retrieval tool**; the `--with-knowledge` result is kept as an
+honest ablation in `reports/dev-v8-knowledge-qwen25-7b.json`.
+
+## Service and integrations
+
+- **FastAPI service** (`app.py`): `GET /health`, `POST /ask` (validated request,
+  returns answer + `query_audit` + latency), `GET /stats` (last trace).
+  Configure via env: `RETAIL_PROVIDER`, `RETAIL_MODEL_ID`, `RETAIL_REVISION`,
+  `RETAIL_API_BASE`, `RETAIL_DB`, `RETAIL_WITH_KNOWLEDGE`.
+  ```bash
+  pip install -r requirements.txt -r requirements-serve.txt
+  RETAIL_MODEL_ID=/path/to/Qwen2.5-7B-Instruct uvicorn app:app --port 8000
+  # OpenAI-compatible: RETAIL_PROVIDER=openai-compatible OPENAI_API_KEY=... RETAIL_MODEL_ID=... uvicorn app:app --port 8000
+  curl -s -X POST localhost:8000/ask -H 'Content-Type: application/json' -d '{"question":"How many rows are there?"}'
+  ```
+- **Docker** (`Dockerfile`, `.dockerignore`): `python:3.11-slim`, installs
+  `requirements.txt` + `requirements-serve.txt`, runs `uvicorn app:app` on
+  port 8000. Mount `data/` (built by `python -m retail_agent.setup_data`) and
+  pass `OPENAI_API_KEY` / `RETAIL_MODEL_ID`. Docker is not installed in the
+  development environment, so the image was not built locally; the FastAPI app
+  itself is tested with `TestClient` (3 tests).
+- **MCP server** (`mcp_server.py`): exposes `inspect_retail_schema`,
+  `profile_retail_data`, `search_retail_definitions`, `query_retail_data` over
+  stdio using the MCP Python SDK (`MCPServer`), reusing the same read-only
+  sandbox. Smoke-tested (3 tests): tool listing, read-only SELECT, rejection
+  of DELETE.
+- **Stdlib demo API** (`api_server.py`) remains for the Gradio remote mode
+  (no FastAPI dependency needed).
+
+## Cost and latency
+
+Final dev rerun: mean latency 3.23 s, median 2.55 s, P95 7.09 s, 1.11 SQL
+queries per question, mean 9,096 input / 160 output tokens per question (the
+input tokens accumulate across the 2–3 model calls of one agent run, because
+each tool step re-sends the conversation). Test rerun: mean latency 3.28 s,
+P95 5.64 s, 0 failed SQL queries, 9,232 / 163 tokens per question. Token counts
+come from smolagents step metadata (`token_usage`) and are stored per case in
+the report JSON (`input_tokens`, `output_tokens`).
+
 ## Demo (Gradio UI, runs locally)
 
 The demo shows the answer, the executed SQL, result rows and a benchmark check
@@ -192,11 +265,13 @@ data unless the provider's terms permit it.
 python -m unittest discover -s tests -v
 ```
 
-14 unit tests cover: read-only enforcement, authorizer isolation through CTEs,
+20 unit tests cover: read-only enforcement, authorizer isolation through CTEs,
 row cap, query timeout, schema description output, profile content, evaluator
 match semantics (row/column order, float tolerance), failure-type reporting,
-tool error auditing, and API-key handling. They use a small in-memory fixture
-and do not call a model or the network.
+tool error auditing, API-key handling, FastAPI endpoints (3 tests with a fake
+agent) and the MCP server (3 tests: tool listing, read-only SELECT, write
+rejection). They use a small in-memory fixture and do not call a model or the
+network.
 
 ## Dataset and attribution
 

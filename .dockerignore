@@ -1,0 +1,8 @@
+.venv/
+.git/
+__pycache__/
+*.pyc
+.cache/
+data/raw/
+data/retail.sqlite3
+reports/

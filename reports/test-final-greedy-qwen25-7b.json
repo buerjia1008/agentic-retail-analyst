@@ -1,5 +1,5 @@
 {
-  "created_at": "2026-12-24T17:04:27.351169+00:00",
+  "created_at": "2026-12-25T16:23:54.225783+00:00",
   "provider": "transformers",
   "model_id": "Qwen/Qwen2.5-7B-Instruct (local snapshot)",
   "requested_revision": "main",
@@ -27,6 +27,7 @@
     "max_steps": 6,
     "planning_interval": null,
     "include_examples": true,
+    "include_knowledge": false,
     "final_answer_checks": [
       "require_sql_evidence"
     ],
@@ -40,12 +41,16 @@
   "case_count": 13,
   "passed_count": 12,
   "execution_accuracy": 0.9231,
-  "strict_passed_count": 12,
-  "strict_execution_accuracy": 0.9231,
-  "mean_latency_ms": 3051.02,
-  "median_latency_ms": 2977.62,
-  "p95_latency_ms": 4857.96,
+  "strict_passed_count": 11,
+  "strict_execution_accuracy": 0.8462,
+  "mean_latency_ms": 3276.78,
+  "median_latency_ms": 3039.91,
+  "p95_latency_ms": 5638.72,
   "mean_sql_queries": 1,
+  "total_input_tokens": 120010,
+  "total_output_tokens": 2118,
+  "mean_input_tokens": 9231.5,
+  "mean_output_tokens": 162.9,
   "total_sql_queries": 13,
   "total_failed_sql_queries": 0,
   "cases_with_sql_errors": 0,
@@ -89,7 +94,7 @@
       "passed": true,
       "strict_passed": true,
       "failure_type": "passed",
-      "agent_answer": "The top five countries by customer count, with the highest first and ties broken by country name, are:\n1. United Kingdom with 3921 distinct customers\n2. Germany with 94 distinct customers\n3. France with 87 distinct customers\n4. Spain with 30 distinct customers\n5. Belgium with 25 distinct customers",
+      "agent_answer": "The top five countries by customer count are:\n1. United Kingdom with 3921 distinct customers\n2. Germany with 94 distinct customers\n3. France with 87 distinct customers\n4. Spain with 30 distinct customers\n5. Belgium with 25 distinct customers",
       "executed_queries": [
         {
           "sql": "SELECT country, COUNT(DISTINCT customer_id) AS customer_count FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 GROUP BY country ORDER BY customer_count DESC LIMIT 5",
@@ -121,7 +126,7 @@
           ],
           "row_count": 5,
           "truncated": false,
-          "duration_ms": 139.59
+          "duration_ms": 144.84
         }
       ],
       "expected_rows": [
@@ -168,7 +173,9 @@
           "customer_count": 25
         }
       ],
-      "latency_ms": 3710.34,
+      "latency_ms": 4342.34,
+      "input_tokens": 8736,
+      "output_tokens": 159,
       "sql_query_count": 1,
       "failed_sql_query_count": 0,
       "error": null
@@ -194,7 +201,7 @@
           ],
           "row_count": 1,
           "truncated": false,
-          "duration_ms": 67.41
+          "duration_ms": 71.95
         }
       ],
       "expected_rows": [
@@ -207,7 +214,9 @@
           "ROUND(AVG(quantity * unit_price), 2)": 20.04
         }
       ],
-      "latency_ms": 4857.96,
+      "latency_ms": 4919.83,
+      "input_tokens": 15823,
+      "output_tokens": 258,
       "sql_query_count": 1,
       "failed_sql_query_count": 0,
       "error": null
@@ -251,7 +260,7 @@
           ],
           "row_count": 5,
           "truncated": false,
-          "duration_ms": 347.18
+          "duration_ms": 334.64
         }
       ],
       "expected_rows": [
@@ -298,7 +307,9 @@
           "revenue": 99504.33
         }
       ],
-      "latency_ms": 4184.72,
+      "latency_ms": 4226.41,
+      "input_tokens": 8800,
+      "output_tokens": 226,
       "sql_query_count": 1,
       "failed_sql_query_count": 0,
       "error": null
@@ -324,7 +335,7 @@
           ],
           "row_count": 1,
           "truncated": false,
-          "duration_ms": 76.25
+          "duration_ms": 82.77
         }
       ],
       "expected_rows": [
@@ -337,7 +348,9 @@
           "COUNT(DISTINCT customer_id)": 4372
         }
       ],
-      "latency_ms": 2136.34,
+      "latency_ms": 2172.58,
+      "input_tokens": 8510,
+      "output_tokens": 102,
       "sql_query_count": 1,
       "failed_sql_query_count": 0,
       "error": null
@@ -363,7 +376,7 @@
           ],
           "row_count": 1,
           "truncated": false,
-          "duration_ms": 53.33
+          "duration_ms": 58.6
         }
       ],
       "expected_rows": [
@@ -376,7 +389,9 @@
           "COUNT(DISTINCT customer_id)": 1665
         }
       ],
-      "latency_ms": 2186.28,
+      "latency_ms": 2212.86,
+      "input_tokens": 8674,
+      "output_tokens": 106,
       "sql_query_count": 1,
       "failed_sql_query_count": 0,
       "error": null
@@ -386,23 +401,23 @@
       "category": "ratio",
       "question": "Across all rows in the dataset, what percentage of line items have a negative quantity? Round to 2 decimals and return only the number.",
       "passed": true,
-      "strict_passed": true,
+      "strict_passed": false,
       "failure_type": "passed",
       "agent_answer": "1.96",
       "executed_queries": [
         {
-          "sql": "SELECT ROUND((SUM(CASE WHEN quantity < 0 THEN 1 ELSE 0 END) * 100.0 / COUNT(*)), 2) AS negative_quantity_percentage FROM retail_transactions",
+          "sql": "SELECT CAST(SUM(CASE WHEN quantity < 0 THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) AS percentage FROM retail_transactions",
           "columns": [
-            "negative_quantity_percentage"
+            "percentage"
           ],
           "rows": [
             {
-              "negative_quantity_percentage": 1.96
+              "percentage": 1.9604767590130445
             }
           ],
           "row_count": 1,
           "truncated": false,
-          "duration_ms": 41.53
+          "duration_ms": 46.53
         }
       ],
       "expected_rows": [
@@ -412,10 +427,12 @@
       ],
       "actual_rows": [
         {
-          "negative_quantity_percentage": 1.96
+          "percentage": 1.9604767590130445
         }
       ],
-      "latency_ms": 2207.91,
+      "latency_ms": 2074.62,
+      "input_tokens": 8615,
+      "output_tokens": 97,
       "sql_query_count": 1,
       "failed_sql_query_count": 0,
       "error": null
@@ -459,7 +476,7 @@
           ],
           "row_count": 5,
           "truncated": false,
-          "duration_ms": 298.04
+          "duration_ms": 302.14
         }
       ],
       "expected_rows": [
@@ -506,7 +523,9 @@
           "distinct_invoices": 1565
         }
       ],
-      "latency_ms": 3866.23,
+      "latency_ms": 5638.72,
+      "input_tokens": 8796,
+      "output_tokens": 329,
       "sql_query_count": 1,
       "failed_sql_query_count": 0,
       "error": null
@@ -532,7 +551,7 @@
           ],
           "row_count": 1,
           "truncated": false,
-          "duration_ms": 60.65
+          "duration_ms": 65.98
         }
       ],
       "expected_rows": [
@@ -545,7 +564,9 @@
           "revenue": 1733152.52
         }
       ],
-      "latency_ms": 2394.32,
+      "latency_ms": 2433.82,
+      "input_tokens": 8578,
+      "output_tokens": 121,
       "sql_query_count": 1,
       "failed_sql_query_count": 0,
       "error": null
@@ -571,7 +592,7 @@
           ],
           "row_count": 1,
           "truncated": false,
-          "duration_ms": 33.47
+          "duration_ms": 39.04
         }
       ],
       "expected_rows": [
@@ -584,7 +605,9 @@
           "COUNT(*)": 1454
         }
       ],
-      "latency_ms": 1937.85,
+      "latency_ms": 1974.75,
+      "input_tokens": 8485,
+      "output_tokens": 91,
       "sql_query_count": 1,
       "failed_sql_query_count": 0,
       "error": null
@@ -610,7 +633,7 @@
           ],
           "row_count": 1,
           "truncated": false,
-          "duration_ms": 33.27
+          "duration_ms": 38.63
         }
       ],
       "expected_rows": [
@@ -623,7 +646,9 @@
           "total_units_returned": 484531
         }
       ],
-      "latency_ms": 2048.17,
+      "latency_ms": 1998.96,
+      "input_tokens": 8537,
+      "output_tokens": 93,
       "sql_query_count": 1,
       "failed_sql_query_count": 0,
       "error": null
@@ -651,7 +676,7 @@
           ],
           "row_count": 1,
           "truncated": false,
-          "duration_ms": 324.29
+          "duration_ms": 342.07
         }
       ],
       "expected_rows": [
@@ -666,7 +691,9 @@
           "revenue": 523631.89
         }
       ],
-      "latency_ms": 2977.62,
+      "latency_ms": 3039.91,
+      "input_tokens": 8742,
+      "output_tokens": 143,
       "sql_query_count": 1,
       "failed_sql_query_count": 0,
       "error": null
@@ -678,10 +705,10 @@
       "passed": true,
       "strict_passed": true,
       "failure_type": "passed",
-      "agent_answer": "872",
+      "agent_answer": "872 distinct customers placed more than 5 distinct non-cancelled orders.",
       "executed_queries": [
         {
-          "sql": "SELECT COUNT(DISTINCT T1.customer_id) FROM retail_transactions AS T1 JOIN (SELECT customer_id, COUNT(DISTINCT invoice_no) AS order_count FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 GROUP BY customer_id HAVING COUNT(DISTINCT invoice_no) > 5) AS T2 ON T1.customer_id = T2.customer_id WHERE T1.quantity > 0 AND T1.customer_id IS NOT NULL",
+          "sql": "SELECT COUNT(DISTINCT T1.customer_id) FROM retail_transactions AS T1 JOIN (SELECT customer_id, COUNT(DISTINCT invoice_no) AS order_count FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 GROUP BY customer_id HAVING order_count > 5) AS T2 ON T1.customer_id = T2.customer_id WHERE T1.quantity > 0 AND T1.invoice_no NOT LIKE 'C%' AND T1.customer_id IS NOT NULL",
           "columns": [
             "COUNT(DISTINCT T1.customer_id)"
           ],
@@ -692,7 +719,7 @@
           ],
           "row_count": 1,
           "truncated": false,
-          "duration_ms": 331.87
+          "duration_ms": 356.73
         }
       ],
       "expected_rows": [
@@ -705,7 +732,9 @@
           "COUNT(DISTINCT T1.customer_id)": 872
         }
       ],
-      "latency_ms": 3238.03,
+      "latency_ms": 3566.88,
+      "input_tokens": 8801,
+      "output_tokens": 178,
       "sql_query_count": 1,
       "failed_sql_query_count": 0,
       "error": null
@@ -741,7 +770,7 @@
           ],
           "row_count": 3,
           "truncated": false,
-          "duration_ms": 250.25
+          "duration_ms": 257.35
         }
       ],
       "expected_rows": [
@@ -772,7 +801,9 @@
           "avg_invoice_value": 500.8
         }
       ],
-      "latency_ms": 3917.46,
+      "latency_ms": 3996.43,
+      "input_tokens": 8913,
+      "output_tokens": 215,
       "sql_query_count": 1,
       "failed_sql_query_count": 0,
       "error": null
