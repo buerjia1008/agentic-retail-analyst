@@ -1,6 +1,6 @@
 # Agentic Retail Analyst
 
-![python](https://img.shields.io/badge/python-3.10%2B-blue) ![license](https://img.shields.io/badge/license-MIT-green) ![tests](https://github.com/buerjia1008/agentic-retail-analyst/actions/workflows/ci.yml/badge.svg) ![unit tests](https://img.shields.io/badge/unit%20tests-20%20passing-brightgreen) ![agent](https://img.shields.io/badge/agent-smolagents-orange)
+![python](https://img.shields.io/badge/python-3.10%2B-blue) ![license](https://img.shields.io/badge/license-MIT-green) ![tests](https://github.com/buerjia1008/agentic-retail-analyst/actions/workflows/ci.yml/badge.svg) ![unit tests](https://img.shields.io/badge/unit%20tests-23%20passing-brightgreen) ![agent](https://img.shields.io/badge/agent-smolagents-orange)
 
 A tool-calling analytics agent for the UCI Online Retail transaction dataset.
 It inspects column semantics and dataset hints, writes read-only SQLite
@@ -265,12 +265,12 @@ data unless the provider's terms permit it.
 python -m unittest discover -s tests -v
 ```
 
-20 unit tests cover: read-only enforcement, authorizer isolation through CTEs,
+23 unit tests cover: read-only enforcement, authorizer isolation through CTEs,
 row cap, query timeout, schema description output, profile content, evaluator
 match semantics (row/column order, float tolerance), failure-type reporting,
 tool error auditing, API-key handling, FastAPI endpoints (3 tests with a fake
-agent) and the MCP server (3 tests: tool listing, read-only SELECT, write
-rejection). They use a small in-memory fixture and do not call a model or the
+agent), the MCP server (3 tests: tool listing, read-only SELECT, write
+rejection) and the knowledge retriever (3 tests). They use a small in-memory fixture and do not call a model or the
 network.
 
 ## Dataset and attribution
