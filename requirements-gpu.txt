@@ -2,4 +2,4 @@
 --extra-index-url https://pypi.org/simple
 -r requirements.txt
 torch==2.7.0
-smolagents[transformers]>=1.27,<2
+smolagents[transformers]>=1.26,<2

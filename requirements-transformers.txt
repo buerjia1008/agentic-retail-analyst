@@ -1,2 +1,2 @@
 -r requirements.txt
-smolagents[transformers]>=1.27,<2
+smolagents[transformers]>=1.26,<2
