@@ -158,3 +158,13 @@ Notes and limits:
   3.28 s. Earlier run of the identical config was dev 27/28 (96.4%; dev-25
   failed) and test 12/13 (strict 12/13). dev-25 is borderline; report dev as
   96.4%-100% and keep both readings.
+
+## 2026-12-28: Docker image built and smoke-tested
+
+- `docker build -t retail-agent:local .` succeeded on the Linux GPU host
+  (Docker 29.7.2, python:3.11-slim, 370 MB image).
+- Container checks: `GET /health` -> 200; `POST /ask` with blank question ->
+  422; `POST /ask` without `RETAIL_MODEL_ID` -> expected 503
+  `RuntimeError: RETAIL_MODEL_ID is not set`; Uvicorn logs normal.
+- Full `/ask` in the container needs `OPENAI_API_KEY` + `RETAIL_MODEL_ID`
+  (OpenAI-compatible endpoint); not exercised. Container removed afterwards.

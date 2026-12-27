@@ -173,9 +173,13 @@ honest ablation in `reports/dev-v8-knowledge-qwen25-7b.json`.
 - **Docker** (`Dockerfile`, `.dockerignore`): `python:3.11-slim`, installs
   `requirements.txt` + `requirements-serve.txt`, runs `uvicorn app:app` on
   port 8000. Mount `data/` (built by `python -m retail_agent.setup_data`) and
-  pass `OPENAI_API_KEY` / `RETAIL_MODEL_ID`. Docker is not installed in the
-  development environment, so the image was not built locally; the FastAPI app
-  itself is tested with `TestClient` (3 tests).
+  pass `OPENAI_API_KEY` / `RETAIL_MODEL_ID`. Built and smoke-tested on a Linux
+  host with Docker 29.7.2 (`docker build -t retail-agent:local .`; image
+  370 MB): the container serves `GET /health` (200), rejects a blank question
+  (422) and returns the expected 503 when `RETAIL_MODEL_ID` is not configured.
+  A full `/ask` inside the container additionally needs an OpenAI-compatible
+  endpoint and key (not exercised here); the FastAPI app itself is tested with
+  `TestClient` (3 tests).
 - **MCP server** (`mcp_server.py`): exposes `inspect_retail_schema`,
   `profile_retail_data`, `search_retail_definitions`, `query_retail_data` over
   stdio using the MCP Python SDK (`MCPServer`), reusing the same read-only
