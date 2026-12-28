@@ -1,6 +1,6 @@
 # Agentic Retail Analyst
 
-![python](https://img.shields.io/badge/python-3.10%2B-blue) ![license](https://img.shields.io/badge/license-MIT-green) ![tests](https://github.com/buerjia1008/agentic-retail-analyst/actions/workflows/ci.yml/badge.svg) ![unit tests](https://img.shields.io/badge/unit%20tests-39%20passing-brightgreen) ![agent](https://img.shields.io/badge/agent-smolagents-orange)
+![python](https://img.shields.io/badge/python-3.10%2B-blue) ![license](https://img.shields.io/badge/license-MIT-green) ![tests](https://github.com/buerjia1008/agentic-retail-analyst/actions/workflows/ci.yml/badge.svg) ![unit tests](https://img.shields.io/badge/unit%20tests-44%20passing-brightgreen) ![agent](https://img.shields.io/badge/agent-smolagents-orange)
 
 A tool-calling analytics agent for the UCI Online Retail transaction dataset.
 It inspects column semantics and dataset hints, writes read-only SQLite
@@ -11,7 +11,36 @@ The project is as much about **evaluation and reliability** as about the agent
 itself: a 41-question benchmark, failure-driven iterations, a final-answer
 guardrail, and a held-out test split.
 
-## Results (Qwen2.5-7B-Instruct, single GPU)
+## Results — primary (gateway model `fast/sn`, OpenAI-compatible endpoint, 2026-12-28)
+
+| configuration (dev, 28 questions) | execution accuracy | strict | SQL error cases | mean latency | tokens (in/out) |
+|---|---|---|---|---|---|
+| `--knowledge-mode none` (no retrieval) | 26/28 (92.9%) | 92.9% | 0 | 2.83 s | 10,184 / 414 |
+| `--knowledge-mode tool` (4th tool, old strategy) | 24/28 (85.7%) | 85.7% | 0 | 3.10 s | 10,960 / 457 |
+| `--knowledge-mode routed` (deterministic top-2 injection) | 27/28 (96.4%) | 96.4% | 0 | 3.33 s | 10,480 / 403 |
+| **routed + prompt tightening** (current final) | **28/28 (100%)** | **100%** | **0** | **2.72 s** | 10,397 / 385 |
+| **held-out test (13 questions), same final config** | **13/13 (100%)** | **100%** | **0** | 3.07 s | 10,423 / 458 |
+
+- The model is `fast/sn` served by a local Bifrost gateway (vLLM backend). The earlier
+  15 GB local `Qwen2.5-7B-Instruct` weights were removed from the GPU host after this
+  switch; the 7B results below are kept as the historical iteration record.
+  `--provider openai-compatible` reads `OPENAI_API_KEY` and `OPENAI_BASE_URL`
+  (or `--api-base`); reports record `model_id: fast/sn`.
+- `SanitizingOpenAIModel` (`retail_agent/model_factory.py`) unwraps nested
+  `{"arguments": {...}}` and strips extra keys such as `__valid__` that gateway-served
+  reasoning models emit, because smolagents validates tool arguments strictly.
+- Prompt tightening: "Once a successful query answers the question, call `final_answer`
+  immediately — do NOT run extra exploratory or verification queries (grading uses the
+  LAST successful query)." This fixed the two trailing-query artifacts (`dev-08`,
+  `dev-15`) and lifted routed mode from 27/28 to 28/28.
+- Reproduce (with an OpenAI-compatible gateway reachable via `OPENAI_BASE_URL`):
+  ```bash
+  OPENAI_MAX_TOKENS=1600 OPENAI_TEMPERATURE=0 python -m retail_agent.eval     --provider openai-compatible --model-id fast/sn     --api-base "$OPENAI_BASE_URL" --split dev --knowledge-mode routed     --output reports/dev-gateway-routed-v2.json
+  ```
+- Reports: `reports/dev-gateway-{none,tool,routed,routed-v2}.json`,
+  `reports/test-gateway-routed.json`.
+
+## Earlier results (local Qwen2.5-7B-Instruct, single GPU — historical)
 
 | configuration | dev accuracy | strict | SQL error cases | mean latency |
 |---|---|---|---|---|
@@ -286,12 +315,13 @@ Note: live LLM rerun of `--knowledge-mode routed` is wired into `eval.py` and aw
 python -m unittest discover -s tests -v
 ```
 
-39 unit tests cover: read-only enforcement, authorizer isolation through CTEs,
+44 unit tests cover: read-only enforcement, authorizer isolation through CTEs,
 row cap, query timeout, schema description output, profile content, evaluator
 match semantics (row/column order, float tolerance), failure-type reporting,
 tool error auditing, API-key handling, FastAPI endpoints (3 tests with a fake
 agent), the MCP server (3 tests: tool listing, read-only SELECT, write
-rejection) and the knowledge retriever (3 tests). They use a small in-memory fixture and do not call a model or the
+rejection) the knowledge retriever (3 tests), SQL guard/lint, report comparison and the gateway
+argument sanitizer (5 tests). They use a small in-memory fixture and do not call a model or the
 network.
 
 ## Dataset and attribution

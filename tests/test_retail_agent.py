@@ -216,7 +216,7 @@ class ModelFactoryTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "OPENAI_API_KEY is required"):
                 build_model("openai-compatible", "test-model")
 
-    @patch("retail_agent.model_factory.OpenAIModel")
+    @patch("retail_agent.model_factory.SanitizingOpenAIModel")
     def test_api_provider_reads_key_and_base_url_from_environment(self, model_class):
         with patch.dict(
             os.environ,

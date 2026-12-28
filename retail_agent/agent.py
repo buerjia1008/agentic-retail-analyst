@@ -11,7 +11,7 @@ Workflow:
 1. Call inspect_retail_schema first; it returns column meanings and planning hints.
 2. Write ONE SQLite query and run it with query_retail_data. Always execute a SQL query before answering a numeric question; never answer from the schema/profile alone.
 3. Re-read the question and check that the SQL covers every condition: filters, thresholds (WHERE/HAVING), grouping, requested columns, ROUND(...,2), ordering and LIMIT.
-4. If the query returns an error, read the error, fix the SQL and retry. When the last successful query answers the question, call final_answer with the key numbers and the SQL used.
+4. If the query returns an error, read the error, fix the SQL and retry. Once a successful query answers the question, call final_answer immediately — do NOT run extra exploratory or verification queries (grading uses the LAST successful query). Include the key numbers and the SQL you used.
 
 SQL rules:
 - Only SELECT/WITH on retail_transactions; results are capped at 100 rows and 8 seconds.

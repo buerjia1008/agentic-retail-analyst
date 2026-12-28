@@ -218,3 +218,27 @@ Notes and limits:
     inspection), and SQL lint audit across all saved reports
     (`reports/report-comparison.json`).
   - Unit tests: **23 → 39 passing**.
+
+## 2026-12-28 (v1.3): gateway model switch (fast/sn), routed live rerun, prompt tightening
+
+- Switched the primary model from local Qwen2.5-7B-Instruct to the local Bifrost gateway
+  model `fast/sn` (OpenAI-compatible `http://<gateway>:9111/v1`, key from the server
+  environment; 7B weights removed from the GPU host, 15 GB freed).
+- Added `SanitizingOpenAIModel` in `model_factory.py`: gateway-served reasoning models
+  emit tool calls with extra keys (`__valid__`) or nested `{"arguments": {...}}`, which
+  smolagents rejects; the wrapper unwraps/filters arguments to the tool input schema.
+  5 new unit tests -> 44 total.
+- Live rerun of the pending routed-knowledge experiment (gateway model, dev):
+  - none (no retrieval): 26/28 (92.9%), strict 92.9%, 2.83 s, tokens 10,184 / 414
+  - tool (4th tool): 24/28 (85.7%), 3.10 s, tokens 10,960 / 457
+  - routed (deterministic top-2 injection): 27/28 (96.4%), strict 96.4%, 3.33 s, tokens 10,480 / 403
+  - failures in routed: dev-08 only (first SQL correct, a trailing exploratory query became
+    the last query); none mode also failed dev-15 for the same trailing-query reason.
+- Prompt tightened: "Once a successful query answers the question, call final_answer
+  immediately — do NOT run extra exploratory or verification queries (grading uses the
+  LAST successful query)." With routed + tightened prompt on dev: **28/28 (100%)**,
+  strict 28/28 (100%), 0 SQL errors, mean 2.72 s, P95 3.66 s, tokens 10,397 / 385.
+- Held-out test with the final config (routed + tightened prompt): **13/13 (100%)**,
+  strict 13/13, 0 SQL errors, mean 3.07 s, P95 6.20 s, tokens 10,423 / 458.
+  Reports: `dev-gateway-{none,tool,routed,routed-v2}.json`, `test-gateway-routed.json`.
+- `.gitignore` now ignores runtime SQLite stores (`data/traces.sqlite3*`).
