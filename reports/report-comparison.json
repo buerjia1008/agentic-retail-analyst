@@ -1,0 +1,580 @@
+{
+  "metric": "Retroactive statistical comparison (Wilson/Bootstrap 95% CI, cost estimate, prose-vs-SQL audit, SQL lint).",
+  "pricing_assumption_usd_per_1m": {
+    "input": 0.14,
+    "output": 0.28
+  },
+  "reports": [
+    {
+      "file": "dev-baseline-qwen25-7b.json",
+      "split": "dev",
+      "passed_count": 20,
+      "case_count": 28,
+      "execution_accuracy": 0.7143,
+      "wilson_ci_95": [
+        0.5294,
+        0.8475
+      ],
+      "bootstrap_ci_95": [
+        0.5357,
+        0.8571
+      ],
+      "strict_passed_count": 17,
+      "strict_execution_accuracy": 0.6071,
+      "cases_with_sql_errors": 6,
+      "total_failed_sql_queries": 8,
+      "mean_latency_ms": 3357.3,
+      "p95_latency_ms": 6801.33,
+      "total_input_tokens": 0,
+      "total_output_tokens": 0,
+      "estimated_cost_usd_deepseek_tier": null,
+      "prose_number_flags": [
+        {
+          "id": "dev-16",
+          "passed": false,
+          "unmatched_numbers": [
+            "48.58"
+          ]
+        }
+      ],
+      "sql_lint_flags": [
+        {
+          "id": "dev-01",
+          "passed": true,
+          "warnings": [
+            "missing_round_2: question requests 2-decimal rounding or percentage, but query has no ROUND(..., 2)."
+          ]
+        },
+        {
+          "id": "dev-04",
+          "passed": true,
+          "warnings": [
+            "missing_round_2: question requests 2-decimal rounding or percentage, but query has no ROUND(..., 2)."
+          ]
+        },
+        {
+          "id": "dev-05",
+          "passed": true,
+          "warnings": [
+            "missing_round_2: question requests 2-decimal rounding or percentage, but query has no ROUND(..., 2)."
+          ]
+        },
+        {
+          "id": "dev-08",
+          "passed": true,
+          "warnings": [
+            "missing_round_2: question requests 2-decimal rounding or percentage, but query has no ROUND(..., 2)."
+          ]
+        },
+        {
+          "id": "dev-09",
+          "passed": true,
+          "warnings": [
+            "missing_round_2: question requests 2-decimal rounding or percentage, but query has no ROUND(..., 2)."
+          ]
+        },
+        {
+          "id": "dev-12",
+          "passed": false,
+          "warnings": [
+            "missing_round_2: question requests 2-decimal rounding or percentage, but query has no ROUND(..., 2)."
+          ]
+        },
+        {
+          "id": "dev-14",
+          "passed": true,
+          "warnings": [
+            "missing_round_2: question requests 2-decimal rounding or percentage, but query has no ROUND(..., 2)."
+          ]
+        },
+        {
+          "id": "dev-15",
+          "passed": false,
+          "warnings": [
+            "raw_weekday_number: query uses strftime('%w', ...) without mapping '0'..'6' to English weekday names via CASE.",
+            "missing_round_2: question requests 2-decimal rounding or percentage, but query has no ROUND(..., 2)."
+          ]
+        },
+        {
+          "id": "dev-16",
+          "passed": false,
+          "warnings": [
+            "missing_round_2: question requests 2-decimal rounding or percentage, but query has no ROUND(..., 2)."
+          ]
+        },
+        {
+          "id": "dev-21",
+          "passed": false,
+          "warnings": [
+            "missing_round_2: question requests 2-decimal rounding or percentage, but query has no ROUND(..., 2)."
+          ]
+        },
+        {
+          "id": "dev-22",
+          "passed": true,
+          "warnings": [
+            "missing_round_2: question requests 2-decimal rounding or percentage, but query has no ROUND(..., 2)."
+          ]
+        },
+        {
+          "id": "dev-23",
+          "passed": true,
+          "warnings": [
+            "missing_round_2: question requests 2-decimal rounding or percentage, but query has no ROUND(..., 2)."
+          ]
+        },
+        {
+          "id": "dev-28",
+          "passed": false,
+          "warnings": [
+            "missing_round_2: question requests 2-decimal rounding or percentage, but query has no ROUND(..., 2)."
+          ]
+        }
+      ]
+    },
+    {
+      "file": "dev-v2-qwen25-7b.json",
+      "split": "dev",
+      "passed_count": 23,
+      "case_count": 28,
+      "execution_accuracy": 0.8214,
+      "wilson_ci_95": [
+        0.6441,
+        0.9212
+      ],
+      "bootstrap_ci_95": [
+        0.6786,
+        0.9643
+      ],
+      "strict_passed_count": 22,
+      "strict_execution_accuracy": 0.7857,
+      "cases_with_sql_errors": 0,
+      "total_failed_sql_queries": 0,
+      "mean_latency_ms": 3177.15,
+      "p95_latency_ms": 4734.16,
+      "total_input_tokens": 0,
+      "total_output_tokens": 0,
+      "estimated_cost_usd_deepseek_tier": null,
+      "prose_number_flags": [],
+      "sql_lint_flags": [
+        {
+          "id": "dev-04",
+          "passed": true,
+          "warnings": [
+            "missing_round_2: question requests 2-decimal rounding or percentage, but query has no ROUND(..., 2)."
+          ]
+        },
+        {
+          "id": "dev-05",
+          "passed": true,
+          "warnings": [
+            "missing_round_2: question requests 2-decimal rounding or percentage, but query has no ROUND(..., 2)."
+          ]
+        },
+        {
+          "id": "dev-08",
+          "passed": true,
+          "warnings": [
+            "missing_round_2: question requests 2-decimal rounding or percentage, but query has no ROUND(..., 2)."
+          ]
+        },
+        {
+          "id": "dev-14",
+          "passed": true,
+          "warnings": [
+            "missing_round_2: question requests 2-decimal rounding or percentage, but query has no ROUND(..., 2)."
+          ]
+        },
+        {
+          "id": "dev-15",
+          "passed": false,
+          "warnings": [
+            "raw_weekday_number: query uses strftime('%w', ...) without mapping '0'..'6' to English weekday names via CASE.",
+            "missing_round_2: question requests 2-decimal rounding or percentage, but query has no ROUND(..., 2)."
+          ]
+        },
+        {
+          "id": "dev-25",
+          "passed": false,
+          "warnings": [
+            "possible_line_item_vs_invoice_bug: question asks for an invoice-level average, but query averages quantity * unit_price directly over line items without a per-invoice GROUP BY invoice_no subquery."
+          ]
+        },
+        {
+          "id": "dev-28",
+          "passed": false,
+          "warnings": [
+            "missing_round_2: question requests 2-decimal rounding or percentage, but query has no ROUND(..., 2)."
+          ]
+        }
+      ]
+    },
+    {
+      "file": "dev-v3-qwen25-7b.json",
+      "split": "dev",
+      "passed_count": 24,
+      "case_count": 28,
+      "execution_accuracy": 0.8571,
+      "wilson_ci_95": [
+        0.6851,
+        0.943
+      ],
+      "bootstrap_ci_95": [
+        0.7143,
+        0.9643
+      ],
+      "strict_passed_count": 23,
+      "strict_execution_accuracy": 0.8214,
+      "cases_with_sql_errors": 0,
+      "total_failed_sql_queries": 0,
+      "mean_latency_ms": 3616.25,
+      "p95_latency_ms": 7125.59,
+      "total_input_tokens": 0,
+      "total_output_tokens": 0,
+      "estimated_cost_usd_deepseek_tier": null,
+      "prose_number_flags": [
+        {
+          "id": "dev-23",
+          "passed": true,
+          "unmatched_numbers": [
+            "0"
+          ]
+        },
+        {
+          "id": "dev-27",
+          "passed": false,
+          "unmatched_numbers": [
+            "10160"
+          ]
+        }
+      ],
+      "sql_lint_flags": [
+        {
+          "id": "dev-04",
+          "passed": true,
+          "warnings": [
+            "missing_round_2: question requests 2-decimal rounding or percentage, but query has no ROUND(..., 2)."
+          ]
+        },
+        {
+          "id": "dev-05",
+          "passed": true,
+          "warnings": [
+            "missing_round_2: question requests 2-decimal rounding or percentage, but query has no ROUND(..., 2)."
+          ]
+        },
+        {
+          "id": "dev-08",
+          "passed": true,
+          "warnings": [
+            "missing_round_2: question requests 2-decimal rounding or percentage, but query has no ROUND(..., 2)."
+          ]
+        },
+        {
+          "id": "dev-14",
+          "passed": true,
+          "warnings": [
+            "missing_round_2: question requests 2-decimal rounding or percentage, but query has no ROUND(..., 2)."
+          ]
+        }
+      ]
+    },
+    {
+      "file": "dev-v4-qwen25-7b.json",
+      "split": "dev",
+      "passed_count": 24,
+      "case_count": 28,
+      "execution_accuracy": 0.8571,
+      "wilson_ci_95": [
+        0.6851,
+        0.943
+      ],
+      "bootstrap_ci_95": [
+        0.7143,
+        0.9643
+      ],
+      "strict_passed_count": 22,
+      "strict_execution_accuracy": 0.7857,
+      "cases_with_sql_errors": 0,
+      "total_failed_sql_queries": 0,
+      "mean_latency_ms": 3219.87,
+      "p95_latency_ms": 5965.23,
+      "total_input_tokens": 0,
+      "total_output_tokens": 0,
+      "estimated_cost_usd_deepseek_tier": null,
+      "prose_number_flags": [
+        {
+          "id": "dev-23",
+          "passed": true,
+          "unmatched_numbers": [
+            "0"
+          ]
+        }
+      ],
+      "sql_lint_flags": [
+        {
+          "id": "dev-05",
+          "passed": true,
+          "warnings": [
+            "missing_round_2: question requests 2-decimal rounding or percentage, but query has no ROUND(..., 2)."
+          ]
+        },
+        {
+          "id": "dev-08",
+          "passed": true,
+          "warnings": [
+            "missing_round_2: question requests 2-decimal rounding or percentage, but query has no ROUND(..., 2)."
+          ]
+        },
+        {
+          "id": "dev-12",
+          "passed": true,
+          "warnings": [
+            "missing_round_2: question requests 2-decimal rounding or percentage, but query has no ROUND(..., 2)."
+          ]
+        },
+        {
+          "id": "dev-14",
+          "passed": true,
+          "warnings": [
+            "missing_round_2: question requests 2-decimal rounding or percentage, but query has no ROUND(..., 2)."
+          ]
+        },
+        {
+          "id": "dev-16",
+          "passed": false,
+          "warnings": [
+            "missing_round_2: question requests 2-decimal rounding or percentage, but query has no ROUND(..., 2)."
+          ]
+        },
+        {
+          "id": "dev-25",
+          "passed": false,
+          "warnings": [
+            "possible_line_item_vs_invoice_bug: question asks for an invoice-level average, but query averages quantity * unit_price directly over line items without a per-invoice GROUP BY invoice_no subquery."
+          ]
+        }
+      ]
+    },
+    {
+      "file": "dev-v5-greedy-qwen25-7b.json",
+      "split": "dev",
+      "passed_count": 26,
+      "case_count": 28,
+      "execution_accuracy": 0.9286,
+      "wilson_ci_95": [
+        0.7735,
+        0.9802
+      ],
+      "bootstrap_ci_95": [
+        0.8214,
+        1.0
+      ],
+      "strict_passed_count": 24,
+      "strict_execution_accuracy": 0.8571,
+      "cases_with_sql_errors": 0,
+      "total_failed_sql_queries": 0,
+      "mean_latency_ms": 2736.75,
+      "p95_latency_ms": 4153.2,
+      "total_input_tokens": 0,
+      "total_output_tokens": 0,
+      "estimated_cost_usd_deepseek_tier": null,
+      "prose_number_flags": [],
+      "sql_lint_flags": [
+        {
+          "id": "dev-05",
+          "passed": true,
+          "warnings": [
+            "missing_round_2: question requests 2-decimal rounding or percentage, but query has no ROUND(..., 2)."
+          ]
+        },
+        {
+          "id": "dev-08",
+          "passed": true,
+          "warnings": [
+            "missing_round_2: question requests 2-decimal rounding or percentage, but query has no ROUND(..., 2)."
+          ]
+        },
+        {
+          "id": "dev-12",
+          "passed": true,
+          "warnings": [
+            "missing_round_2: question requests 2-decimal rounding or percentage, but query has no ROUND(..., 2)."
+          ]
+        },
+        {
+          "id": "dev-14",
+          "passed": true,
+          "warnings": [
+            "missing_round_2: question requests 2-decimal rounding or percentage, but query has no ROUND(..., 2)."
+          ]
+        },
+        {
+          "id": "dev-15",
+          "passed": false,
+          "warnings": [
+            "raw_weekday_number: query uses strftime('%w', ...) without mapping '0'..'6' to English weekday names via CASE."
+          ]
+        }
+      ]
+    },
+    {
+      "file": "dev-v7-greedy-qwen25-7b.json",
+      "split": "dev",
+      "passed_count": 28,
+      "case_count": 28,
+      "execution_accuracy": 1.0,
+      "wilson_ci_95": [
+        0.8794,
+        1.0
+      ],
+      "bootstrap_ci_95": [
+        1.0,
+        1.0
+      ],
+      "strict_passed_count": 26,
+      "strict_execution_accuracy": 0.9286,
+      "cases_with_sql_errors": 1,
+      "total_failed_sql_queries": 3,
+      "mean_latency_ms": 3231.87,
+      "p95_latency_ms": 7093.14,
+      "total_input_tokens": 254691,
+      "total_output_tokens": 4471,
+      "estimated_cost_usd_deepseek_tier": 0.03691,
+      "prose_number_flags": [],
+      "sql_lint_flags": [
+        {
+          "id": "dev-05",
+          "passed": true,
+          "warnings": [
+            "missing_round_2: question requests 2-decimal rounding or percentage, but query has no ROUND(..., 2)."
+          ]
+        },
+        {
+          "id": "dev-08",
+          "passed": true,
+          "warnings": [
+            "missing_round_2: question requests 2-decimal rounding or percentage, but query has no ROUND(..., 2)."
+          ]
+        },
+        {
+          "id": "dev-12",
+          "passed": true,
+          "warnings": [
+            "missing_round_2: question requests 2-decimal rounding or percentage, but query has no ROUND(..., 2)."
+          ]
+        },
+        {
+          "id": "dev-14",
+          "passed": true,
+          "warnings": [
+            "missing_round_2: question requests 2-decimal rounding or percentage, but query has no ROUND(..., 2)."
+          ]
+        }
+      ]
+    },
+    {
+      "file": "dev-v8-knowledge-qwen25-7b.json",
+      "split": "dev",
+      "passed_count": 24,
+      "case_count": 28,
+      "execution_accuracy": 0.8571,
+      "wilson_ci_95": [
+        0.6851,
+        0.943
+      ],
+      "bootstrap_ci_95": [
+        0.7143,
+        0.9643
+      ],
+      "strict_passed_count": 22,
+      "strict_execution_accuracy": 0.7857,
+      "cases_with_sql_errors": 1,
+      "total_failed_sql_queries": 4,
+      "mean_latency_ms": 3720.13,
+      "p95_latency_ms": 6265.57,
+      "total_input_tokens": 273065,
+      "total_output_tokens": 5617,
+      "estimated_cost_usd_deepseek_tier": 0.0398,
+      "prose_number_flags": [],
+      "sql_lint_flags": [
+        {
+          "id": "dev-05",
+          "passed": true,
+          "warnings": [
+            "missing_round_2: question requests 2-decimal rounding or percentage, but query has no ROUND(..., 2)."
+          ]
+        },
+        {
+          "id": "dev-08",
+          "passed": true,
+          "warnings": [
+            "missing_round_2: question requests 2-decimal rounding or percentage, but query has no ROUND(..., 2)."
+          ]
+        },
+        {
+          "id": "dev-12",
+          "passed": true,
+          "warnings": [
+            "missing_round_2: question requests 2-decimal rounding or percentage, but query has no ROUND(..., 2)."
+          ]
+        },
+        {
+          "id": "dev-14",
+          "passed": true,
+          "warnings": [
+            "missing_round_2: question requests 2-decimal rounding or percentage, but query has no ROUND(..., 2)."
+          ]
+        }
+      ]
+    },
+    {
+      "file": "test-final-greedy-qwen25-7b.json",
+      "split": "test",
+      "passed_count": 12,
+      "case_count": 13,
+      "execution_accuracy": 0.9231,
+      "wilson_ci_95": [
+        0.6669,
+        0.9863
+      ],
+      "bootstrap_ci_95": [
+        0.7692,
+        1.0
+      ],
+      "strict_passed_count": 11,
+      "strict_execution_accuracy": 0.8462,
+      "cases_with_sql_errors": 0,
+      "total_failed_sql_queries": 0,
+      "mean_latency_ms": 3276.78,
+      "p95_latency_ms": 5638.72,
+      "total_input_tokens": 120010,
+      "total_output_tokens": 2118,
+      "estimated_cost_usd_deepseek_tier": 0.01739,
+      "prose_number_flags": [],
+      "sql_lint_flags": [
+        {
+          "id": "test-02",
+          "passed": false,
+          "warnings": [
+            "possible_line_item_vs_invoice_bug: question asks for an invoice-level average, but query averages quantity * unit_price directly over line items without a per-invoice GROUP BY invoice_no subquery."
+          ]
+        },
+        {
+          "id": "test-06",
+          "passed": true,
+          "warnings": [
+            "missing_round_2: question requests 2-decimal rounding or percentage, but query has no ROUND(..., 2)."
+          ]
+        },
+        {
+          "id": "test-08",
+          "passed": true,
+          "warnings": [
+            "missing_round_2: question requests 2-decimal rounding or percentage, but query has no ROUND(..., 2)."
+          ]
+        }
+      ]
+    }
+  ]
+}

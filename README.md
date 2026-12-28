@@ -1,6 +1,6 @@
 # Agentic Retail Analyst
 
-![python](https://img.shields.io/badge/python-3.10%2B-blue) ![license](https://img.shields.io/badge/license-MIT-green) ![tests](https://github.com/buerjia1008/agentic-retail-analyst/actions/workflows/ci.yml/badge.svg) ![unit tests](https://img.shields.io/badge/unit%20tests-23%20passing-brightgreen) ![agent](https://img.shields.io/badge/agent-smolagents-orange)
+![python](https://img.shields.io/badge/python-3.10%2B-blue) ![license](https://img.shields.io/badge/license-MIT-green) ![tests](https://github.com/buerjia1008/agentic-retail-analyst/actions/workflows/ci.yml/badge.svg) ![unit tests](https://img.shields.io/badge/unit%20tests-39%20passing-brightgreen) ![agent](https://img.shields.io/badge/agent-smolagents-orange)
 
 A tool-calling analytics agent for the UCI Online Retail transaction dataset.
 It inspects column semantics and dataset hints, writes read-only SQLite
@@ -263,13 +263,30 @@ argument or written to reports. API mode sends the question, schema
 descriptions, and tool results to the provider; do not use it with private
 data unless the provider's terms permit it.
 
+## v1.2 Hardening & Offline Benchmarks (2026-12-28)
+
+All improvements below are reproducible locally without a GPU:
+
+| module | metric | before | after | report |
+|---|---|---|---|---|
+| SQL sandbox red-team (`eval_security.py`) | adversarial blocked / legit passed | 15/20 (75.0%) / 1/3 | **20/20 (100.0%) / 3/3** | `reports/security-eval.json` |
+| Retrieval on hard 24 queries (`eval_retrieval.py`) | hit@1 / hit@3 / MRR | 54.2% / 70.8% / 0.625 | **87.5% / 100.0% / 0.938** (fielded BM25) / **0.931** (hybrid RRF) | `reports/retrieval-eval-v2.json` |
+| Deterministic router (`--knowledge-mode routed`) | in-domain hit@2 / off-topic abstention | — (tool mode dev 24/28) | **94.9% / 6/6 (100.0%)**, 712.8 chars avg | `reports/retrieval-eval-v2.json` |
+| SQLite `QueryCache` (541,909 rows, `eval_cache.py`) | mean query latency | 431.15 ms (cold) | **0.525 ms (warm, 821.2× speedup)** | `reports/cache-bench.json` |
+| FastAPI cold-start race (`eval_service.py`) | init calls (8 concurrent threads) | 8 (unsync) | **1** (double-checked lock) | `reports/service-bench.json` |
+| FastAPI load & durability (`eval_service.py`) | 40 reqs / 8 threads, WAL restart, 429 | in-memory last_trace only | **66.41 req/s, mean 15.78 ms, P95 174.78 ms, 92.0% cache hit, 48/48 persisted** | `reports/service-bench.json` |
+| Report audit (`compare_reports.py`) | Wilson/Bootstrap 95% CI, prose check, SQL lint | point estimates only | test CI95 **[0.6669, 0.9863]**, `prose_flags=0`, lint catches `test-02` & `test-06` | `reports/report-comparison.json` |
+
+New endpoints in `app.py`: `POST /ask/stream` (SSE), `GET /metrics`, `GET /traces` (SQLite WAL), sliding-window rate limiter (`RETAIL_RATE_LIMIT_RPM`, returns `429` + `Retry-After`), optional Bearer auth (`RETAIL_API_TOKEN`).
+Note: live LLM rerun of `--knowledge-mode routed` is wired into `eval.py` and awaits a free GPU slot or API key.
+
 ## Tests
 
 ```powershell
 python -m unittest discover -s tests -v
 ```
 
-23 unit tests cover: read-only enforcement, authorizer isolation through CTEs,
+39 unit tests cover: read-only enforcement, authorizer isolation through CTEs,
 row cap, query timeout, schema description output, profile content, evaluator
 match semantics (row/column order, float tolerance), failure-type reporting,
 tool error auditing, API-key handling, FastAPI endpoints (3 tests with a fake

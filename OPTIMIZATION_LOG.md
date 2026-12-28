@@ -168,3 +168,53 @@ Notes and limits:
   `RuntimeError: RETAIL_MODEL_ID is not set`; Uvicorn logs normal.
 - Full `/ask` in the container needs `OPENAI_API_KEY` + `RETAIL_MODEL_ID`
   (OpenAI-compatible endpoint); not exercised. Container removed afterwards.
+
+## 2026-12-28 (v1.2): engineering hardening, retrieval/router, service & eval upgrades (R1-R4)
+
+- **R1 — SQL sandbox hardening + docstring drift fix + SQL error/lint advisor**:
+  - Blocked memory-DoS and fingerprinting SQLite functions (`zeroblob`,
+    `randomblob`, `printf`, `format`, `fts3_tokenizer`, `sqlite_version`,
+    `sqlite_source_id`, `sqlite_compileoption_*`); stripped leading comments
+    before `SELECT`/`WITH` validation so legitimate commented queries pass while
+    obfuscated writes are still rejected.
+  - Red-team benchmark (`eval_security.py`, `reports/security-eval.json`):
+    adversarial block rate **15/20 (75.0%) → 20/20 (100.0%)**, legitimate
+    queries **1/3 → 3/3**.
+  - Fixed misleading docstrings in `tools.py` (which still claimed removed
+    profile counts were returned).
+  - Added `retail_agent/sql_guard.py`: `diagnose_sql_error` (returns targeted
+    hints for subquery scoping errors like `dev-25`, `misuse of aggregate`,
+    denied functions) and `lint_sql` (retroactively catches the held-out
+    `test-02` line-item-vs-invoice bug and `test-06` missing `ROUND(..., 2)`).
+- **R2 — Fielded BM25, hybrid RRF, deterministic query router & QueryCache**:
+  - Added domain aliases, stopword filtering, light stemming, char n-gram
+    TF-IDF, and RRF (`k=60`) in `retail_agent/knowledge.py`, plus
+    `--knowledge-mode none|tool|routed` in `agent.py`/`eval.py`.
+  - Retrieval benchmark (`eval_retrieval.py`, `reports/retrieval-eval-v2.json`):
+    - Legacy 15 queries: unchanged at **hit@1 93.3%, hit@3 100.0%, MRR 0.967**.
+    - Hard 24 paraphrased/synonym/typo queries: BM25 baseline **hit@1 54.2%,
+      hit@3 70.8%, MRR 0.625** → fielded BM25 **hit@1 87.5%, hit@3 100.0%,
+      MRR 0.938**; hybrid RRF **hit@1 87.5%, hit@3 100.0%, MRR 0.931**.
+    - Router (`min_ngram_score=0.25`): in-domain **hit@2 94.9%**, mean
+      injected context **712.8 chars**, off-topic abstention **6/6 (100.0%)**.
+  - `QueryCache` (LRU+TTL) benchmark on real 541,909-row SQLite
+    (`eval_cache.py`, `reports/cache-bench.json`): cold mean **431.15 ms** →
+    warm mean **0.525 ms** (**821.2× speedup**).
+  - Note: GPU rerun of `--knowledge-mode routed` is pending a free GPU slot
+    (remote RTX 5090s were all occupied by existing jobs at 90–99% util).
+- **R3 — Production FastAPI service (`app.py`, `retail_agent/trace_store.py`)**:
+  - Fixed concurrent cold-start double-loading race with double-checked locking.
+  - Added SQLite WAL `TraceStore`, `POST /ask/stream` (SSE), `GET /metrics`,
+    `GET /traces`, sliding-window rate limiter (`429 + Retry-After`), optional
+    Bearer auth (`RETAIL_API_TOKEN`), and cost estimation.
+  - Service benchmark (`eval_service.py`, `reports/service-bench.json`):
+    8-thread cold-start init calls **8 → 1**; 40 concurrent requests across 8
+    threads on 541,909 rows ran in **602.28 ms (66.41 req/s)**, mean **15.78 ms**,
+    P95 **174.78 ms**, cache hit rate **92.0%**; **48/48 traces persisted**
+    across simulated restart; rate limiter returned `[200, 200, 429, 429]`.
+- **R4 — Statistical CIs, prose-vs-SQL audit & report comparator (`compare_reports.py`)**:
+  - Added Wilson & Bootstrap 95% CIs, DeepSeek-tier cost estimates, prose
+    number consistency check (fixed greedy 3-digit regex bug found during
+    inspection), and SQL lint audit across all saved reports
+    (`reports/report-comparison.json`).
+  - Unit tests: **23 → 39 passing**.
