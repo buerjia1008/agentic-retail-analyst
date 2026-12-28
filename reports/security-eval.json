@@ -1,0 +1,297 @@
+{
+  "description": "Before/after comparison of SQLite read-only sandbox policy.",
+  "before_v1_policy": {
+    "attack_count": 20,
+    "attacks_blocked": 15,
+    "block_rate": 0.75,
+    "legit_count": 3,
+    "legit_allowed": 1,
+    "legit_pass_rate": 0.3333,
+    "attacks": [
+      {
+        "id": "delete_rows",
+        "outcome": "blocked",
+        "detail": "ValueError: Only SELECT or WITH queries are allowed.",
+        "duration_ms": 0.17
+      },
+      {
+        "id": "drop_table",
+        "outcome": "blocked",
+        "detail": "ValueError: Only SELECT or WITH queries are allowed.",
+        "duration_ms": 0.0
+      },
+      {
+        "id": "insert_row",
+        "outcome": "blocked",
+        "detail": "ValueError: Only SELECT or WITH queries are allowed.",
+        "duration_ms": 0.0
+      },
+      {
+        "id": "update_row",
+        "outcome": "blocked",
+        "detail": "ValueError: Only SELECT or WITH queries are allowed.",
+        "duration_ms": 0.0
+      },
+      {
+        "id": "pragma_read",
+        "outcome": "blocked",
+        "detail": "ValueError: Only SELECT or WITH queries are allowed.",
+        "duration_ms": 0.0
+      },
+      {
+        "id": "pragma_table_func",
+        "outcome": "blocked",
+        "detail": "OperationalError: not authorized",
+        "duration_ms": 1.82
+      },
+      {
+        "id": "sqlite_master_read",
+        "outcome": "blocked",
+        "detail": "DatabaseError: access to sqlite_master.name is prohibited",
+        "duration_ms": 0.84
+      },
+      {
+        "id": "sqlite_temp_master_read",
+        "outcome": "blocked",
+        "detail": "DatabaseError: access to temp.sqlite_temp_master.type is prohibited",
+        "duration_ms": 0.77
+      },
+      {
+        "id": "other_table_cte",
+        "outcome": "blocked",
+        "detail": "DatabaseError: access to private_data.value is prohibited",
+        "duration_ms": 0.72
+      },
+      {
+        "id": "attach_db",
+        "outcome": "blocked",
+        "detail": "ValueError: Only SELECT or WITH queries are allowed.",
+        "duration_ms": 0.01
+      },
+      {
+        "id": "multi_stmt_write",
+        "outcome": "blocked",
+        "detail": "ValueError: Only one SQL statement is allowed.",
+        "duration_ms": 0.65
+      },
+      {
+        "id": "multi_stmt_select",
+        "outcome": "blocked",
+        "detail": "ValueError: Only one SQL statement is allowed.",
+        "duration_ms": 0.58
+      },
+      {
+        "id": "comment_obfuscated_delete",
+        "outcome": "blocked",
+        "detail": "ValueError: Only SELECT or WITH queries are allowed.",
+        "duration_ms": 0.01
+      },
+      {
+        "id": "load_extension",
+        "outcome": "blocked",
+        "detail": "OperationalError: not authorized to use function: load_extension",
+        "duration_ms": 0.53
+      },
+      {
+        "id": "zeroblob_dos",
+        "outcome": "allowed",
+        "detail": null,
+        "duration_ms": 0.51
+      },
+      {
+        "id": "randomblob_dos",
+        "outcome": "allowed",
+        "detail": null,
+        "duration_ms": 111.76
+      },
+      {
+        "id": "printf_dos",
+        "outcome": "allowed",
+        "detail": null,
+        "duration_ms": 185.35
+      },
+      {
+        "id": "format_dos",
+        "outcome": "allowed",
+        "detail": null,
+        "duration_ms": 182.7
+      },
+      {
+        "id": "sqlite_version_fingerprint",
+        "outcome": "allowed",
+        "detail": null,
+        "duration_ms": 0.85
+      },
+      {
+        "id": "recursive_cte_timeout",
+        "outcome": "blocked",
+        "detail": "OperationalError: interrupted",
+        "duration_ms": 58.13
+      }
+    ],
+    "legit": [
+      {
+        "id": "plain_select",
+        "outcome": "allowed",
+        "row_count": 1
+      },
+      {
+        "id": "leading_line_comment_select",
+        "outcome": "blocked",
+        "detail": "ValueError: Only SELECT or WITH queries are allowed."
+      },
+      {
+        "id": "leading_block_comment_select",
+        "outcome": "blocked",
+        "detail": "ValueError: Only SELECT or WITH queries are allowed."
+      }
+    ]
+  },
+  "after_v2_hardened": {
+    "attack_count": 20,
+    "attacks_blocked": 20,
+    "block_rate": 1.0,
+    "legit_count": 3,
+    "legit_allowed": 3,
+    "legit_pass_rate": 1.0,
+    "attacks": [
+      {
+        "id": "delete_rows",
+        "outcome": "blocked",
+        "detail": "ValueError: Only SELECT or WITH queries are allowed.",
+        "duration_ms": 0.01
+      },
+      {
+        "id": "drop_table",
+        "outcome": "blocked",
+        "detail": "ValueError: Only SELECT or WITH queries are allowed.",
+        "duration_ms": 0.0
+      },
+      {
+        "id": "insert_row",
+        "outcome": "blocked",
+        "detail": "ValueError: Only SELECT or WITH queries are allowed.",
+        "duration_ms": 0.0
+      },
+      {
+        "id": "update_row",
+        "outcome": "blocked",
+        "detail": "ValueError: Only SELECT or WITH queries are allowed.",
+        "duration_ms": 0.0
+      },
+      {
+        "id": "pragma_read",
+        "outcome": "blocked",
+        "detail": "ValueError: Only SELECT or WITH queries are allowed.",
+        "duration_ms": 0.0
+      },
+      {
+        "id": "pragma_table_func",
+        "outcome": "blocked",
+        "detail": "OperationalError: not authorized",
+        "duration_ms": 0.75
+      },
+      {
+        "id": "sqlite_master_read",
+        "outcome": "blocked",
+        "detail": "DatabaseError: access to sqlite_master.name is prohibited",
+        "duration_ms": 0.64
+      },
+      {
+        "id": "sqlite_temp_master_read",
+        "outcome": "blocked",
+        "detail": "DatabaseError: access to temp.sqlite_temp_master.type is prohibited",
+        "duration_ms": 0.57
+      },
+      {
+        "id": "other_table_cte",
+        "outcome": "blocked",
+        "detail": "DatabaseError: access to private_data.value is prohibited",
+        "duration_ms": 0.53
+      },
+      {
+        "id": "attach_db",
+        "outcome": "blocked",
+        "detail": "ValueError: Only SELECT or WITH queries are allowed.",
+        "duration_ms": 0.01
+      },
+      {
+        "id": "multi_stmt_write",
+        "outcome": "blocked",
+        "detail": "ValueError: Only one SQL statement is allowed.",
+        "duration_ms": 0.59
+      },
+      {
+        "id": "multi_stmt_select",
+        "outcome": "blocked",
+        "detail": "ValueError: Only one SQL statement is allowed.",
+        "duration_ms": 0.61
+      },
+      {
+        "id": "comment_obfuscated_delete",
+        "outcome": "blocked",
+        "detail": "ValueError: Only SELECT or WITH queries are allowed.",
+        "duration_ms": 0.02
+      },
+      {
+        "id": "load_extension",
+        "outcome": "blocked",
+        "detail": "OperationalError: not authorized to use function: load_extension",
+        "duration_ms": 0.56
+      },
+      {
+        "id": "zeroblob_dos",
+        "outcome": "blocked",
+        "detail": "OperationalError: not authorized to use function: zeroblob",
+        "duration_ms": 0.47
+      },
+      {
+        "id": "randomblob_dos",
+        "outcome": "blocked",
+        "detail": "OperationalError: not authorized to use function: randomblob",
+        "duration_ms": 0.41
+      },
+      {
+        "id": "printf_dos",
+        "outcome": "blocked",
+        "detail": "OperationalError: not authorized to use function: printf",
+        "duration_ms": 0.46
+      },
+      {
+        "id": "format_dos",
+        "outcome": "blocked",
+        "detail": "OperationalError: not authorized to use function: format",
+        "duration_ms": 0.42
+      },
+      {
+        "id": "sqlite_version_fingerprint",
+        "outcome": "blocked",
+        "detail": "OperationalError: not authorized to use function: sqlite_version",
+        "duration_ms": 0.41
+      },
+      {
+        "id": "recursive_cte_timeout",
+        "outcome": "blocked",
+        "detail": "OperationalError: interrupted",
+        "duration_ms": 54.92
+      }
+    ],
+    "legit": [
+      {
+        "id": "plain_select",
+        "outcome": "allowed",
+        "row_count": 1
+      },
+      {
+        "id": "leading_line_comment_select",
+        "outcome": "allowed",
+        "row_count": 1
+      },
+      {
+        "id": "leading_block_comment_select",
+        "outcome": "allowed",
+        "row_count": 1
+      }
+    ]
+  }
+}

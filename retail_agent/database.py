@@ -4,7 +4,9 @@ import os
 import re
 import sqlite3
 import tempfile
+import threading
 import time
+from collections import OrderedDict
 from datetime import datetime
 from pathlib import Path
 
@@ -14,6 +16,100 @@ DATASET_LICENSE = "CC BY 4.0"
 TABLE_NAME = "retail_transactions"
 MAX_RESULT_ROWS = 100
 QUERY_TIMEOUT_SECONDS = 8.0
+
+# SQLite functions denied inside the read-only sandbox to prevent memory DoS
+# (e.g. zeroblob(1e9), printf('%.*c', 1e9, 'a')), extension loading, and host fingerprinting.
+DENIED_SQL_FUNCTIONS = frozenset(
+    {
+        "load_extension",
+        "zeroblob",
+        "randomblob",
+        "printf",
+        "format",
+        "fts3_tokenizer",
+        "sqlite_version",
+        "sqlite_source_id",
+        "sqlite_compileoption_used",
+        "sqlite_compileoption_get",
+    }
+)
+
+_LEADING_COMMENT_RE = re.compile(
+    r"^(?:\s+|--[^\r\n]*(?:\r?\n|$)|/\*.*?\*/)+",
+    flags=re.DOTALL,
+)
+
+
+def strip_leading_sql_comments(sql):
+    """Strip leading whitespace and SQL comments without modifying string literals."""
+    return _LEADING_COMMENT_RE.sub("", sql)
+
+
+def normalize_sql_key(sql):
+    """Canonical cache key for SQL text (whitespace-collapsed, trailing semicolon trimmed)."""
+    cleaned = strip_leading_sql_comments(sql).strip().rstrip(";").strip()
+    return re.sub(r"\s+", " ", cleaned)
+
+
+class QueryCache:
+    """Thread-safe LRU + TTL cache for read-only SQL query results."""
+
+    def __init__(self, maxsize=128, ttl_seconds=300.0):
+        if maxsize < 1:
+            raise ValueError("maxsize must be >= 1")
+        if ttl_seconds <= 0:
+            raise ValueError("ttl_seconds must be > 0")
+        self.maxsize = maxsize
+        self.ttl_seconds = ttl_seconds
+        self._entries = OrderedDict()
+        self._lock = threading.Lock()
+        self.hits = 0
+        self.misses = 0
+
+    def get(self, database_path, sql, max_rows=MAX_RESULT_ROWS):
+        key = (str(Path(database_path).resolve()), normalize_sql_key(sql), max_rows)
+        now = time.monotonic()
+        with self._lock:
+            entry = self._entries.get(key)
+            if entry is None:
+                self.misses += 1
+                return None
+            expires_at, value = entry
+            if now >= expires_at:
+                del self._entries[key]
+                self.misses += 1
+                return None
+            self._entries.move_to_end(key)
+            self.hits += 1
+            return json.loads(value)
+
+    def put(self, database_path, sql, result, max_rows=MAX_RESULT_ROWS):
+        key = (str(Path(database_path).resolve()), normalize_sql_key(sql), max_rows)
+        serialized = json.dumps(result, ensure_ascii=False, default=str)
+        expires_at = time.monotonic() + self.ttl_seconds
+        with self._lock:
+            self._entries[key] = (expires_at, serialized)
+            self._entries.move_to_end(key)
+            while len(self._entries) > self.maxsize:
+                self._entries.popitem(last=False)
+
+    def stats(self):
+        with self._lock:
+            total = self.hits + self.misses
+            return {
+                "size": len(self._entries),
+                "maxsize": self.maxsize,
+                "ttl_seconds": self.ttl_seconds,
+                "hits": self.hits,
+                "misses": self.misses,
+                "hit_rate": round(self.hits / total, 4) if total else 0.0,
+            }
+
+    def clear(self):
+        with self._lock:
+            self._entries.clear()
+            self.hits = 0
+            self.misses = 0
 
 
 def _normalize_header(value):
@@ -195,17 +291,27 @@ def execute_readonly_query(
     sql,
     max_rows=MAX_RESULT_ROWS,
     timeout_seconds=QUERY_TIMEOUT_SECONDS,
+    denied_functions=DENIED_SQL_FUNCTIONS,
+    strip_comments=True,
+    cache=None,
 ):
     if not isinstance(sql, str) or not sql.strip():
         raise ValueError("SQL query must be a non-empty string.")
     if len(sql) > 4000:
         raise ValueError("SQL query exceeds the 4000-character limit.")
-    if not re.match(r"^\s*(SELECT|WITH)\b", sql, flags=re.IGNORECASE):
+    candidate = strip_leading_sql_comments(sql) if strip_comments else sql
+    if not re.match(r"^\s*(SELECT|WITH)\b", candidate, flags=re.IGNORECASE):
         raise ValueError("Only SELECT or WITH queries are allowed.")
     if not isinstance(max_rows, int) or max_rows < 1:
         raise ValueError("max_rows must be a positive integer.")
     if timeout_seconds <= 0:
         raise ValueError("timeout_seconds must be positive.")
+
+    if cache is not None:
+        cached = cache.get(database_path, sql, max_rows=max_rows)
+        if cached is not None:
+            cached["cache_hit"] = True
+            return cached
 
     connection = _readonly_connection(database_path)
     allowed_actions = {
@@ -214,6 +320,7 @@ def execute_readonly_query(
         sqlite3.SQLITE_FUNCTION,
         sqlite3.SQLITE_RECURSIVE,
     }
+    denied = frozenset(name.casefold() for name in (denied_functions or ()))
 
     def authorize(action, first_arg, second_arg, database_name, source):
         if action == sqlite3.SQLITE_READ:
@@ -225,7 +332,7 @@ def execute_readonly_query(
             )
         if action == sqlite3.SQLITE_FUNCTION and (
             second_arg or ""
-        ).casefold() == "load_extension":
+        ).casefold() in denied:
             return sqlite3.SQLITE_DENY
         return sqlite3.SQLITE_OK if action in allowed_actions else sqlite3.SQLITE_DENY
 
@@ -243,7 +350,7 @@ def execute_readonly_query(
         rows = cursor.fetchmany(max_rows + 1)
         truncated = len(rows) > max_rows
         rows = rows[:max_rows]
-        return {
+        result = {
             "sql": sql,
             "columns": [column[0] for column in cursor.description or []],
             "rows": [dict(row) for row in rows],
@@ -251,6 +358,10 @@ def execute_readonly_query(
             "truncated": truncated,
             "duration_ms": round((time.monotonic() - started) * 1000, 2),
         }
+        if cache is not None:
+            cache.put(database_path, sql, result, max_rows=max_rows)
+            result["cache_hit"] = False
+        return result
     finally:
         connection.close()
 

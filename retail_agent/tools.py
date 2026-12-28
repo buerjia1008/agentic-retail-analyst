@@ -10,6 +10,7 @@ from retail_agent.database import (
     profile_retail_data as build_dataset_profile,
 )
 from retail_agent.knowledge import search_definitions
+from retail_agent.sql_guard import diagnose_sql_error
 
 
 COLUMN_DESCRIPTIONS = {
@@ -41,16 +42,17 @@ COLUMN_DESCRIPTIONS = {
 }
 
 
-def build_tools(database_path, include_knowledge=False):
+def build_tools(database_path, include_knowledge=False, cache=None):
     query_audit = []
 
     @tool
     def inspect_retail_schema() -> str:
-        """Return the retail_transactions columns, their meaning, and dataset facts.
+        """Return the retail_transactions columns, their meaning, and planning hints.
 
         Call this before writing SQL. The result includes column descriptions
-        and a compact profile of the dataset (row count, date range, counts of
-        cancelled invoices, missing customers, negative quantities, etc.).
+        and lightweight planning hints (row count, date range, sample country
+        values, and key schema notes). It does NOT contain pre-computed answer
+        counts; always run query_retail_data for numeric answers.
         """
         columns = []
         for column in inspect_schema(database_path):
@@ -72,11 +74,12 @@ def build_tools(database_path, include_knowledge=False):
 
     @tool
     def profile_retail_data() -> str:
-        """Return dataset-level statistics without querying single rows.
+        """Return lightweight dataset planning hints without querying single rows.
 
-        Includes total rows, number of invoices, cancelled invoices, date range,
-        distinct countries/stock codes/customers, and counts of missing
-        customer_id/description, negative quantities and zero prices.
+        Includes table row count, date range, a few sample country names, and
+        schema notes (cancellation prefix, NULL customer_id, negative returns,
+        TEXT date format). Does NOT return answer counts; run SQL to answer
+        numeric questions.
         """
         return json.dumps(
             {"table": "retail_transactions", "profile": build_dataset_profile(database_path)},
@@ -93,13 +96,17 @@ def build_tools(database_path, include_knowledge=False):
         """
         started = time.perf_counter()
         try:
-            result = execute_readonly_query(database_path, sql)
+            result = execute_readonly_query(database_path, sql, cache=cache)
         except (ValueError, sqlite3.Error, FileNotFoundError) as error:
+            error_text = str(error)
             result = {
-                "error": str(error),
+                "error": error_text,
                 "sql": sql,
                 "duration_ms": round((time.perf_counter() - started) * 1000, 2),
             }
+            hint = diagnose_sql_error(sql, error_text)
+            if hint:
+                result["hint"] = hint
         query_audit.append(result)
         return json.dumps(result, ensure_ascii=False, default=str)
 
