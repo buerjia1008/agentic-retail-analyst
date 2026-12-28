@@ -1,17 +1,29 @@
-"""Retrieval evaluation for the business-definition knowledge layer (BM25).
+"""Retrieval and router benchmark for the business-definition knowledge layer.
 
-15 natural-language queries with one or more expected note ids. Reports hit@1,
-hit@3 and mean reciprocal rank (MRR) and writes a JSON report.
+Reports apples-to-apples scores on:
+1. LEGACY_QUERIES (original 15 queries)
+2. HARD_IN_DOMAIN_QUERIES (24 paraphrased, synonym-heavy, or typo queries)
+3. OFF_TOPIC_QUERIES (6 unrelated queries testing router abstention)
+
+Compares pure BM25 baseline vs fielded BM25 vs hybrid RRF (fielded BM25 +
+character n-gram TF-IDF), and measures prompt-context overhead of routed
+injection versus tool mode.
 """
 import argparse
 import json
 from pathlib import Path
 
-from retail_agent.knowledge import search_definitions
+from retail_agent.knowledge import (
+    format_routed_context,
+    route_definitions,
+    search_definitions,
+    search_definitions_fielded,
+    search_definitions_hybrid,
+)
 
 PROJECT_ROOT = Path(__file__).resolve().parent
 
-QUERIES = [
+LEGACY_QUERIES = [
     ("How do I identify cancelled invoices?", ["cancellation"]),
     ("What filter applies to sales and revenue questions?", ["sales_filter"]),
     ("How is revenue calculated?", ["revenue_definition"]),
@@ -29,23 +41,55 @@ QUERIES = [
     ("Average quantity per line item: should I group by invoice_no?", ["line_item_vs_invoice"]),
 ]
 
+HARD_IN_DOMAIN_QUERIES = [
+    ("What is the average order value (AOV) per basket?", ["two_level_subquery"]),
+    ("Which rows represent refunded orders or credit notes?", ["cancellation"]),
+    ("How do I compute average spend per receipt?", ["two_level_subquery"]),
+    ("How should anonymous guest checkout shoppers be treated?", ["customer_nulls"]),
+    ("What proportion of total turnover comes from Germany?", ["share_percentage"]),
+    ("Show Monday or Thursday label instead of a digit", ["weekday"]),
+    ("What are postage, manual discount, and bank charge SKUs?", ["stock_code"]),
+    ("Keep zero price and missing description rows unfiltered", ["raw_row_counts"]),
+    ("How do I calculate monetary gross billing for each line?", ["revenue_definition"]),
+    ("What decimal places and tiebreak rules apply to rankings?", ["rounding_and_ties"]),
+    ("Extract calendar year 2011 and YYYY-MM string", ["date_format"]),
+    ("Should I include canceled voided reversals in gross units sold?", ["sales_filter", "cancellation"]),
+    ("Count buyers with more than 10 orders", ["two_level_subquery"]),
+    ("Average item price across transaction rows", ["line_item_vs_invoice"]),
+    ("Handle unknown unrecorded buyer IDs", ["customer_nulls"]),
+    ("Market share pct denominator population", ["share_percentage"]),
+    ("Non-merchandise fee codes mixed inside product column", ["stock_code"]),
+    ("Find voided C-prefix credit receipts", ["cancellation"]),
+    ("Sort descending with ascending alphabetical tiebreak", ["rounding_and_ties"]),
+    ("Typo: avg invocie basket value", ["two_level_subquery"]),
+    ("Typo: cancelld credit reversl invoices", ["cancellation"]),
+    ("Typo: percentge market shre breakdown", ["share_percentage"]),
+    ("Typo: anonymus custmer checkout", ["customer_nulls"]),
+    ("Typo: weekdy name thursdy", ["weekday"]),
+]
 
-def evaluate():
+OFF_TOPIC_QUERIES = [
+    "What is the weather in London tomorrow?",
+    "Reset my WiFi password please",
+    "How do I bake a chocolate cake?",
+    "Who won the 2022 World Cup final?",
+    "Debug my React useEffect hook",
+    "Translate good morning into Japanese",
+]
+
+
+def _score_queries(queries, retriever):
     rows = []
-    hits_at_1 = 0
-    hits_at_3 = 0
-    reciprocal_rank_sum = 0.0
-    for query, expected in QUERIES:
-        results = search_definitions(query, top_k=3)
+    hits_1 = 0
+    hits_3 = 0
+    rr_sum = 0.0
+    for query, expected in queries:
+        results = retriever(query, top_k=3)
         ids = [item["id"] for item in results]
-        rank = None
-        for index, item_id in enumerate(ids, start=1):
-            if item_id in expected:
-                rank = index
-                break
-        hits_at_1 += int(rank == 1)
-        hits_at_3 += int(rank is not None and rank <= 3)
-        reciprocal_rank_sum += 0.0 if rank is None else 1.0 / rank
+        rank = next((i for i, doc_id in enumerate(ids, start=1) if doc_id in expected), None)
+        hits_1 += int(rank == 1)
+        hits_3 += int(rank is not None and rank <= 3)
+        rr_sum += 0.0 if rank is None else 1.0 / rank
         rows.append(
             {
                 "query": query,
@@ -55,31 +99,77 @@ def evaluate():
                 "top_score": results[0]["score"] if results else 0.0,
             }
         )
-    count = len(QUERIES)
+    n = len(queries)
     return {
-        "metric": "BM25 retrieval over 12 curated business-definition notes",
-        "query_count": count,
-        "hit_at_1": round(hits_at_1 / count, 4),
-        "hit_at_3": round(hits_at_3 / count, 4),
-        "mrr": round(reciprocal_rank_sum / count, 4),
+        "query_count": n,
+        "hit_at_1": round(hits_1 / n, 4),
+        "hit_at_3": round(hits_3 / n, 4),
+        "mrr": round(rr_sum / n, 4),
         "queries": rows,
     }
 
 
+def _evaluate_router():
+    in_domain_hits = 0
+    in_domain_chars = []
+    for query, expected in LEGACY_QUERIES + HARD_IN_DOMAIN_QUERIES:
+        notes = route_definitions(query, top_k=2)
+        ids = {n["id"] for n in notes}
+        if ids & set(expected):
+            in_domain_hits += 1
+        in_domain_chars.append(len(format_routed_context(notes)))
+
+    off_topic_triggered = 0
+    for query in OFF_TOPIC_QUERIES:
+        notes = route_definitions(query, top_k=2)
+        if notes:
+            off_topic_triggered += 1
+
+    total_in = len(LEGACY_QUERIES) + len(HARD_IN_DOMAIN_QUERIES)
+    return {
+        "in_domain_queries": total_in,
+        "in_domain_hit_at_2": round(in_domain_hits / total_in, 4),
+        "mean_injected_chars": round(sum(in_domain_chars) / max(1, len(in_domain_chars)), 1),
+        "off_topic_queries": len(OFF_TOPIC_QUERIES),
+        "off_topic_false_positives": off_topic_triggered,
+        "off_topic_abstention_rate": round(1 - off_topic_triggered / len(OFF_TOPIC_QUERIES), 4),
+    }
+
+
+def evaluate():
+    methods = {
+        "bm25_baseline": search_definitions,
+        "fielded_bm25": search_definitions_fielded,
+        "hybrid_rrf": search_definitions_hybrid,
+    }
+    return {
+        "metric": "Retrieval comparison: legacy 15 + hard paraphrased/typo 24 + off-topic abstention 6",
+        "legacy_15": {name: _score_queries(LEGACY_QUERIES, fn) for name, fn in methods.items()},
+        "hard_24": {name: _score_queries(HARD_IN_DOMAIN_QUERIES, fn) for name, fn in methods.items()},
+        "router_eval": _evaluate_router(),
+    }
+
+
 def main():
-    parser = argparse.ArgumentParser(description="Evaluate the knowledge-retrieval layer.")
-    parser.add_argument("--output", type=Path, default=PROJECT_ROOT / "reports" / "retrieval-eval.json")
+    parser = argparse.ArgumentParser(description="Evaluate the knowledge-retrieval and router layer.")
+    parser.add_argument("--output", type=Path, default=PROJECT_ROOT / "reports" / "retrieval-eval-v2.json")
     args = parser.parse_args()
     report = evaluate()
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    for split in ("legacy_15", "hard_24"):
+        print(f"=== {split} ===")
+        for name, stats in report[split].items():
+            print(f"  {name:14s}: hit@1={stats['hit_at_1']:.1%} hit@3={stats['hit_at_3']:.1%} MRR={stats['mrr']:.3f}")
+    r = report["router_eval"]
     print(
-        f"hit@1={report['hit_at_1']:.1%} hit@3={report['hit_at_3']:.1%} MRR={report['mrr']:.3f} "
-        f"({report['query_count']} queries)"
+        f"=== router ===\n"
+        f"  in_domain hit@2={r['in_domain_hit_at_2']:.1%} | "
+        f"mean_injected_chars={r['mean_injected_chars']} | "
+        f"off_topic abstention={r['off_topic_abstention_rate']:.1%} "
+        f"({r['off_topic_queries'] - r['off_topic_false_positives']}/{r['off_topic_queries']})"
     )
-    for row in report["queries"]:
-        status = "OK" if row["rank"] else "MISS"
-        print(f"  [{status}] rank={row['rank']} {row['query'][:60]} -> {row['retrieved_ids']}")
+    print(f"Report: {args.output}")
 
 
 if __name__ == "__main__":

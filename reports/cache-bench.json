@@ -1,0 +1,73 @@
+{
+  "database": "retail.sqlite3",
+  "query_count": 8,
+  "cold_mean_ms": 431.148,
+  "warm_mean_ms": 0.525,
+  "overall_speedup": 821.2,
+  "cache_stats": {
+    "size": 8,
+    "maxsize": 64,
+    "ttl_seconds": 300.0,
+    "hits": 8,
+    "misses": 8,
+    "hit_rate": 0.5
+  },
+  "queries": [
+    {
+      "id": "dev-01",
+      "row_count": 5,
+      "cold_ms": 209.139,
+      "warm_ms": 0.661,
+      "speedup": 316.4
+    },
+    {
+      "id": "dev-04",
+      "row_count": 1,
+      "cold_ms": 554.31,
+      "warm_ms": 0.467,
+      "speedup": 1187.0
+    },
+    {
+      "id": "dev-15",
+      "row_count": 1,
+      "cold_ms": 617.736,
+      "warm_ms": 0.468,
+      "speedup": 1319.9
+    },
+    {
+      "id": "dev-16",
+      "row_count": 1,
+      "cold_ms": 165.674,
+      "warm_ms": 0.455,
+      "speedup": 364.1
+    },
+    {
+      "id": "dev-22",
+      "row_count": 3,
+      "cold_ms": 603.465,
+      "warm_ms": 0.653,
+      "speedup": 924.1
+    },
+    {
+      "id": "dev-25",
+      "row_count": 3,
+      "cold_ms": 541.347,
+      "warm_ms": 0.473,
+      "speedup": 1144.5
+    },
+    {
+      "id": "dev-27",
+      "row_count": 1,
+      "cold_ms": 209.538,
+      "warm_ms": 0.319,
+      "speedup": 656.9
+    },
+    {
+      "id": "test-13",
+      "row_count": 3,
+      "cold_ms": 547.978,
+      "warm_ms": 0.706,
+      "speedup": 776.2
+    }
+  ]
+}

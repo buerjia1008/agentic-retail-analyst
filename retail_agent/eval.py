@@ -60,9 +60,16 @@ def main():
     parser.add_argument(
         "--with-knowledge",
         action="store_true",
-        help="Add the BM25 business-definition search tool to the agent.",
+        help="Add the BM25 business-definition search tool to the agent (alias for --knowledge-mode tool).",
+    )
+    parser.add_argument(
+        "--knowledge-mode",
+        choices=("none", "tool", "routed"),
+        default=None,
+        help="Knowledge strategy: none (default), tool (4th tool), or routed (deterministic top-2 injection).",
     )
     args = parser.parse_args()
+    knowledge_mode = args.knowledge_mode or ("tool" if args.with_knowledge else "none")
     if not args.database.is_file():
         parser.error(f"Database not found: {args.database}. Run python -m retail_agent.setup_data first.")
 
@@ -80,10 +87,14 @@ def main():
         args.database,
         include_examples=not args.no_examples,
         planning_interval=args.planning_interval,
-        include_knowledge=args.with_knowledge,
+        knowledge_mode=knowledge_mode,
     )
     cases = _filter_cases(load_cases(args.cases, args.split), args.case_id)
-    result = evaluate_agent(agent, query_audit, args.database, cases)
+    if knowledge_mode == "routed":
+        from retail_agent.evaluation import evaluate_routed_agent
+        result = evaluate_routed_agent(model, args.database, cases, include_examples=not args.no_examples, planning_interval=args.planning_interval)
+    else:
+        result = evaluate_agent(agent, query_audit, args.database, cases)
     report = {
         "created_at": datetime.now(timezone.utc).isoformat(),
         "provider": args.provider,
@@ -107,7 +118,8 @@ def main():
             "max_steps": getattr(agent, "max_steps", None),
             "planning_interval": getattr(agent, "planning_interval", None),
             "include_examples": not args.no_examples,
-            "include_knowledge": args.with_knowledge,
+            "include_knowledge": knowledge_mode == "tool",
+            "knowledge_mode": knowledge_mode,
             "final_answer_checks": ["require_sql_evidence"],
             "tools": sorted(getattr(agent, "tools", {}).keys()),
         },

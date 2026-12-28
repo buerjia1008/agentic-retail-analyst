@@ -192,3 +192,60 @@ def evaluate_agent(agent, query_audit, database_path, cases):
         "category_breakdown": dict(sorted(categories.items())),
         "cases": results,
     }
+
+
+def evaluate_routed_agent(
+    model,
+    database_path,
+    cases,
+    *,
+    include_examples=True,
+    planning_interval=None,
+):
+    """Evaluate the agent with deterministic per-question business-rule routing."""
+    from retail_agent.agent import build_agent
+
+    results = []
+    for case in cases:
+        agent, query_audit = build_agent(
+            model,
+            database_path,
+            include_examples=include_examples,
+            planning_interval=planning_interval,
+            knowledge_mode="routed",
+            question=case["question"],
+        )
+        single = evaluate_agent(agent, query_audit, database_path, [case])
+        results.extend(single["cases"])
+
+    total = len(results)
+    passed = sum(r["passed"] for r in results)
+    strict_passed = sum(r["strict_passed"] for r in results)
+    latencies = [r["latency_ms"] for r in results]
+    categories = defaultdict(lambda: {"case_count": 0, "passed_count": 0})
+    for r in results:
+        b = categories[r["category"]]
+        b["case_count"] += 1
+        b["passed_count"] += int(r["passed"])
+    for b in categories.values():
+        b["execution_accuracy"] = round(b["passed_count"] / b["case_count"], 4)
+    return {
+        "case_count": total,
+        "passed_count": passed,
+        "execution_accuracy": round(passed / total, 4),
+        "strict_passed_count": strict_passed,
+        "strict_execution_accuracy": round(strict_passed / total, 4),
+        "mean_latency_ms": round(statistics.mean(latencies), 2),
+        "median_latency_ms": round(statistics.median(latencies), 2),
+        "p95_latency_ms": round(_percentile(latencies, 0.95), 2),
+        "mean_sql_queries": round(statistics.mean(r["sql_query_count"] for r in results), 2),
+        "total_input_tokens": sum(r["input_tokens"] for r in results),
+        "total_output_tokens": sum(r["output_tokens"] for r in results),
+        "mean_input_tokens": round(statistics.mean(r["input_tokens"] for r in results), 1),
+        "mean_output_tokens": round(statistics.mean(r["output_tokens"] for r in results), 1),
+        "total_sql_queries": sum(r["sql_query_count"] for r in results),
+        "total_failed_sql_queries": sum(r["failed_sql_query_count"] for r in results),
+        "cases_with_sql_errors": sum(1 for r in results if r["failed_sql_query_count"] > 0),
+        "category_breakdown": dict(sorted(categories.items())),
+        "cases": results,
+    }

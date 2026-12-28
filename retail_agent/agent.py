@@ -1,5 +1,6 @@
 from smolagents import ToolCallingAgent
 
+from retail_agent.knowledge import format_routed_context, route_definitions
 from retail_agent.tools import build_tools
 
 
@@ -37,17 +38,34 @@ KNOWLEDGE_NOTE = """
 """
 
 
-def build_instructions(include_examples=True, include_knowledge=False):
+def build_instructions(include_examples=True, include_knowledge=False, knowledge_mode=None, routed_notes=None):
+    mode = knowledge_mode or ("tool" if include_knowledge else "none")
     instructions = AGENT_INSTRUCTIONS
     if include_examples:
         instructions = instructions + "\n" + SUBQUERY_EXAMPLES
-    if include_knowledge:
+    if mode == "tool":
         instructions = instructions + KNOWLEDGE_NOTE
+    elif mode == "routed" and routed_notes:
+        instructions = instructions + "\n" + format_routed_context(routed_notes) + "\n"
     return instructions
 
 
-def build_agent(model, database_path, include_examples=True, planning_interval=None, include_knowledge=False):
-    tools, query_audit = build_tools(database_path, include_knowledge=include_knowledge)
+def build_agent(
+    model,
+    database_path,
+    include_examples=True,
+    planning_interval=None,
+    include_knowledge=False,
+    knowledge_mode=None,
+    question=None,
+    cache=None,
+):
+    mode = knowledge_mode or ("tool" if include_knowledge else "none")
+    if mode not in {"none", "tool", "routed"}:
+        raise ValueError(f"Unsupported knowledge_mode: {mode}")
+    use_tool = mode == "tool"
+    routed_notes = route_definitions(question, top_k=2) if mode == "routed" and question else []
+    tools, query_audit = build_tools(database_path, include_knowledge=use_tool, cache=cache)
 
     def require_sql_evidence(final_answer, memory, agent=None):
         """Final-answer guardrail: require at least one successful SQL query."""
@@ -61,7 +79,12 @@ def build_agent(model, database_path, include_examples=True, planning_interval=N
     agent = ToolCallingAgent(
         tools=tools,
         model=model,
-        instructions=build_instructions(include_examples, include_knowledge),
+        instructions=build_instructions(
+            include_examples=include_examples,
+            include_knowledge=use_tool,
+            knowledge_mode=mode,
+            routed_notes=routed_notes,
+        ),
         max_steps=6,
         planning_interval=planning_interval,
         final_answer_checks=[require_sql_evidence],

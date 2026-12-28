@@ -1,0 +1,1551 @@
+{
+  "metric": "Retrieval comparison: legacy 15 + hard paraphrased/typo 24 + off-topic abstention 6",
+  "legacy_15": {
+    "bm25_baseline": {
+      "query_count": 15,
+      "hit_at_1": 0.9333,
+      "hit_at_3": 1.0,
+      "mrr": 0.9667,
+      "queries": [
+        {
+          "query": "How do I identify cancelled invoices?",
+          "expected_ids": [
+            "cancellation"
+          ],
+          "retrieved_ids": [
+            "raw_row_counts",
+            "cancellation",
+            "sales_filter"
+          ],
+          "rank": 2,
+          "top_score": 4.4198
+        },
+        {
+          "query": "What filter applies to sales and revenue questions?",
+          "expected_ids": [
+            "sales_filter"
+          ],
+          "retrieved_ids": [
+            "sales_filter",
+            "raw_row_counts",
+            "revenue_definition"
+          ],
+          "rank": 1,
+          "top_score": 9.3529
+        },
+        {
+          "query": "How is revenue calculated?",
+          "expected_ids": [
+            "revenue_definition"
+          ],
+          "retrieved_ids": [
+            "revenue_definition",
+            "two_level_subquery",
+            "sales_filter"
+          ],
+          "rank": 1,
+          "top_score": 2.954
+        },
+        {
+          "query": "What is the difference between a line item and an invoice?",
+          "expected_ids": [
+            "line_item_vs_invoice"
+          ],
+          "retrieved_ids": [
+            "line_item_vs_invoice",
+            "weekday",
+            "two_level_subquery"
+          ],
+          "rank": 1,
+          "top_score": 12.3335
+        },
+        {
+          "query": "How do I compute average invoice value?",
+          "expected_ids": [
+            "two_level_subquery"
+          ],
+          "retrieved_ids": [
+            "two_level_subquery",
+            "line_item_vs_invoice",
+            "revenue_definition"
+          ],
+          "rank": 1,
+          "top_score": 7.6288
+        },
+        {
+          "query": "How to count invoices whose total value is above a threshold?",
+          "expected_ids": [
+            "two_level_subquery"
+          ],
+          "retrieved_ids": [
+            "two_level_subquery",
+            "revenue_definition",
+            "raw_row_counts"
+          ],
+          "rank": 1,
+          "top_score": 8.6483
+        },
+        {
+          "query": "How should I compute a percentage share of revenue?",
+          "expected_ids": [
+            "share_percentage"
+          ],
+          "retrieved_ids": [
+            "share_percentage",
+            "two_level_subquery",
+            "line_item_vs_invoice"
+          ],
+          "rank": 1,
+          "top_score": 6.1715
+        },
+        {
+          "query": "What format is invoice_date and how do I extract a month?",
+          "expected_ids": [
+            "date_format"
+          ],
+          "retrieved_ids": [
+            "date_format",
+            "weekday",
+            "two_level_subquery"
+          ],
+          "rank": 1,
+          "top_score": 8.8375
+        },
+        {
+          "query": "How do I get an English weekday name from invoice_date?",
+          "expected_ids": [
+            "weekday"
+          ],
+          "retrieved_ids": [
+            "weekday",
+            "two_level_subquery",
+            "date_format"
+          ],
+          "rank": 1,
+          "top_score": 12.123
+        },
+        {
+          "query": "How should missing customer_id values be handled?",
+          "expected_ids": [
+            "customer_nulls"
+          ],
+          "retrieved_ids": [
+            "customer_nulls",
+            "sales_filter",
+            "date_format"
+          ],
+          "rank": 1,
+          "top_score": 7.9629
+        },
+        {
+          "query": "What are non-product stock codes?",
+          "expected_ids": [
+            "stock_code"
+          ],
+          "retrieved_ids": [
+            "stock_code",
+            "cancellation",
+            "sales_filter"
+          ],
+          "rank": 1,
+          "top_score": 10.6181
+        },
+        {
+          "query": "How should results be rounded and ordered with ties?",
+          "expected_ids": [
+            "rounding_and_ties"
+          ],
+          "retrieved_ids": [
+            "rounding_and_ties",
+            "revenue_definition",
+            "two_level_subquery"
+          ],
+          "rank": 1,
+          "top_score": 10.303
+        },
+        {
+          "query": "Do raw row counts exclude cancelled invoices?",
+          "expected_ids": [
+            "raw_row_counts"
+          ],
+          "retrieved_ids": [
+            "raw_row_counts",
+            "sales_filter",
+            "cancellation"
+          ],
+          "rank": 1,
+          "top_score": 8.8488
+        },
+        {
+          "query": "How to compute average distinct products per invoice?",
+          "expected_ids": [
+            "two_level_subquery"
+          ],
+          "retrieved_ids": [
+            "two_level_subquery",
+            "line_item_vs_invoice",
+            "stock_code"
+          ],
+          "rank": 1,
+          "top_score": 9.0523
+        },
+        {
+          "query": "Average quantity per line item: should I group by invoice_no?",
+          "expected_ids": [
+            "line_item_vs_invoice"
+          ],
+          "retrieved_ids": [
+            "line_item_vs_invoice",
+            "two_level_subquery",
+            "cancellation"
+          ],
+          "rank": 1,
+          "top_score": 17.5742
+        }
+      ]
+    },
+    "fielded_bm25": {
+      "query_count": 15,
+      "hit_at_1": 0.9333,
+      "hit_at_3": 1.0,
+      "mrr": 0.9667,
+      "queries": [
+        {
+          "query": "How do I identify cancelled invoices?",
+          "expected_ids": [
+            "cancellation"
+          ],
+          "retrieved_ids": [
+            "cancellation",
+            "sales_filter",
+            "raw_row_counts"
+          ],
+          "rank": 1,
+          "top_score": 4.3054
+        },
+        {
+          "query": "What filter applies to sales and revenue questions?",
+          "expected_ids": [
+            "sales_filter"
+          ],
+          "retrieved_ids": [
+            "sales_filter",
+            "raw_row_counts",
+            "revenue_definition"
+          ],
+          "rank": 1,
+          "top_score": 9.3694
+        },
+        {
+          "query": "How is revenue calculated?",
+          "expected_ids": [
+            "revenue_definition"
+          ],
+          "retrieved_ids": [
+            "revenue_definition",
+            "sales_filter",
+            "rounding_and_ties"
+          ],
+          "rank": 1,
+          "top_score": 2.4892
+        },
+        {
+          "query": "What is the difference between a line item and an invoice?",
+          "expected_ids": [
+            "line_item_vs_invoice"
+          ],
+          "retrieved_ids": [
+            "line_item_vs_invoice",
+            "revenue_definition",
+            "stock_code"
+          ],
+          "rank": 1,
+          "top_score": 8.5307
+        },
+        {
+          "query": "How do I compute average invoice value?",
+          "expected_ids": [
+            "two_level_subquery"
+          ],
+          "retrieved_ids": [
+            "two_level_subquery",
+            "line_item_vs_invoice",
+            "revenue_definition"
+          ],
+          "rank": 1,
+          "top_score": 7.6397
+        },
+        {
+          "query": "How to count invoices whose total value is above a threshold?",
+          "expected_ids": [
+            "two_level_subquery"
+          ],
+          "retrieved_ids": [
+            "two_level_subquery",
+            "revenue_definition",
+            "cancellation"
+          ],
+          "rank": 1,
+          "top_score": 10.8989
+        },
+        {
+          "query": "How should I compute a percentage share of revenue?",
+          "expected_ids": [
+            "share_percentage"
+          ],
+          "retrieved_ids": [
+            "share_percentage",
+            "revenue_definition",
+            "sales_filter"
+          ],
+          "rank": 1,
+          "top_score": 7.7334
+        },
+        {
+          "query": "What format is invoice_date and how do I extract a month?",
+          "expected_ids": [
+            "date_format"
+          ],
+          "retrieved_ids": [
+            "date_format",
+            "weekday"
+          ],
+          "rank": 1,
+          "top_score": 12.2033
+        },
+        {
+          "query": "How do I get an English weekday name from invoice_date?",
+          "expected_ids": [
+            "weekday"
+          ],
+          "retrieved_ids": [
+            "weekday",
+            "date_format"
+          ],
+          "rank": 1,
+          "top_score": 11.8372
+        },
+        {
+          "query": "How should missing customer_id values be handled?",
+          "expected_ids": [
+            "customer_nulls"
+          ],
+          "retrieved_ids": [
+            "customer_nulls",
+            "date_format",
+            "sales_filter"
+          ],
+          "rank": 1,
+          "top_score": 8.669
+        },
+        {
+          "query": "What are non-product stock codes?",
+          "expected_ids": [
+            "stock_code"
+          ],
+          "retrieved_ids": [
+            "stock_code",
+            "sales_filter",
+            "two_level_subquery"
+          ],
+          "rank": 1,
+          "top_score": 13.1963
+        },
+        {
+          "query": "How should results be rounded and ordered with ties?",
+          "expected_ids": [
+            "rounding_and_ties"
+          ],
+          "retrieved_ids": [
+            "rounding_and_ties",
+            "revenue_definition",
+            "two_level_subquery"
+          ],
+          "rank": 1,
+          "top_score": 8.5121
+        },
+        {
+          "query": "Do raw row counts exclude cancelled invoices?",
+          "expected_ids": [
+            "raw_row_counts"
+          ],
+          "retrieved_ids": [
+            "sales_filter",
+            "raw_row_counts",
+            "cancellation"
+          ],
+          "rank": 2,
+          "top_score": 8.6923
+        },
+        {
+          "query": "How to compute average distinct products per invoice?",
+          "expected_ids": [
+            "two_level_subquery"
+          ],
+          "retrieved_ids": [
+            "two_level_subquery",
+            "line_item_vs_invoice",
+            "stock_code"
+          ],
+          "rank": 1,
+          "top_score": 10.5778
+        },
+        {
+          "query": "Average quantity per line item: should I group by invoice_no?",
+          "expected_ids": [
+            "line_item_vs_invoice"
+          ],
+          "retrieved_ids": [
+            "line_item_vs_invoice",
+            "two_level_subquery",
+            "stock_code"
+          ],
+          "rank": 1,
+          "top_score": 16.9107
+        }
+      ]
+    },
+    "hybrid_rrf": {
+      "query_count": 15,
+      "hit_at_1": 0.9333,
+      "hit_at_3": 1.0,
+      "mrr": 0.9667,
+      "queries": [
+        {
+          "query": "How do I identify cancelled invoices?",
+          "expected_ids": [
+            "cancellation"
+          ],
+          "retrieved_ids": [
+            "cancellation",
+            "sales_filter",
+            "raw_row_counts"
+          ],
+          "rank": 1,
+          "top_score": 0.032787
+        },
+        {
+          "query": "What filter applies to sales and revenue questions?",
+          "expected_ids": [
+            "sales_filter"
+          ],
+          "retrieved_ids": [
+            "sales_filter",
+            "raw_row_counts",
+            "revenue_definition"
+          ],
+          "rank": 1,
+          "top_score": 0.032787
+        },
+        {
+          "query": "How is revenue calculated?",
+          "expected_ids": [
+            "revenue_definition"
+          ],
+          "retrieved_ids": [
+            "revenue_definition",
+            "sales_filter",
+            "rounding_and_ties"
+          ],
+          "rank": 1,
+          "top_score": 0.032787
+        },
+        {
+          "query": "What is the difference between a line item and an invoice?",
+          "expected_ids": [
+            "line_item_vs_invoice"
+          ],
+          "retrieved_ids": [
+            "line_item_vs_invoice",
+            "two_level_subquery",
+            "cancellation"
+          ],
+          "rank": 1,
+          "top_score": 0.032787
+        },
+        {
+          "query": "How do I compute average invoice value?",
+          "expected_ids": [
+            "two_level_subquery"
+          ],
+          "retrieved_ids": [
+            "two_level_subquery",
+            "line_item_vs_invoice",
+            "revenue_definition"
+          ],
+          "rank": 1,
+          "top_score": 0.032787
+        },
+        {
+          "query": "How to count invoices whose total value is above a threshold?",
+          "expected_ids": [
+            "two_level_subquery"
+          ],
+          "retrieved_ids": [
+            "two_level_subquery",
+            "revenue_definition",
+            "cancellation"
+          ],
+          "rank": 1,
+          "top_score": 0.032787
+        },
+        {
+          "query": "How should I compute a percentage share of revenue?",
+          "expected_ids": [
+            "share_percentage"
+          ],
+          "retrieved_ids": [
+            "share_percentage",
+            "revenue_definition",
+            "rounding_and_ties"
+          ],
+          "rank": 1,
+          "top_score": 0.032787
+        },
+        {
+          "query": "What format is invoice_date and how do I extract a month?",
+          "expected_ids": [
+            "date_format"
+          ],
+          "retrieved_ids": [
+            "date_format",
+            "weekday",
+            "two_level_subquery"
+          ],
+          "rank": 1,
+          "top_score": 0.032787
+        },
+        {
+          "query": "How do I get an English weekday name from invoice_date?",
+          "expected_ids": [
+            "weekday"
+          ],
+          "retrieved_ids": [
+            "weekday",
+            "date_format",
+            "two_level_subquery"
+          ],
+          "rank": 1,
+          "top_score": 0.032787
+        },
+        {
+          "query": "How should missing customer_id values be handled?",
+          "expected_ids": [
+            "customer_nulls"
+          ],
+          "retrieved_ids": [
+            "customer_nulls",
+            "sales_filter",
+            "raw_row_counts"
+          ],
+          "rank": 1,
+          "top_score": 0.032787
+        },
+        {
+          "query": "What are non-product stock codes?",
+          "expected_ids": [
+            "stock_code"
+          ],
+          "retrieved_ids": [
+            "stock_code",
+            "two_level_subquery",
+            "sales_filter"
+          ],
+          "rank": 1,
+          "top_score": 0.032787
+        },
+        {
+          "query": "How should results be rounded and ordered with ties?",
+          "expected_ids": [
+            "rounding_and_ties"
+          ],
+          "retrieved_ids": [
+            "rounding_and_ties",
+            "cancellation",
+            "revenue_definition"
+          ],
+          "rank": 1,
+          "top_score": 0.032787
+        },
+        {
+          "query": "Do raw row counts exclude cancelled invoices?",
+          "expected_ids": [
+            "raw_row_counts"
+          ],
+          "retrieved_ids": [
+            "sales_filter",
+            "raw_row_counts",
+            "cancellation"
+          ],
+          "rank": 2,
+          "top_score": 0.032787
+        },
+        {
+          "query": "How to compute average distinct products per invoice?",
+          "expected_ids": [
+            "two_level_subquery"
+          ],
+          "retrieved_ids": [
+            "two_level_subquery",
+            "line_item_vs_invoice",
+            "stock_code"
+          ],
+          "rank": 1,
+          "top_score": 0.032787
+        },
+        {
+          "query": "Average quantity per line item: should I group by invoice_no?",
+          "expected_ids": [
+            "line_item_vs_invoice"
+          ],
+          "retrieved_ids": [
+            "line_item_vs_invoice",
+            "two_level_subquery",
+            "revenue_definition"
+          ],
+          "rank": 1,
+          "top_score": 0.032787
+        }
+      ]
+    }
+  },
+  "hard_24": {
+    "bm25_baseline": {
+      "query_count": 24,
+      "hit_at_1": 0.5417,
+      "hit_at_3": 0.7083,
+      "mrr": 0.625,
+      "queries": [
+        {
+          "query": "What is the average order value (AOV) per basket?",
+          "expected_ids": [
+            "two_level_subquery"
+          ],
+          "retrieved_ids": [
+            "line_item_vs_invoice",
+            "two_level_subquery",
+            "rounding_and_ties"
+          ],
+          "rank": 2,
+          "top_score": 6.6594
+        },
+        {
+          "query": "Which rows represent refunded orders or credit notes?",
+          "expected_ids": [
+            "cancellation"
+          ],
+          "retrieved_ids": [
+            "raw_row_counts",
+            "rounding_and_ties",
+            "sales_filter"
+          ],
+          "rank": null,
+          "top_score": 4.3065
+        },
+        {
+          "query": "How do I compute average spend per receipt?",
+          "expected_ids": [
+            "two_level_subquery"
+          ],
+          "retrieved_ids": [
+            "line_item_vs_invoice",
+            "two_level_subquery",
+            "raw_row_counts"
+          ],
+          "rank": 2,
+          "top_score": 6.8588
+        },
+        {
+          "query": "How should anonymous guest checkout shoppers be treated?",
+          "expected_ids": [
+            "customer_nulls"
+          ],
+          "retrieved_ids": [
+            "customer_nulls",
+            "two_level_subquery"
+          ],
+          "rank": 1,
+          "top_score": 4.7979
+        },
+        {
+          "query": "What proportion of total turnover comes from Germany?",
+          "expected_ids": [
+            "share_percentage"
+          ],
+          "retrieved_ids": [
+            "two_level_subquery",
+            "line_item_vs_invoice",
+            "revenue_definition"
+          ],
+          "rank": null,
+          "top_score": 4.118
+        },
+        {
+          "query": "Show Monday or Thursday label instead of a digit",
+          "expected_ids": [
+            "weekday"
+          ],
+          "retrieved_ids": [
+            "two_level_subquery",
+            "line_item_vs_invoice",
+            "customer_nulls"
+          ],
+          "rank": null,
+          "top_score": 2.6496
+        },
+        {
+          "query": "What are postage, manual discount, and bank charge SKUs?",
+          "expected_ids": [
+            "stock_code"
+          ],
+          "retrieved_ids": [
+            "cancellation",
+            "stock_code",
+            "rounding_and_ties"
+          ],
+          "rank": 2,
+          "top_score": 3.3696
+        },
+        {
+          "query": "Keep zero price and missing description rows unfiltered",
+          "expected_ids": [
+            "raw_row_counts"
+          ],
+          "retrieved_ids": [
+            "raw_row_counts",
+            "customer_nulls",
+            "sales_filter"
+          ],
+          "rank": 1,
+          "top_score": 7.692
+        },
+        {
+          "query": "How do I calculate monetary gross billing for each line?",
+          "expected_ids": [
+            "revenue_definition"
+          ],
+          "retrieved_ids": [
+            "line_item_vs_invoice",
+            "sales_filter",
+            "two_level_subquery"
+          ],
+          "rank": null,
+          "top_score": 4.7498
+        },
+        {
+          "query": "What decimal places and tiebreak rules apply to rankings?",
+          "expected_ids": [
+            "rounding_and_ties"
+          ],
+          "retrieved_ids": [
+            "sales_filter",
+            "rounding_and_ties",
+            "revenue_definition"
+          ],
+          "rank": 2,
+          "top_score": 3.3728
+        },
+        {
+          "query": "Extract calendar year 2011 and YYYY-MM string",
+          "expected_ids": [
+            "date_format"
+          ],
+          "retrieved_ids": [
+            "date_format",
+            "stock_code",
+            "rounding_and_ties"
+          ],
+          "rank": 1,
+          "top_score": 15.1685
+        },
+        {
+          "query": "Should I include canceled voided reversals in gross units sold?",
+          "expected_ids": [
+            "sales_filter",
+            "cancellation"
+          ],
+          "retrieved_ids": [
+            "sales_filter",
+            "rounding_and_ties",
+            "share_percentage"
+          ],
+          "rank": 1,
+          "top_score": 4.3391
+        },
+        {
+          "query": "Count buyers with more than 10 orders",
+          "expected_ids": [
+            "two_level_subquery"
+          ],
+          "retrieved_ids": [
+            "rounding_and_ties",
+            "cancellation",
+            "raw_row_counts"
+          ],
+          "rank": null,
+          "top_score": 4.4098
+        },
+        {
+          "query": "Average item price across transaction rows",
+          "expected_ids": [
+            "line_item_vs_invoice"
+          ],
+          "retrieved_ids": [
+            "line_item_vs_invoice",
+            "two_level_subquery",
+            "raw_row_counts"
+          ],
+          "rank": 1,
+          "top_score": 7.9583
+        },
+        {
+          "query": "Handle unknown unrecorded buyer IDs",
+          "expected_ids": [
+            "customer_nulls"
+          ],
+          "retrieved_ids": [
+            "customer_nulls"
+          ],
+          "rank": 1,
+          "top_score": 2.399
+        },
+        {
+          "query": "Market share pct denominator population",
+          "expected_ids": [
+            "share_percentage"
+          ],
+          "retrieved_ids": [
+            "share_percentage"
+          ],
+          "rank": 1,
+          "top_score": 6.8405
+        },
+        {
+          "query": "Non-merchandise fee codes mixed inside product column",
+          "expected_ids": [
+            "stock_code"
+          ],
+          "retrieved_ids": [
+            "stock_code",
+            "rounding_and_ties",
+            "sales_filter"
+          ],
+          "rank": 1,
+          "top_score": 10.0676
+        },
+        {
+          "query": "Find voided C-prefix credit receipts",
+          "expected_ids": [
+            "cancellation"
+          ],
+          "retrieved_ids": [
+            "cancellation",
+            "sales_filter"
+          ],
+          "rank": 1,
+          "top_score": 2.941
+        },
+        {
+          "query": "Sort descending with ascending alphabetical tiebreak",
+          "expected_ids": [
+            "rounding_and_ties"
+          ],
+          "retrieved_ids": [
+            "cancellation",
+            "revenue_definition",
+            "two_level_subquery"
+          ],
+          "rank": null,
+          "top_score": 0.7579
+        },
+        {
+          "query": "Typo: avg invocie basket value",
+          "expected_ids": [
+            "two_level_subquery"
+          ],
+          "retrieved_ids": [
+            "two_level_subquery",
+            "line_item_vs_invoice",
+            "revenue_definition"
+          ],
+          "rank": 1,
+          "top_score": 3.7477
+        },
+        {
+          "query": "Typo: cancelld credit reversl invoices",
+          "expected_ids": [
+            "cancellation"
+          ],
+          "retrieved_ids": [
+            "cancellation",
+            "raw_row_counts",
+            "sales_filter"
+          ],
+          "rank": 1,
+          "top_score": 1.6554
+        },
+        {
+          "query": "Typo: percentge market shre breakdown",
+          "expected_ids": [
+            "share_percentage"
+          ],
+          "retrieved_ids": [],
+          "rank": null,
+          "top_score": 0.0
+        },
+        {
+          "query": "Typo: anonymus custmer checkout",
+          "expected_ids": [
+            "customer_nulls"
+          ],
+          "retrieved_ids": [
+            "customer_nulls"
+          ],
+          "rank": 1,
+          "top_score": 2.399
+        },
+        {
+          "query": "Typo: weekdy name thursdy",
+          "expected_ids": [
+            "weekday"
+          ],
+          "retrieved_ids": [
+            "weekday"
+          ],
+          "rank": 1,
+          "top_score": 2.475
+        }
+      ]
+    },
+    "fielded_bm25": {
+      "query_count": 24,
+      "hit_at_1": 0.875,
+      "hit_at_3": 1.0,
+      "mrr": 0.9375,
+      "queries": [
+        {
+          "query": "What is the average order value (AOV) per basket?",
+          "expected_ids": [
+            "two_level_subquery"
+          ],
+          "retrieved_ids": [
+            "two_level_subquery",
+            "line_item_vs_invoice",
+            "rounding_and_ties"
+          ],
+          "rank": 1,
+          "top_score": 15.3666
+        },
+        {
+          "query": "Which rows represent refunded orders or credit notes?",
+          "expected_ids": [
+            "cancellation"
+          ],
+          "retrieved_ids": [
+            "cancellation",
+            "line_item_vs_invoice",
+            "rounding_and_ties"
+          ],
+          "rank": 1,
+          "top_score": 8.9018
+        },
+        {
+          "query": "How do I compute average spend per receipt?",
+          "expected_ids": [
+            "two_level_subquery"
+          ],
+          "retrieved_ids": [
+            "line_item_vs_invoice",
+            "two_level_subquery",
+            "revenue_definition"
+          ],
+          "rank": 2,
+          "top_score": 9.3075
+        },
+        {
+          "query": "How should anonymous guest checkout shoppers be treated?",
+          "expected_ids": [
+            "customer_nulls"
+          ],
+          "retrieved_ids": [
+            "customer_nulls"
+          ],
+          "rank": 1,
+          "top_score": 14.0545
+        },
+        {
+          "query": "What proportion of total turnover comes from Germany?",
+          "expected_ids": [
+            "share_percentage"
+          ],
+          "retrieved_ids": [
+            "revenue_definition",
+            "share_percentage",
+            "sales_filter"
+          ],
+          "rank": 2,
+          "top_score": 4.8236
+        },
+        {
+          "query": "Show Monday or Thursday label instead of a digit",
+          "expected_ids": [
+            "weekday"
+          ],
+          "retrieved_ids": [
+            "weekday"
+          ],
+          "rank": 1,
+          "top_score": 13.2715
+        },
+        {
+          "query": "What are postage, manual discount, and bank charge SKUs?",
+          "expected_ids": [
+            "stock_code"
+          ],
+          "retrieved_ids": [
+            "stock_code"
+          ],
+          "rank": 1,
+          "top_score": 16.4193
+        },
+        {
+          "query": "Keep zero price and missing description rows unfiltered",
+          "expected_ids": [
+            "raw_row_counts"
+          ],
+          "retrieved_ids": [
+            "raw_row_counts",
+            "customer_nulls",
+            "line_item_vs_invoice"
+          ],
+          "rank": 1,
+          "top_score": 16.4781
+        },
+        {
+          "query": "How do I calculate monetary gross billing for each line?",
+          "expected_ids": [
+            "revenue_definition"
+          ],
+          "retrieved_ids": [
+            "revenue_definition",
+            "line_item_vs_invoice",
+            "sales_filter"
+          ],
+          "rank": 1,
+          "top_score": 9.1205
+        },
+        {
+          "query": "What decimal places and tiebreak rules apply to rankings?",
+          "expected_ids": [
+            "rounding_and_ties"
+          ],
+          "retrieved_ids": [
+            "rounding_and_ties",
+            "sales_filter",
+            "revenue_definition"
+          ],
+          "rank": 1,
+          "top_score": 9.0951
+        },
+        {
+          "query": "Extract calendar year 2011 and YYYY-MM string",
+          "expected_ids": [
+            "date_format"
+          ],
+          "retrieved_ids": [
+            "date_format"
+          ],
+          "rank": 1,
+          "top_score": 22.4744
+        },
+        {
+          "query": "Should I include canceled voided reversals in gross units sold?",
+          "expected_ids": [
+            "sales_filter",
+            "cancellation"
+          ],
+          "retrieved_ids": [
+            "cancellation",
+            "sales_filter",
+            "line_item_vs_invoice"
+          ],
+          "rank": 1,
+          "top_score": 9.7471
+        },
+        {
+          "query": "Count buyers with more than 10 orders",
+          "expected_ids": [
+            "two_level_subquery"
+          ],
+          "retrieved_ids": [
+            "customer_nulls",
+            "two_level_subquery",
+            "cancellation"
+          ],
+          "rank": 2,
+          "top_score": 4.3143
+        },
+        {
+          "query": "Average item price across transaction rows",
+          "expected_ids": [
+            "line_item_vs_invoice"
+          ],
+          "retrieved_ids": [
+            "line_item_vs_invoice",
+            "raw_row_counts",
+            "two_level_subquery"
+          ],
+          "rank": 1,
+          "top_score": 12.7746
+        },
+        {
+          "query": "Handle unknown unrecorded buyer IDs",
+          "expected_ids": [
+            "customer_nulls"
+          ],
+          "retrieved_ids": [
+            "customer_nulls"
+          ],
+          "rank": 1,
+          "top_score": 12.139
+        },
+        {
+          "query": "Market share pct denominator population",
+          "expected_ids": [
+            "share_percentage"
+          ],
+          "retrieved_ids": [
+            "share_percentage"
+          ],
+          "rank": 1,
+          "top_score": 16.0291
+        },
+        {
+          "query": "Non-merchandise fee codes mixed inside product column",
+          "expected_ids": [
+            "stock_code"
+          ],
+          "retrieved_ids": [
+            "stock_code",
+            "rounding_and_ties",
+            "sales_filter"
+          ],
+          "rank": 1,
+          "top_score": 18.1022
+        },
+        {
+          "query": "Find voided C-prefix credit receipts",
+          "expected_ids": [
+            "cancellation"
+          ],
+          "retrieved_ids": [
+            "cancellation",
+            "line_item_vs_invoice",
+            "sales_filter"
+          ],
+          "rank": 1,
+          "top_score": 13.0062
+        },
+        {
+          "query": "Sort descending with ascending alphabetical tiebreak",
+          "expected_ids": [
+            "rounding_and_ties"
+          ],
+          "retrieved_ids": [
+            "rounding_and_ties"
+          ],
+          "rank": 1,
+          "top_score": 12.6038
+        },
+        {
+          "query": "Typo: avg invocie basket value",
+          "expected_ids": [
+            "two_level_subquery"
+          ],
+          "retrieved_ids": [
+            "two_level_subquery",
+            "line_item_vs_invoice",
+            "revenue_definition"
+          ],
+          "rank": 1,
+          "top_score": 6.8347
+        },
+        {
+          "query": "Typo: cancelld credit reversl invoices",
+          "expected_ids": [
+            "cancellation"
+          ],
+          "retrieved_ids": [
+            "cancellation",
+            "raw_row_counts",
+            "sales_filter"
+          ],
+          "rank": 1,
+          "top_score": 5.0894
+        },
+        {
+          "query": "Typo: percentge market shre breakdown",
+          "expected_ids": [
+            "share_percentage"
+          ],
+          "retrieved_ids": [
+            "share_percentage"
+          ],
+          "rank": 1,
+          "top_score": 6.1472
+        },
+        {
+          "query": "Typo: anonymus custmer checkout",
+          "expected_ids": [
+            "customer_nulls"
+          ],
+          "retrieved_ids": [
+            "customer_nulls"
+          ],
+          "rank": 1,
+          "top_score": 3.7613
+        },
+        {
+          "query": "Typo: weekdy name thursdy",
+          "expected_ids": [
+            "weekday"
+          ],
+          "retrieved_ids": [
+            "weekday"
+          ],
+          "rank": 1,
+          "top_score": 3.807
+        }
+      ]
+    },
+    "hybrid_rrf": {
+      "query_count": 24,
+      "hit_at_1": 0.875,
+      "hit_at_3": 1.0,
+      "mrr": 0.9306,
+      "queries": [
+        {
+          "query": "What is the average order value (AOV) per basket?",
+          "expected_ids": [
+            "two_level_subquery"
+          ],
+          "retrieved_ids": [
+            "two_level_subquery",
+            "line_item_vs_invoice",
+            "rounding_and_ties"
+          ],
+          "rank": 1,
+          "top_score": 0.032787
+        },
+        {
+          "query": "Which rows represent refunded orders or credit notes?",
+          "expected_ids": [
+            "cancellation"
+          ],
+          "retrieved_ids": [
+            "cancellation",
+            "line_item_vs_invoice",
+            "raw_row_counts"
+          ],
+          "rank": 1,
+          "top_score": 0.032787
+        },
+        {
+          "query": "How do I compute average spend per receipt?",
+          "expected_ids": [
+            "two_level_subquery"
+          ],
+          "retrieved_ids": [
+            "line_item_vs_invoice",
+            "two_level_subquery",
+            "revenue_definition"
+          ],
+          "rank": 2,
+          "top_score": 0.032787
+        },
+        {
+          "query": "How should anonymous guest checkout shoppers be treated?",
+          "expected_ids": [
+            "customer_nulls"
+          ],
+          "retrieved_ids": [
+            "customer_nulls",
+            "two_level_subquery",
+            "rounding_and_ties"
+          ],
+          "rank": 1,
+          "top_score": 0.032787
+        },
+        {
+          "query": "What proportion of total turnover comes from Germany?",
+          "expected_ids": [
+            "share_percentage"
+          ],
+          "retrieved_ids": [
+            "revenue_definition",
+            "share_percentage",
+            "two_level_subquery"
+          ],
+          "rank": 2,
+          "top_score": 0.032787
+        },
+        {
+          "query": "Show Monday or Thursday label instead of a digit",
+          "expected_ids": [
+            "weekday"
+          ],
+          "retrieved_ids": [
+            "weekday",
+            "two_level_subquery",
+            "line_item_vs_invoice"
+          ],
+          "rank": 1,
+          "top_score": 0.032787
+        },
+        {
+          "query": "What are postage, manual discount, and bank charge SKUs?",
+          "expected_ids": [
+            "stock_code"
+          ],
+          "retrieved_ids": [
+            "stock_code",
+            "cancellation",
+            "two_level_subquery"
+          ],
+          "rank": 1,
+          "top_score": 0.032787
+        },
+        {
+          "query": "Keep zero price and missing description rows unfiltered",
+          "expected_ids": [
+            "raw_row_counts"
+          ],
+          "retrieved_ids": [
+            "raw_row_counts",
+            "customer_nulls",
+            "revenue_definition"
+          ],
+          "rank": 1,
+          "top_score": 0.032787
+        },
+        {
+          "query": "How do I calculate monetary gross billing for each line?",
+          "expected_ids": [
+            "revenue_definition"
+          ],
+          "retrieved_ids": [
+            "revenue_definition",
+            "line_item_vs_invoice",
+            "sales_filter"
+          ],
+          "rank": 1,
+          "top_score": 0.032787
+        },
+        {
+          "query": "What decimal places and tiebreak rules apply to rankings?",
+          "expected_ids": [
+            "rounding_and_ties"
+          ],
+          "retrieved_ids": [
+            "rounding_and_ties",
+            "sales_filter",
+            "revenue_definition"
+          ],
+          "rank": 1,
+          "top_score": 0.032787
+        },
+        {
+          "query": "Extract calendar year 2011 and YYYY-MM string",
+          "expected_ids": [
+            "date_format"
+          ],
+          "retrieved_ids": [
+            "date_format",
+            "share_percentage",
+            "rounding_and_ties"
+          ],
+          "rank": 1,
+          "top_score": 0.032787
+        },
+        {
+          "query": "Should I include canceled voided reversals in gross units sold?",
+          "expected_ids": [
+            "sales_filter",
+            "cancellation"
+          ],
+          "retrieved_ids": [
+            "cancellation",
+            "sales_filter",
+            "line_item_vs_invoice"
+          ],
+          "rank": 1,
+          "top_score": 0.032522
+        },
+        {
+          "query": "Count buyers with more than 10 orders",
+          "expected_ids": [
+            "two_level_subquery"
+          ],
+          "retrieved_ids": [
+            "customer_nulls",
+            "cancellation",
+            "two_level_subquery"
+          ],
+          "rank": 3,
+          "top_score": 0.032522
+        },
+        {
+          "query": "Average item price across transaction rows",
+          "expected_ids": [
+            "line_item_vs_invoice"
+          ],
+          "retrieved_ids": [
+            "line_item_vs_invoice",
+            "raw_row_counts",
+            "two_level_subquery"
+          ],
+          "rank": 1,
+          "top_score": 0.032787
+        },
+        {
+          "query": "Handle unknown unrecorded buyer IDs",
+          "expected_ids": [
+            "customer_nulls"
+          ],
+          "retrieved_ids": [
+            "customer_nulls",
+            "cancellation",
+            "date_format"
+          ],
+          "rank": 1,
+          "top_score": 0.032787
+        },
+        {
+          "query": "Market share pct denominator population",
+          "expected_ids": [
+            "share_percentage"
+          ],
+          "retrieved_ids": [
+            "share_percentage",
+            "cancellation",
+            "line_item_vs_invoice"
+          ],
+          "rank": 1,
+          "top_score": 0.032787
+        },
+        {
+          "query": "Non-merchandise fee codes mixed inside product column",
+          "expected_ids": [
+            "stock_code"
+          ],
+          "retrieved_ids": [
+            "stock_code",
+            "rounding_and_ties",
+            "two_level_subquery"
+          ],
+          "rank": 1,
+          "top_score": 0.032787
+        },
+        {
+          "query": "Find voided C-prefix credit receipts",
+          "expected_ids": [
+            "cancellation"
+          ],
+          "retrieved_ids": [
+            "cancellation",
+            "line_item_vs_invoice",
+            "sales_filter"
+          ],
+          "rank": 1,
+          "top_score": 0.032787
+        },
+        {
+          "query": "Sort descending with ascending alphabetical tiebreak",
+          "expected_ids": [
+            "rounding_and_ties"
+          ],
+          "retrieved_ids": [
+            "rounding_and_ties",
+            "raw_row_counts",
+            "share_percentage"
+          ],
+          "rank": 1,
+          "top_score": 0.032787
+        },
+        {
+          "query": "Typo: avg invocie basket value",
+          "expected_ids": [
+            "two_level_subquery"
+          ],
+          "retrieved_ids": [
+            "two_level_subquery",
+            "line_item_vs_invoice",
+            "revenue_definition"
+          ],
+          "rank": 1,
+          "top_score": 0.032787
+        },
+        {
+          "query": "Typo: cancelld credit reversl invoices",
+          "expected_ids": [
+            "cancellation"
+          ],
+          "retrieved_ids": [
+            "cancellation",
+            "raw_row_counts",
+            "sales_filter"
+          ],
+          "rank": 1,
+          "top_score": 0.032787
+        },
+        {
+          "query": "Typo: percentge market shre breakdown",
+          "expected_ids": [
+            "share_percentage"
+          ],
+          "retrieved_ids": [
+            "share_percentage",
+            "rounding_and_ties",
+            "two_level_subquery"
+          ],
+          "rank": 1,
+          "top_score": 0.032787
+        },
+        {
+          "query": "Typo: anonymus custmer checkout",
+          "expected_ids": [
+            "customer_nulls"
+          ],
+          "retrieved_ids": [
+            "customer_nulls",
+            "stock_code",
+            "raw_row_counts"
+          ],
+          "rank": 1,
+          "top_score": 0.032787
+        },
+        {
+          "query": "Typo: weekdy name thursdy",
+          "expected_ids": [
+            "weekday"
+          ],
+          "retrieved_ids": [
+            "weekday",
+            "share_percentage",
+            "line_item_vs_invoice"
+          ],
+          "rank": 1,
+          "top_score": 0.032787
+        }
+      ]
+    }
+  },
+  "router_eval": {
+    "in_domain_queries": 39,
+    "in_domain_hit_at_2": 0.9487,
+    "mean_injected_chars": 712.8,
+    "off_topic_queries": 6,
+    "off_topic_false_positives": 0,
+    "off_topic_abstention_rate": 1.0
+  }
+}
