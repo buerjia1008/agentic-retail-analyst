@@ -40,6 +40,29 @@ guardrail, and a held-out test split.
 - Reports: `reports/dev-gateway-{none,tool,routed,routed-v2}.json`,
   `reports/test-gateway-routed.json`.
 
+## Hard challenge set (12 hand-written hard questions)
+
+`benchmarks/hard_cases.json` adds 12 deliberately harder questions using window
+functions, LAG/ROW_NUMBER, multi-level CTEs, median, cohort/consecutive-month
+logic and return-rate joins. It was written after the 41-question set saturated
+and was **not** used to change prompts or select configuration.
+
+| metric (hard split, 12 questions, `fast/sn` + routed) | value |
+|---|---|
+| execution accuracy | **10/12 (83.3%)** |
+| strict accuracy | 10/12 (83.3%) |
+| SQL error cases | 0 |
+| mean latency | 6.30 s (P95 9.05 s) |
+| mean tokens (in/out) | 10,810 / 1,273 |
+
+Failures: `H05` (top-10 customer revenue share) and `H07` (median 2011 invoice
+value) — the model produced the **correct value** but returned extra diagnostic
+columns (e.g. `top10_revenue`, `invoice_count`), so the exact result set did not
+match the single-column reference. This is the same "extra column" family as
+some 7B-era rounding mismatches; a per-question "return exactly one column"
+guard is the next prompt-level improvement. Report:
+`reports/hard-gateway-routed.json`.
+
 ## Earlier results (local Qwen2.5-7B-Instruct, single GPU — historical)
 
 | configuration | dev accuracy | strict | SQL error cases | mean latency |
@@ -203,12 +226,15 @@ honest ablation in `reports/dev-v8-knowledge-qwen25-7b.json`.
   `requirements.txt` + `requirements-serve.txt`, runs `uvicorn app:app` on
   port 8000. Mount `data/` (built by `python -m retail_agent.setup_data`) and
   pass `OPENAI_API_KEY` / `RETAIL_MODEL_ID`. Built and smoke-tested on a Linux
-  host with Docker 29.7.2 (`docker build -t retail-agent:local .`; image
-  370 MB): the container serves `GET /health` (200), rejects a blank question
-  (422) and returns the expected 503 when `RETAIL_MODEL_ID` is not configured.
-  A full `/ask` inside the container additionally needs an OpenAI-compatible
-  endpoint and key (not exercised here); the FastAPI app itself is tested with
-  `TestClient` (3 tests).
+  host with Docker 29.7.2 (`docker build -t retail-agent:gateway .`). The image was
+  tested **end to end through the OpenAI-compatible gateway** (`RETAIL_PROVIDER=openai-compatible`,
+  `RETAIL_MODEL_ID=fast/sn`, `RETAIL_API_BASE`, `OPENAI_API_KEY`, `RETAIL_KNOWLEDGE_MODE=routed`,
+  `RETAIL_TRACE_DB=/tmp/traces.sqlite3`, data mounted read-only): `GET /health` 200;
+  `POST /ask` returned the correct answer (4,372 distinct customers) with its SQL,
+  latency 4.20 s, and `/stats` recorded input/output tokens and estimated cost.
+  `requirements-serve.txt` includes `openai` for this path; without `RETAIL_MODEL_ID`
+  `/ask` returns the expected 503 and a blank question returns 422. FastAPI unit
+  tests remain 3 (`TestClient`).
 - **MCP server** (`mcp_server.py`): exposes `inspect_retail_schema`,
   `profile_retail_data`, `search_retail_definitions`, `query_retail_data` over
   stdio using the MCP Python SDK (`MCPServer`), reusing the same read-only

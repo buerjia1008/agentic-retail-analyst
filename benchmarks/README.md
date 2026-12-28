@@ -73,3 +73,15 @@ errors, returned rows, final answer) for every case.
 - The questions were written by the project author against the same database,
   so they reflect the author's reading of the schema. The test split is held
   out, but it is not an independently collected dataset.
+
+
+## Hard challenge set (`hard_cases.json`)
+
+12 harder questions (split `hard`, category `hard`) added after the 41-question
+set saturated: month-over-month LAG growth, country revenue per customer,
+consecutive-month customers, per-month best non-UK country (ROW_NUMBER),
+top-10 customer share, return-rate join, median 2011 invoice value, first-order
+cohort months, average distinct products per invoice (multi-level), cumulative
+revenue (window SUM), weekday average invoice revenue, 12-month customers.
+These are **not** used for tuning; they are a challenge probe. Run with
+`--split hard --cases benchmarks/hard_cases.json`.

@@ -1,0 +1,86 @@
+[
+  {
+    "id": "H01",
+    "split": "hard",
+    "category": "hard",
+    "question": "For each month in 2011, compute the month-over-month revenue growth rate in percent. Exclude cancelled invoices and non-positive quantities. Return month (YYYY-MM), revenue rounded to 2 decimals, and growth rate in percent versus the previous month rounded to 2 decimals; exclude the first month (no previous month) and order by month.",
+    "reference_sql": "WITH monthly AS (\n   SELECT substr(invoice_date, 1, 7) AS month, SUM(quantity * unit_price) AS rev\n   FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 AND substr(invoice_date, 1, 4) = '2011'\n   GROUP BY month),\n growth AS (\n   SELECT month, ROUND(rev, 2) AS revenue,\n          ROUND(100.0 * (rev - LAG(rev) OVER (ORDER BY month)) / LAG(rev) OVER (ORDER BY month), 2) AS mom_growth_pct\n   FROM monthly)\n SELECT month, revenue, mom_growth_pct FROM growth WHERE mom_growth_pct IS NOT NULL ORDER BY month"
+  },
+  {
+    "id": "H02",
+    "split": "hard",
+    "category": "hard",
+    "question": "Which five countries had the highest average revenue per customer? Compute total revenue divided by the number of distinct customers with at least one positive non-cancelled order, considering only countries with at least 20 distinct customers. Exclude rows with missing customer_id. Return country, average revenue per customer rounded to 2 decimals, and distinct customer count, ordered from highest to lowest average (break ties by country).",
+    "reference_sql": "SELECT country, ROUND(SUM(quantity * unit_price) / COUNT(DISTINCT customer_id), 2) AS avg_rev_per_customer,\n        COUNT(DISTINCT customer_id) AS customers\n FROM retail_transactions\n WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 AND customer_id IS NOT NULL\n GROUP BY country HAVING COUNT(DISTINCT customer_id) >= 20\n ORDER BY avg_rev_per_customer DESC, country ASC LIMIT 5"
+  },
+  {
+    "id": "H03",
+    "split": "hard",
+    "category": "hard",
+    "question": "How many distinct customers placed non-cancelled positive-quantity orders in two consecutive calendar months (any pair of consecutive months)? Exclude missing customer_id. Return the count of such customers.",
+    "reference_sql": "WITH cust_months AS (\n   SELECT DISTINCT customer_id, substr(invoice_date, 1, 7) AS month\n   FROM retail_transactions\n   WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 AND customer_id IS NOT NULL),\n consecutive AS (\n   SELECT a.customer_id\n   FROM cust_months a\n   JOIN cust_months b ON a.customer_id = b.customer_id\n   AND b.month = substr(date(a.month || '-01', '+1 month'), 1, 7))\n SELECT COUNT(DISTINCT customer_id) AS customers FROM consecutive"
+  },
+  {
+    "id": "H04",
+    "split": "hard",
+    "category": "hard",
+    "question": "For each month of 2011, which non-UK country had the highest revenue? Exclude cancelled invoices, non-positive quantities, and the United Kingdom. Return month (YYYY-MM), country, and revenue rounded to 2 decimals, ordered by month.",
+    "reference_sql": "WITH monthly_country AS (\n   SELECT substr(invoice_date, 1, 7) AS month, country, SUM(quantity * unit_price) AS rev\n   FROM retail_transactions\n   WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 AND substr(invoice_date, 1, 4) = '2011' AND country <> 'United Kingdom'\n   GROUP BY month, country),\n ranked AS (\n   SELECT month, country, ROUND(rev, 2) AS revenue,\n          ROW_NUMBER() OVER (PARTITION BY month ORDER BY rev DESC, country ASC) AS rn\n   FROM monthly_country)\n SELECT month, country, revenue FROM ranked WHERE rn = 1 ORDER BY month"
+  },
+  {
+    "id": "H05",
+    "split": "hard",
+    "category": "hard",
+    "question": "What share of 2011 revenue came from the top 10 customers by revenue? Consider non-cancelled positive-quantity orders with a recorded customer_id. Return the share as a percentage rounded to 2 decimals (single number).",
+    "reference_sql": "WITH cust AS (\n   SELECT customer_id, SUM(quantity * unit_price) AS rev\n   FROM retail_transactions\n   WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 AND customer_id IS NOT NULL AND substr(invoice_date, 1, 4) = '2011'\n   GROUP BY customer_id),\n top10 AS (SELECT SUM(rev) AS rev FROM (SELECT rev FROM cust ORDER BY rev DESC LIMIT 10)),\n total AS (SELECT SUM(rev) AS rev FROM cust)\n SELECT ROUND(100.0 * (SELECT rev FROM top10) / (SELECT rev FROM total), 2) AS share_pct"
+  },
+  {
+    "id": "H06",
+    "split": "hard",
+    "category": "hard",
+    "question": "Among products (stock_code) with at least 100 positive-quantity non-cancelled sales line items, which five have the highest return rate? Define return rate as the percentage of all line items for that stock_code that have negative quantity. Return stock_code, total line items, return line items, and return rate in percent rounded to 2 decimals, ordered from highest return rate to lowest (break ties by stock_code).",
+    "reference_sql": "SELECT stock_code, COUNT(*) AS total_lines,\n        SUM(CASE WHEN quantity < 0 THEN 1 ELSE 0 END) AS return_lines,\n        ROUND(100.0 * SUM(CASE WHEN quantity < 0 THEN 1 ELSE 0 END) / COUNT(*), 2) AS return_rate_pct\n FROM retail_transactions\n WHERE stock_code IN (\n   SELECT stock_code FROM retail_transactions\n   WHERE invoice_no NOT LIKE 'C%' AND quantity > 0\n   GROUP BY stock_code HAVING COUNT(*) >= 100)\n GROUP BY stock_code ORDER BY return_rate_pct DESC, stock_code ASC LIMIT 5"
+  },
+  {
+    "id": "H07",
+    "split": "hard",
+    "category": "hard",
+    "question": "What is the median total value of non-cancelled invoices in 2011 that contain positive-quantity line items? Return the median rounded to 2 decimals (single number).",
+    "reference_sql": "WITH inv AS (\n   SELECT invoice_no, SUM(quantity * unit_price) AS total\n   FROM retail_transactions\n   WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 AND substr(invoice_date, 1, 4) = '2011'\n   GROUP BY invoice_no),\n ranked AS (SELECT total, ROW_NUMBER() OVER (ORDER BY total) AS rn, COUNT(*) OVER () AS n FROM inv)\n SELECT ROUND(AVG(total), 2) AS median_invoice_value\n FROM ranked WHERE rn IN ((n + 1) / 2, (n + 2) / 2)"
+  },
+  {
+    "id": "H08",
+    "split": "hard",
+    "category": "hard",
+    "question": "Which three months in 2011 had the highest number of newly acquired customers (customers whose first ever non-cancelled positive-quantity order occurred in that month)? Return month (YYYY-MM), new customer count, ordered from highest count to lowest (break ties by month).",
+    "reference_sql": "WITH first_order AS (\n   SELECT customer_id, MIN(invoice_date) AS first_date\n   FROM retail_transactions\n   WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 AND customer_id IS NOT NULL\n   GROUP BY customer_id)\n SELECT substr(first_date, 1, 7) AS month, COUNT(*) AS new_customers\n FROM first_order\n WHERE substr(first_date, 1, 4) = '2011'\n GROUP BY month ORDER BY new_customers DESC, month ASC LIMIT 3"
+  },
+  {
+    "id": "H09",
+    "split": "hard",
+    "category": "hard",
+    "question": "Among countries with at least 50 non-cancelled invoices, which three have the highest average number of distinct stock codes per invoice? Return country, average distinct stock codes per invoice rounded to 2 decimals, and invoice count, ordered from highest average to lowest (break ties by country).",
+    "reference_sql": "SELECT country, ROUND(AVG(product_count), 2) AS avg_distinct_products, COUNT(*) AS invoices\n FROM (SELECT country, invoice_no, COUNT(DISTINCT stock_code) AS product_count\n       FROM retail_transactions\n       WHERE invoice_no NOT LIKE 'C%' AND quantity > 0\n       GROUP BY country, invoice_no)\n GROUP BY country HAVING COUNT(*) >= 50\n ORDER BY avg_distinct_products DESC, country ASC LIMIT 3"
+  },
+  {
+    "id": "H10",
+    "split": "hard",
+    "category": "hard",
+    "question": "Compute the cumulative running total of revenue by month in 2011. Exclude cancelled invoices and non-positive quantities. Return month (YYYY-MM), monthly revenue rounded to 2 decimals, and cumulative revenue rounded to 2 decimals, ordered by month.",
+    "reference_sql": "WITH monthly AS (\n   SELECT substr(invoice_date, 1, 7) AS month, SUM(quantity * unit_price) AS rev\n   FROM retail_transactions\n   WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 AND substr(invoice_date, 1, 4) = '2011'\n   GROUP BY month)\n SELECT month, ROUND(rev, 2) AS revenue,\n        ROUND(SUM(rev) OVER (ORDER BY month), 2) AS cumulative_revenue\n FROM monthly ORDER BY month"
+  },
+  {
+    "id": "H11",
+    "split": "hard",
+    "category": "hard",
+    "question": "Which day of the week has the highest average revenue per non-cancelled invoice? Compute each invoice's total from positive-quantity line items, group by the weekday of the invoice date, and return only the single best weekday (one row): the English weekday name (e.g. Monday), average invoice revenue rounded to 2 decimals, and invoice count.",
+    "reference_sql": "WITH inv AS (\n   SELECT invoice_no, MIN(invoice_date) AS d, SUM(quantity * unit_price) AS total\n   FROM retail_transactions\n   WHERE invoice_no NOT LIKE 'C%' AND quantity > 0\n   GROUP BY invoice_no),\n w AS (\n   SELECT CASE strftime('%w', d) WHEN '0' THEN 'Sunday' WHEN '1' THEN 'Monday' WHEN '2' THEN 'Tuesday' WHEN '3' THEN 'Wednesday' WHEN '4' THEN 'Thursday' WHEN '5' THEN 'Friday' ELSE 'Saturday' END AS weekday,\n          total\n   FROM inv)\n SELECT weekday, ROUND(AVG(total), 2) AS avg_invoice_revenue, COUNT(*) AS invoices\n FROM w GROUP BY weekday ORDER BY avg_invoice_revenue DESC, weekday ASC LIMIT 1"
+  },
+  {
+    "id": "H12",
+    "split": "hard",
+    "category": "hard",
+    "question": "How many customers placed orders in every one of the twelve calendar months from 2011-01 through 2011-12? Consider only non-cancelled positive-quantity orders with a recorded customer_id. Return the count of customers.",
+    "reference_sql": "WITH cm AS (\n   SELECT DISTINCT customer_id, substr(invoice_date, 1, 7) AS month\n   FROM retail_transactions\n   WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 AND customer_id IS NOT NULL\n     AND substr(invoice_date, 1, 7) BETWEEN '2011-01' AND '2011-12')\n SELECT COUNT(*) AS customers FROM (\n   SELECT customer_id FROM cm GROUP BY customer_id HAVING COUNT(DISTINCT month) = 12)"
+  }
+]

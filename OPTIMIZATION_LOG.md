@@ -242,3 +242,20 @@ Notes and limits:
   strict 13/13, 0 SQL errors, mean 3.07 s, P95 6.20 s, tokens 10,423 / 458.
   Reports: `dev-gateway-{none,tool,routed,routed-v2}.json`, `test-gateway-routed.json`.
 - `.gitignore` now ignores runtime SQLite stores (`data/traces.sqlite3*`).
+
+## 2026-12-29: hard challenge set (12 questions) + Docker end-to-end /ask via gateway
+
+- Added `benchmarks/hard_cases.json`: 12 hand-written hard questions (window
+  functions LAG/ROW_NUMBER, multi-level CTEs, median invoice value, consecutive-month
+  customers, per-month best non-UK country, return-rate join, cumulative revenue,
+  weekday average-per-invoice, 12-month customers). Written after the 41-question
+  set saturated; not used for prompt/config tuning. `eval.py --split hard`.
+- `fast/sn` + routed on hard split: **10/12 (83.3%)**, strict 10/12, 0 SQL errors,
+  mean 6.30 s (P95 9.05 s), tokens 10,810 / 1,273. Failures H05 & H07: correct value
+  but extra diagnostic columns -> exact row set mismatch (honest failure family).
+- Docker end-to-end verified: rebuilt image with `openai` added to
+  `requirements-serve.txt`; container ran with gateway env (`RETAIL_MODEL_ID=fast/sn`,
+  `RETAIL_API_BASE`, `OPENAI_API_KEY`, `RETAIL_KNOWLEDGE_MODE=routed`,
+  `RETAIL_TRACE_DB=/tmp/traces.sqlite3`, data `:ro`); `GET /health` 200; `POST /ask`
+  returned "4,372 distinct customers" + SQL, latency 4.20 s; `/stats` recorded
+  9,828 input / 242 output tokens, cost estimate; container removed after test.

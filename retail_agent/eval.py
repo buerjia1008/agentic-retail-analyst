@@ -36,7 +36,7 @@ def main():
     )
     parser.add_argument("--revision", default="main")
     parser.add_argument("--api-base")
-    parser.add_argument("--split", choices=("dev", "test"), default="test")
+    parser.add_argument("--split", choices=("dev", "test", "hard"), default="test")
     parser.add_argument("--database", type=Path, default=DATABASE_PATH)
     parser.add_argument("--cases", type=Path, default=CASES_PATH)
     parser.add_argument("--output", type=Path, default=PROJECT_ROOT / "reports" / "latest.json")
