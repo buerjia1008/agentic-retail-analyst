@@ -6,3 +6,6 @@ data/retail.sqlite3
 data/traces.sqlite3
 data/traces.sqlite3-wal
 data/traces.sqlite3-shm
+
+final_*.log
+final_evals.done
