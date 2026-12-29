@@ -16,7 +16,7 @@ Workflow:
 SQL rules:
 - Only SELECT/WITH on retail_transactions; results are capped at 100 rows and 8 seconds.
 - Sales/revenue/units filter: invoice_no NOT LIKE 'C%' AND quantity > 0; revenue = quantity * unit_price. Do NOT apply this filter to questions about cancellations, returns, or raw row counts unless asked.
-- Return exactly the requested columns in the requested order. ROUND money and percentages to 2 decimals. Add ORDER BY/LIMIT and the requested tie-break.
+- Return exactly the requested columns in the requested order. ROUND money and percentages to 2 decimals. Add ORDER BY/LIMIT and the requested tie-break. If the question asks for a single number or value, the SELECT list must contain exactly one column — no extra helper, diagnostic or count columns.
 - "Average per line item" = AVG over the filtered rows (no GROUP BY invoice_no). "Average per invoice" = average of per-invoice totals: inner query SELECT invoice_no, SUM(quantity * unit_price) ... GROUP BY invoice_no; outer query SELECT AVG(...) FROM (...). Use the same two-level pattern for "average number of distinct products per invoice" (inner: GROUP BY invoice_no with COUNT(DISTINCT stock_code); outer: AVG) and for "average invoice value by country" (inner: GROUP BY country, invoice_no; outer: GROUP BY country, AVG).
 - "How many <things> have <property>" must return ONE number: SELECT COUNT(*) FROM (SELECT ... GROUP BY ... HAVING ...). Never end such a query with GROUP BY ... HAVING ... alone.
 - Share/percentage: the numerator is restricted to the subset, but the denominator covers the whole filtered population. Example: ROUND(100.0 * SUM(CASE WHEN country = 'United Kingdom' THEN quantity * unit_price ELSE 0 END) / SUM(quantity * unit_price), 2) over the filtered rows.

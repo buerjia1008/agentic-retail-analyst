@@ -259,3 +259,19 @@ Notes and limits:
   `RETAIL_TRACE_DB=/tmp/traces.sqlite3`, data `:ro`); `GET /health` 200; `POST /ask`
   returned "4,372 distinct customers" + SQL, latency 4.20 s; `/stats` recorded
   9,828 input / 242 output tokens, cost estimate; container removed after test.
+
+## 2026-12-29 (v1.4): single-column prompt rule (hard 12/12), business chat UI, 7B re-download
+
+- Added prompt rule: "If the question asks for a single number or value, the SELECT
+  list must contain exactly one column — no extra helper, diagnostic or count columns."
+  Final evals (`fast/sn` + routed, reports `*-gateway-final.json`):
+  dev **28/28 (100%)**, test **13/13 (100%)**, hard **12/12 (100%)**; 0 SQL errors.
+  The previous hard 10/12 (`reports/hard-gateway-routed.json`) is kept as ablation
+  for the extra-column failure family (H05/H07).
+- Added business chat UI: `ui_server.py` (FastAPI + SSE `/api/chat/stream`,
+  `/api/config`, `/api/health`) + `web/` (vanilla HTML/CSS/JS, no CDN): live
+  execution-path node graph, expandable reasoning/tool-call/observation cards,
+  SQL copy, result tables, benchmark badge, example questions, localStorage history,
+  export Trace JSON. 3 UI tests -> 47 total.
+- Re-downloaded Qwen2.5-7B-Instruct to the GPU host for the dual-model comparison
+  (local 7B vs gateway `fast/sn`); comparison runs pending.

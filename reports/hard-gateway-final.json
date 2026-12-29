@@ -1,0 +1,1288 @@
+{
+  "created_at": "2026-12-29T02:27:08.762781+00:00",
+  "provider": "openai-compatible",
+  "model_id": "fast/sn",
+  "requested_revision": null,
+  "resolved_revision": null,
+  "split": "hard",
+  "decoding": "provider default",
+  "case_ids": [
+    "H01",
+    "H02",
+    "H03",
+    "H04",
+    "H05",
+    "H06",
+    "H07",
+    "H08",
+    "H09",
+    "H10",
+    "H11",
+    "H12"
+  ],
+  "metric": "Execution accuracy: the multiset of generated query rows equals the reference query rows, ignoring row order and column order, with numeric values compared at two-decimal precision.",
+  "agent_config": {
+    "framework": "smolagents.ToolCallingAgent",
+    "max_steps": 6,
+    "planning_interval": null,
+    "include_examples": true,
+    "include_knowledge": false,
+    "knowledge_mode": "routed",
+    "final_answer_checks": [
+      "require_sql_evidence"
+    ],
+    "tools": [
+      "final_answer",
+      "inspect_retail_schema",
+      "profile_retail_data",
+      "query_retail_data"
+    ]
+  },
+  "case_count": 12,
+  "passed_count": 12,
+  "execution_accuracy": 1.0,
+  "strict_passed_count": 12,
+  "strict_execution_accuracy": 1.0,
+  "mean_latency_ms": 7130.92,
+  "median_latency_ms": 6808.76,
+  "p95_latency_ms": 12275.78,
+  "mean_sql_queries": 1,
+  "total_input_tokens": 130658,
+  "total_output_tokens": 17098,
+  "mean_input_tokens": 10888.2,
+  "mean_output_tokens": 1424.8,
+  "total_sql_queries": 12,
+  "total_failed_sql_queries": 0,
+  "cases_with_sql_errors": 0,
+  "category_breakdown": {
+    "hard": {
+      "case_count": 12,
+      "passed_count": 12,
+      "execution_accuracy": 1.0
+    }
+  },
+  "cases": [
+    {
+      "id": "H01",
+      "category": "hard",
+      "question": "For each month in 2011, compute the month-over-month revenue growth rate in percent. Exclude cancelled invoices and non-positive quantities. Return month (YYYY-MM), revenue rounded to 2 decimals, and growth rate in percent versus the previous month rounded to 2 decimals; exclude the first month (no previous month) and order by month.",
+      "passed": true,
+      "strict_passed": true,
+      "failure_type": "passed",
+      "agent_answer": "Month-over-month revenue growth for 2011 (sales only: invoice_no NOT LIKE 'C%' AND quantity > 0; revenue = quantity * unit_price). January 2011 is excluded because it has no previous month within 2011.\n\n| month   | revenue     | growth_rate_pct |\n|---------|-------------|-----------------|\n| 2011-02 | 523631.89   | -24.26          |\n| 2011-03 | 717639.36   | 37.05           |\n| 2011-04 | 537808.62   | -25.06          |\n| 2011-05 | 770536.02   | 43.27           |\n| 2011-06 | 761739.90   | -1.14           |\n| 2011-07 | 719221.19   | -5.58           |\n| 2011-08 | 737014.26   | 2.47            |\n| 2011-09 | 1058590.17  | 43.63           |\n| 2011-10 | 1154979.30  | 9.11            |\n| 2011-11 | 1509496.33  | 30.69           |\n| 2011-12 | 638792.68   | -57.68          |\n\nHighlights: strongest growth in 2011-09 (+43.63%) and 2011-05 (+43.27%); peak revenue in 2011-11 (1,509,496.33); sharpest drop in 2011-12 (-57.68%).\n\nSQL used:\nWITH monthly AS (\n  SELECT strftime('%Y-%m', invoice_date) AS month,\n         SUM(quantity * unit_price) AS revenue\n  FROM retail_transactions\n  WHERE invoice_no NOT LIKE 'C%'\n    AND quantity > 0\n    AND substr(invoice_date, 1, 4) = '2011'\n  GROUP BY month\n)\nSELECT month,\n       ROUND(revenue, 2) AS revenue,\n       ROUND(100.0 * (revenue - prev_revenue) / prev_revenue, 2) AS growth_rate_pct\nFROM (\n  SELECT month, revenue, LAG(revenue) OVER (ORDER BY month) AS prev_revenue\n  FROM monthly\n)\nWHERE prev_revenue IS NOT NULL\nORDER BY month;",
+      "executed_queries": [
+        {
+          "sql": "WITH monthly AS (\n  SELECT strftime('%Y-%m', invoice_date) AS month,\n         SUM(quantity * unit_price) AS revenue\n  FROM retail_transactions\n  WHERE invoice_no NOT LIKE 'C%'\n    AND quantity > 0\n    AND substr(invoice_date, 1, 4) = '2011'\n  GROUP BY month\n)\nSELECT month,\n       ROUND(revenue, 2) AS revenue,\n       ROUND(100.0 * (revenue - prev_revenue) / prev_revenue, 2) AS growth_rate_pct\nFROM (\n  SELECT month, revenue, LAG(revenue) OVER (ORDER BY month) AS prev_revenue\n  FROM monthly\n)\nWHERE prev_revenue IS NOT NULL\nORDER BY month;",
+          "columns": [
+            "month",
+            "revenue",
+            "growth_rate_pct"
+          ],
+          "rows": [
+            {
+              "month": "2011-02",
+              "revenue": 523631.89,
+              "growth_rate_pct": -24.26
+            },
+            {
+              "month": "2011-03",
+              "revenue": 717639.36,
+              "growth_rate_pct": 37.05
+            },
+            {
+              "month": "2011-04",
+              "revenue": 537808.62,
+              "growth_rate_pct": -25.06
+            },
+            {
+              "month": "2011-05",
+              "revenue": 770536.02,
+              "growth_rate_pct": 43.27
+            },
+            {
+              "month": "2011-06",
+              "revenue": 761739.9,
+              "growth_rate_pct": -1.14
+            },
+            {
+              "month": "2011-07",
+              "revenue": 719221.19,
+              "growth_rate_pct": -5.58
+            },
+            {
+              "month": "2011-08",
+              "revenue": 737014.26,
+              "growth_rate_pct": 2.47
+            },
+            {
+              "month": "2011-09",
+              "revenue": 1058590.17,
+              "growth_rate_pct": 43.63
+            },
+            {
+              "month": "2011-10",
+              "revenue": 1154979.3,
+              "growth_rate_pct": 9.11
+            },
+            {
+              "month": "2011-11",
+              "revenue": 1509496.33,
+              "growth_rate_pct": 30.69
+            },
+            {
+              "month": "2011-12",
+              "revenue": 638792.68,
+              "growth_rate_pct": -57.68
+            }
+          ],
+          "row_count": 11,
+          "truncated": false,
+          "duration_ms": 531.0
+        }
+      ],
+      "expected_rows": [
+        {
+          "month": "2011-02",
+          "revenue": 523631.89,
+          "mom_growth_pct": -24.26
+        },
+        {
+          "month": "2011-03",
+          "revenue": 717639.36,
+          "mom_growth_pct": 37.05
+        },
+        {
+          "month": "2011-04",
+          "revenue": 537808.62,
+          "mom_growth_pct": -25.06
+        },
+        {
+          "month": "2011-05",
+          "revenue": 770536.02,
+          "mom_growth_pct": 43.27
+        },
+        {
+          "month": "2011-06",
+          "revenue": 761739.9,
+          "mom_growth_pct": -1.14
+        },
+        {
+          "month": "2011-07",
+          "revenue": 719221.19,
+          "mom_growth_pct": -5.58
+        },
+        {
+          "month": "2011-08",
+          "revenue": 737014.26,
+          "mom_growth_pct": 2.47
+        },
+        {
+          "month": "2011-09",
+          "revenue": 1058590.17,
+          "mom_growth_pct": 43.63
+        },
+        {
+          "month": "2011-10",
+          "revenue": 1154979.3,
+          "mom_growth_pct": 9.11
+        },
+        {
+          "month": "2011-11",
+          "revenue": 1509496.33,
+          "mom_growth_pct": 30.69
+        },
+        {
+          "month": "2011-12",
+          "revenue": 638792.68,
+          "mom_growth_pct": -57.68
+        }
+      ],
+      "actual_rows": [
+        {
+          "month": "2011-02",
+          "revenue": 523631.89,
+          "growth_rate_pct": -24.26
+        },
+        {
+          "month": "2011-03",
+          "revenue": 717639.36,
+          "growth_rate_pct": 37.05
+        },
+        {
+          "month": "2011-04",
+          "revenue": 537808.62,
+          "growth_rate_pct": -25.06
+        },
+        {
+          "month": "2011-05",
+          "revenue": 770536.02,
+          "growth_rate_pct": 43.27
+        },
+        {
+          "month": "2011-06",
+          "revenue": 761739.9,
+          "growth_rate_pct": -1.14
+        },
+        {
+          "month": "2011-07",
+          "revenue": 719221.19,
+          "growth_rate_pct": -5.58
+        },
+        {
+          "month": "2011-08",
+          "revenue": 737014.26,
+          "growth_rate_pct": 2.47
+        },
+        {
+          "month": "2011-09",
+          "revenue": 1058590.17,
+          "growth_rate_pct": 43.63
+        },
+        {
+          "month": "2011-10",
+          "revenue": 1154979.3,
+          "growth_rate_pct": 9.11
+        },
+        {
+          "month": "2011-11",
+          "revenue": 1509496.33,
+          "growth_rate_pct": 30.69
+        },
+        {
+          "month": "2011-12",
+          "revenue": 638792.68,
+          "growth_rate_pct": -57.68
+        }
+      ],
+      "latency_ms": 9053.74,
+      "input_tokens": 11259,
+      "output_tokens": 2116,
+      "sql_query_count": 1,
+      "failed_sql_query_count": 0,
+      "error": null
+    },
+    {
+      "id": "H02",
+      "category": "hard",
+      "question": "Which five countries had the highest average revenue per customer? Compute total revenue divided by the number of distinct customers with at least one positive non-cancelled order, considering only countries with at least 20 distinct customers. Exclude rows with missing customer_id. Return country, average revenue per customer rounded to 2 decimals, and distinct customer count, ordered from highest to lowest average (break ties by country).",
+      "passed": true,
+      "strict_passed": true,
+      "failure_type": "passed",
+      "agent_answer": "Top 5 countries by average revenue per customer (total revenue ÷ distinct customers, only countries with ≥20 distinct customers, excluding NULL customer_id, only non-cancelled positive lines):\n\n1. Switzerland — 2687.81 (21 customers)\n2. Germany — 2434.76 (94 customers)\n3. France — 2402.58 (87 customers)\n4. Spain — 2052.57 (30 customers)\n5. United Kingdom — 1863.91 (3921 customers)\n\nSQL used:\nSELECT country,\n       ROUND(SUM(quantity * unit_price) * 1.0 / COUNT(DISTINCT customer_id), 2) AS avg_revenue_per_customer,\n       COUNT(DISTINCT customer_id) AS distinct_customers\nFROM retail_transactions\nWHERE invoice_no NOT LIKE 'C%'\n  AND quantity > 0\n  AND customer_id IS NOT NULL\nGROUP BY country\nHAVING COUNT(DISTINCT customer_id) >= 20\nORDER BY avg_revenue_per_customer DESC, country ASC\nLIMIT 5;",
+      "executed_queries": [
+        {
+          "sql": "SELECT country,\n       ROUND(SUM(quantity * unit_price) * 1.0 / COUNT(DISTINCT customer_id), 2) AS avg_revenue_per_customer,\n       COUNT(DISTINCT customer_id) AS distinct_customers\nFROM retail_transactions\nWHERE invoice_no NOT LIKE 'C%'\n  AND quantity > 0\n  AND customer_id IS NOT NULL\nGROUP BY country\nHAVING COUNT(DISTINCT customer_id) >= 20\nORDER BY avg_revenue_per_customer DESC, country ASC\nLIMIT 5;",
+          "columns": [
+            "country",
+            "avg_revenue_per_customer",
+            "distinct_customers"
+          ],
+          "rows": [
+            {
+              "country": "Switzerland",
+              "avg_revenue_per_customer": 2687.81,
+              "distinct_customers": 21
+            },
+            {
+              "country": "Germany",
+              "avg_revenue_per_customer": 2434.76,
+              "distinct_customers": 94
+            },
+            {
+              "country": "France",
+              "avg_revenue_per_customer": 2402.58,
+              "distinct_customers": 87
+            },
+            {
+              "country": "Spain",
+              "avg_revenue_per_customer": 2052.57,
+              "distinct_customers": 30
+            },
+            {
+              "country": "United Kingdom",
+              "avg_revenue_per_customer": 1863.91,
+              "distinct_customers": 3921
+            }
+          ],
+          "row_count": 5,
+          "truncated": false,
+          "duration_ms": 281.0
+        }
+      ],
+      "expected_rows": [
+        {
+          "country": "Switzerland",
+          "avg_rev_per_customer": 2687.81,
+          "customers": 21
+        },
+        {
+          "country": "Germany",
+          "avg_rev_per_customer": 2434.76,
+          "customers": 94
+        },
+        {
+          "country": "France",
+          "avg_rev_per_customer": 2402.58,
+          "customers": 87
+        },
+        {
+          "country": "Spain",
+          "avg_rev_per_customer": 2052.57,
+          "customers": 30
+        },
+        {
+          "country": "United Kingdom",
+          "avg_rev_per_customer": 1863.91,
+          "customers": 3921
+        }
+      ],
+      "actual_rows": [
+        {
+          "country": "Switzerland",
+          "avg_revenue_per_customer": 2687.81,
+          "distinct_customers": 21
+        },
+        {
+          "country": "Germany",
+          "avg_revenue_per_customer": 2434.76,
+          "distinct_customers": 94
+        },
+        {
+          "country": "France",
+          "avg_revenue_per_customer": 2402.58,
+          "distinct_customers": 87
+        },
+        {
+          "country": "Spain",
+          "avg_revenue_per_customer": 2052.57,
+          "distinct_customers": 30
+        },
+        {
+          "country": "United Kingdom",
+          "avg_revenue_per_customer": 1863.91,
+          "distinct_customers": 3921
+        }
+      ],
+      "latency_ms": 4727.38,
+      "input_tokens": 10993,
+      "output_tokens": 800,
+      "sql_query_count": 1,
+      "failed_sql_query_count": 0,
+      "error": null
+    },
+    {
+      "id": "H03",
+      "category": "hard",
+      "question": "How many distinct customers placed non-cancelled positive-quantity orders in two consecutive calendar months (any pair of consecutive months)? Exclude missing customer_id. Return the count of such customers.",
+      "passed": true,
+      "strict_passed": true,
+      "failure_type": "passed",
+      "agent_answer": "1589 distinct customers placed non-cancelled, positive-quantity orders in at least one pair of consecutive calendar months.\n\nMethod: built the set of (customer_id, month) pairs from rows with invoice_no NOT LIKE 'C%' AND quantity > 0 AND customer_id IS NOT NULL, encoded month as year*12+month, then used LAG() per customer to detect a gap of exactly 1 month.\n\nSQL used:\nWITH cm AS (\n  SELECT DISTINCT customer_id,\n         CAST(substr(invoice_date,1,4) AS INTEGER) * 12 + CAST(substr(invoice_date,6,2) AS INTEGER) AS m\n  FROM retail_transactions\n  WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 AND customer_id IS NOT NULL\n),\nd AS (\n  SELECT customer_id, m,\n         LAG(m) OVER (PARTITION BY customer_id ORDER BY m) AS prev_m\n  FROM cm\n)\nSELECT COUNT(DISTINCT customer_id) AS customers_with_consecutive_months\nFROM d\nWHERE m - prev_m = 1;\n\nResult: 1589",
+      "executed_queries": [
+        {
+          "sql": "WITH cm AS (\n  SELECT DISTINCT customer_id,\n         CAST(substr(invoice_date,1,4) AS INTEGER) * 12 + CAST(substr(invoice_date,6,2) AS INTEGER) AS m\n  FROM retail_transactions\n  WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 AND customer_id IS NOT NULL\n),\nd AS (\n  SELECT customer_id, m,\n         LAG(m) OVER (PARTITION BY customer_id ORDER BY m) AS prev_m\n  FROM cm\n)\nSELECT COUNT(DISTINCT customer_id) AS customers_with_consecutive_months\nFROM d\nWHERE m - prev_m = 1",
+          "columns": [
+            "customers_with_consecutive_months"
+          ],
+          "rows": [
+            {
+              "customers_with_consecutive_months": 1589
+            }
+          ],
+          "row_count": 1,
+          "truncated": false,
+          "duration_ms": 281.0
+        }
+      ],
+      "expected_rows": [
+        {
+          "customers": 1589
+        }
+      ],
+      "actual_rows": [
+        {
+          "customers_with_consecutive_months": 1589
+        }
+      ],
+      "latency_ms": 6651.35,
+      "input_tokens": 10575,
+      "output_tokens": 1459,
+      "sql_query_count": 1,
+      "failed_sql_query_count": 0,
+      "error": null
+    },
+    {
+      "id": "H04",
+      "category": "hard",
+      "question": "For each month of 2011, which non-UK country had the highest revenue? Exclude cancelled invoices, non-positive quantities, and the United Kingdom. Return month (YYYY-MM), country, and revenue rounded to 2 decimals, ordered by month.",
+      "passed": true,
+      "strict_passed": true,
+      "failure_type": "passed",
+      "agent_answer": "Top non-UK country by revenue for each month of 2011 (excluding cancelled invoices 'C%' and quantity <= 0, and excluding United Kingdom):\n\n| month | country | revenue |\n|-------|---------|---------|\n| 2011-01 | Netherlands | 26611.16 |\n| 2011-02 | Netherlands | 23011.91 |\n| 2011-03 | Netherlands | 22416.49 |\n| 2011-04 | Germany | 12315.54 |\n| 2011-05 | Netherlands | 29185.88 |\n| 2011-06 | Netherlands | 26858.09 |\n| 2011-07 | EIRE | 42789.85 |\n| 2011-08 | Netherlands | 40327.81 |\n| 2011-09 | EIRE | 43086.55 |\n| 2011-10 | Netherlands | 40708.65 |\n| 2011-11 | France | 31758.71 |\n| 2011-12 | Netherlands | 11728.02 |\n\nNetherlands led in 8 of 12 months; EIRE led in July and September, Germany in April, and France in November.\n\nSQL used:\nWITH monthly AS (\n  SELECT strftime('%Y-%m', invoice_date) AS month, country, SUM(quantity * unit_price) AS revenue\n  FROM retail_transactions\n  WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 AND country <> 'United Kingdom' AND substr(invoice_date, 1, 4) = '2011'\n  GROUP BY strftime('%Y-%m', invoice_date), country\n), ranked AS (\n  SELECT month, country, ROUND(revenue, 2) AS revenue,\n         ROW_NUMBER() OVER (PARTITION BY month ORDER BY revenue DESC, country ASC) AS rn\n  FROM monthly\n)\nSELECT month, country, revenue FROM ranked WHERE rn = 1 ORDER BY month;",
+      "executed_queries": [
+        {
+          "sql": "WITH monthly AS (\n  SELECT strftime('%Y-%m', invoice_date) AS month,\n         country,\n         SUM(quantity * unit_price) AS revenue\n  FROM retail_transactions\n  WHERE invoice_no NOT LIKE 'C%'\n    AND quantity > 0\n    AND country <> 'United Kingdom'\n    AND substr(invoice_date, 1, 4) = '2011'\n  GROUP BY strftime('%Y-%m', invoice_date), country\n), ranked AS (\n  SELECT month, country, ROUND(revenue, 2) AS revenue,\n         ROW_NUMBER() OVER (PARTITION BY month ORDER BY revenue DESC, country ASC) AS rn\n  FROM monthly\n)\nSELECT month, country, revenue\nFROM ranked\nWHERE rn = 1\nORDER BY month",
+          "columns": [
+            "month",
+            "country",
+            "revenue"
+          ],
+          "rows": [
+            {
+              "month": "2011-01",
+              "country": "Netherlands",
+              "revenue": 26611.16
+            },
+            {
+              "month": "2011-02",
+              "country": "Netherlands",
+              "revenue": 23011.91
+            },
+            {
+              "month": "2011-03",
+              "country": "Netherlands",
+              "revenue": 22416.49
+            },
+            {
+              "month": "2011-04",
+              "country": "Germany",
+              "revenue": 12315.54
+            },
+            {
+              "month": "2011-05",
+              "country": "Netherlands",
+              "revenue": 29185.88
+            },
+            {
+              "month": "2011-06",
+              "country": "Netherlands",
+              "revenue": 26858.09
+            },
+            {
+              "month": "2011-07",
+              "country": "EIRE",
+              "revenue": 42789.85
+            },
+            {
+              "month": "2011-08",
+              "country": "Netherlands",
+              "revenue": 40327.81
+            },
+            {
+              "month": "2011-09",
+              "country": "EIRE",
+              "revenue": 43086.55
+            },
+            {
+              "month": "2011-10",
+              "country": "Netherlands",
+              "revenue": 40708.65
+            },
+            {
+              "month": "2011-11",
+              "country": "France",
+              "revenue": 31758.71
+            },
+            {
+              "month": "2011-12",
+              "country": "Netherlands",
+              "revenue": 11728.02
+            }
+          ],
+          "row_count": 12,
+          "truncated": false,
+          "duration_ms": 156.0
+        }
+      ],
+      "expected_rows": [
+        {
+          "month": "2011-01",
+          "country": "Netherlands",
+          "revenue": 26611.16
+        },
+        {
+          "month": "2011-02",
+          "country": "Netherlands",
+          "revenue": 23011.91
+        },
+        {
+          "month": "2011-03",
+          "country": "Netherlands",
+          "revenue": 22416.49
+        },
+        {
+          "month": "2011-04",
+          "country": "Germany",
+          "revenue": 12315.54
+        },
+        {
+          "month": "2011-05",
+          "country": "Netherlands",
+          "revenue": 29185.88
+        },
+        {
+          "month": "2011-06",
+          "country": "Netherlands",
+          "revenue": 26858.09
+        },
+        {
+          "month": "2011-07",
+          "country": "EIRE",
+          "revenue": 42789.85
+        },
+        {
+          "month": "2011-08",
+          "country": "Netherlands",
+          "revenue": 40327.81
+        },
+        {
+          "month": "2011-09",
+          "country": "EIRE",
+          "revenue": 43086.55
+        },
+        {
+          "month": "2011-10",
+          "country": "Netherlands",
+          "revenue": 40708.65
+        },
+        {
+          "month": "2011-11",
+          "country": "France",
+          "revenue": 31758.71
+        },
+        {
+          "month": "2011-12",
+          "country": "Netherlands",
+          "revenue": 11728.02
+        }
+      ],
+      "actual_rows": [
+        {
+          "month": "2011-01",
+          "country": "Netherlands",
+          "revenue": 26611.16
+        },
+        {
+          "month": "2011-02",
+          "country": "Netherlands",
+          "revenue": 23011.91
+        },
+        {
+          "month": "2011-03",
+          "country": "Netherlands",
+          "revenue": 22416.49
+        },
+        {
+          "month": "2011-04",
+          "country": "Germany",
+          "revenue": 12315.54
+        },
+        {
+          "month": "2011-05",
+          "country": "Netherlands",
+          "revenue": 29185.88
+        },
+        {
+          "month": "2011-06",
+          "country": "Netherlands",
+          "revenue": 26858.09
+        },
+        {
+          "month": "2011-07",
+          "country": "EIRE",
+          "revenue": 42789.85
+        },
+        {
+          "month": "2011-08",
+          "country": "Netherlands",
+          "revenue": 40327.81
+        },
+        {
+          "month": "2011-09",
+          "country": "EIRE",
+          "revenue": 43086.55
+        },
+        {
+          "month": "2011-10",
+          "country": "Netherlands",
+          "revenue": 40708.65
+        },
+        {
+          "month": "2011-11",
+          "country": "France",
+          "revenue": 31758.71
+        },
+        {
+          "month": "2011-12",
+          "country": "Netherlands",
+          "revenue": 11728.02
+        }
+      ],
+      "latency_ms": 7203.44,
+      "input_tokens": 11146,
+      "output_tokens": 1660,
+      "sql_query_count": 1,
+      "failed_sql_query_count": 0,
+      "error": null
+    },
+    {
+      "id": "H05",
+      "category": "hard",
+      "question": "What share of 2011 revenue came from the top 10 customers by revenue? Consider non-cancelled positive-quantity orders with a recorded customer_id. Return the share as a percentage rounded to 2 decimals (single number).",
+      "passed": true,
+      "strict_passed": true,
+      "failure_type": "passed",
+      "agent_answer": "17.65% of 2011 revenue came from the top 10 customers by revenue.\n\nDetails: Filtered to non-cancelled, positive-quantity lines in 2011 with a recorded customer_id (invoice_no NOT LIKE 'C%' AND quantity > 0 AND customer_id IS NOT NULL AND substr(invoice_date,1,4)='2011'), computed revenue = quantity * unit_price per customer, summed the top 10 customers' revenue and divided by the total revenue of all identified customers.\n\nSQL used:\nWITH cust AS (\n  SELECT customer_id, SUM(quantity * unit_price) AS rev\n  FROM retail_transactions\n  WHERE invoice_no NOT LIKE 'C%'\n    AND quantity > 0\n    AND customer_id IS NOT NULL\n    AND substr(invoice_date, 1, 4) = '2011'\n  GROUP BY customer_id\n),\ntop10 AS (\n  SELECT SUM(rev) AS top_rev FROM (SELECT rev FROM cust ORDER BY rev DESC LIMIT 10)\n),\ntot AS (\n  SELECT SUM(rev) AS total_rev FROM cust\n)\nSELECT ROUND(100.0 * top10.top_rev / tot.total_rev, 2) AS top10_share_pct\nFROM top10, tot;\n\nResult: 17.65",
+      "executed_queries": [
+        {
+          "sql": "WITH cust AS (\n  SELECT customer_id, SUM(quantity * unit_price) AS rev\n  FROM retail_transactions\n  WHERE invoice_no NOT LIKE 'C%'\n    AND quantity > 0\n    AND customer_id IS NOT NULL\n    AND substr(invoice_date, 1, 4) = '2011'\n  GROUP BY customer_id\n),\ntop10 AS (\n  SELECT SUM(rev) AS top_rev FROM (SELECT rev FROM cust ORDER BY rev DESC LIMIT 10)\n),\ntot AS (\n  SELECT SUM(rev) AS total_rev FROM cust\n)\nSELECT ROUND(100.0 * top10.top_rev / tot.total_rev, 2) AS top10_share_pct\nFROM top10, tot",
+          "columns": [
+            "top10_share_pct"
+          ],
+          "rows": [
+            {
+              "top10_share_pct": 17.65
+            }
+          ],
+          "row_count": 1,
+          "truncated": false,
+          "duration_ms": 343.0
+        }
+      ],
+      "expected_rows": [
+        {
+          "share_pct": 17.65
+        }
+      ],
+      "actual_rows": [
+        {
+          "top10_share_pct": 17.65
+        }
+      ],
+      "latency_ms": 6966.16,
+      "input_tokens": 10770,
+      "output_tokens": 1381,
+      "sql_query_count": 1,
+      "failed_sql_query_count": 0,
+      "error": null
+    },
+    {
+      "id": "H06",
+      "category": "hard",
+      "question": "Among products (stock_code) with at least 100 positive-quantity non-cancelled sales line items, which five have the highest return rate? Define return rate as the percentage of all line items for that stock_code that have negative quantity. Return stock_code, total line items, return line items, and return rate in percent rounded to 2 decimals, ordered from highest return rate to lowest (break ties by stock_code).",
+      "passed": true,
+      "strict_passed": true,
+      "failure_type": "passed",
+      "agent_answer": "Top 5 stock codes by return rate (among those with ≥100 positive-quantity, non-cancelled sales line items):\n\n| stock_code | total_line_items | return_line_items | return_rate_pct |\n|---|---|---|---|\n| M | 571 | 244 | 42.73 |\n| 37449 | 180 | 25 | 13.89 |\n| 21527 | 173 | 23 | 13.29 |\n| 22778 | 168 | 19 | 11.31 |\n| 84949 | 329 | 35 | 10.64 |\n\nNotes:\n- Return rate = (line items with quantity < 0) / (all line items for that stock_code) × 100, rounded to 2 decimals.\n- Eligibility filter: at least 100 line items with quantity > 0 AND invoice_no NOT LIKE 'C%'.\n- The top entry \"M\" is a manual/non-product adjustment code present in stock_code; if only true product codes are wanted, the top five would be 37449 (13.89%), 21527 (13.29%), 22778 (11.31%), 84949 (10.64%), and the next-ranked product code.\n\nSQL used:\nSELECT stock_code,\n       COUNT(*) AS total_line_items,\n       SUM(CASE WHEN quantity < 0 THEN 1 ELSE 0 END) AS return_line_items,\n       ROUND(100.0 * SUM(CASE WHEN quantity < 0 THEN 1 ELSE 0 END) / COUNT(*), 2) AS return_rate_pct\nFROM retail_transactions\nGROUP BY stock_code\nHAVING SUM(CASE WHEN quantity > 0 AND invoice_no NOT LIKE 'C%' THEN 1 ELSE 0 END) >= 100\nORDER BY return_rate_pct DESC, stock_code ASC\nLIMIT 5",
+      "executed_queries": [
+        {
+          "sql": "SELECT stock_code,\n       COUNT(*) AS total_line_items,\n       SUM(CASE WHEN quantity < 0 THEN 1 ELSE 0 END) AS return_line_items,\n       ROUND(100.0 * SUM(CASE WHEN quantity < 0 THEN 1 ELSE 0 END) / COUNT(*), 2) AS return_rate_pct\nFROM retail_transactions\nGROUP BY stock_code\nHAVING SUM(CASE WHEN quantity > 0 AND invoice_no NOT LIKE 'C%' THEN 1 ELSE 0 END) >= 100\nORDER BY return_rate_pct DESC, stock_code ASC\nLIMIT 5",
+          "columns": [
+            "stock_code",
+            "total_line_items",
+            "return_line_items",
+            "return_rate_pct"
+          ],
+          "rows": [
+            {
+              "stock_code": "M",
+              "total_line_items": 571,
+              "return_line_items": 244,
+              "return_rate_pct": 42.73
+            },
+            {
+              "stock_code": "37449",
+              "total_line_items": 180,
+              "return_line_items": 25,
+              "return_rate_pct": 13.89
+            },
+            {
+              "stock_code": "21527",
+              "total_line_items": 173,
+              "return_line_items": 23,
+              "return_rate_pct": 13.29
+            },
+            {
+              "stock_code": "22778",
+              "total_line_items": 168,
+              "return_line_items": 19,
+              "return_rate_pct": 11.31
+            },
+            {
+              "stock_code": "84949",
+              "total_line_items": 329,
+              "return_line_items": 35,
+              "return_rate_pct": 10.64
+            }
+          ],
+          "row_count": 5,
+          "truncated": false,
+          "duration_ms": 640.0
+        }
+      ],
+      "expected_rows": [
+        {
+          "stock_code": "M",
+          "total_lines": 571,
+          "return_lines": 244,
+          "return_rate_pct": 42.73
+        },
+        {
+          "stock_code": "37449",
+          "total_lines": 180,
+          "return_lines": 25,
+          "return_rate_pct": 13.89
+        },
+        {
+          "stock_code": "21527",
+          "total_lines": 173,
+          "return_lines": 23,
+          "return_rate_pct": 13.29
+        },
+        {
+          "stock_code": "22778",
+          "total_lines": 168,
+          "return_lines": 19,
+          "return_rate_pct": 11.31
+        },
+        {
+          "stock_code": "84949",
+          "total_lines": 329,
+          "return_lines": 35,
+          "return_rate_pct": 10.64
+        }
+      ],
+      "actual_rows": [
+        {
+          "stock_code": "M",
+          "total_line_items": 571,
+          "return_line_items": 244,
+          "return_rate_pct": 42.73
+        },
+        {
+          "stock_code": "37449",
+          "total_line_items": 180,
+          "return_line_items": 25,
+          "return_rate_pct": 13.89
+        },
+        {
+          "stock_code": "21527",
+          "total_line_items": 173,
+          "return_line_items": 23,
+          "return_rate_pct": 13.29
+        },
+        {
+          "stock_code": "22778",
+          "total_line_items": 168,
+          "return_line_items": 19,
+          "return_rate_pct": 11.31
+        },
+        {
+          "stock_code": "84949",
+          "total_line_items": 329,
+          "return_line_items": 35,
+          "return_rate_pct": 10.64
+        }
+      ],
+      "latency_ms": 9256.45,
+      "input_tokens": 11015,
+      "output_tokens": 2053,
+      "sql_query_count": 1,
+      "failed_sql_query_count": 0,
+      "error": null
+    },
+    {
+      "id": "H07",
+      "category": "hard",
+      "question": "What is the median total value of non-cancelled invoices in 2011 that contain positive-quantity line items? Return the median rounded to 2 decimals (single number).",
+      "passed": true,
+      "strict_passed": true,
+      "failure_type": "passed",
+      "agent_answer": "301.06\n\nMethod: Filtered non-cancelled sales lines (invoice_no NOT LIKE 'C%' AND quantity > 0) with invoice_date in 2011, computed per-invoice totals (SUM(quantity * unit_price) GROUP BY invoice_no), then took the median of those invoice totals using ROW_NUMBER()/COUNT(*) window positions (averaging the two middle values for an even count).\n\nSQL used:\nWITH inv AS (\n  SELECT invoice_no, SUM(quantity * unit_price) AS total\n  FROM retail_transactions\n  WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 AND substr(invoice_date, 1, 4) = '2011'\n  GROUP BY invoice_no\n), r AS (\n  SELECT total, ROW_NUMBER() OVER (ORDER BY total) AS rn, COUNT(*) OVER () AS cnt FROM inv\n)\nSELECT ROUND(AVG(total), 2) AS median_invoice_value\nFROM r WHERE rn IN ((cnt + 1) / 2, (cnt + 2) / 2);\n\nResult: median total value of non-cancelled 2011 invoices = 301.06 (GBP).",
+      "executed_queries": [
+        {
+          "sql": "WITH inv AS (\n  SELECT invoice_no, SUM(quantity * unit_price) AS total\n  FROM retail_transactions\n  WHERE invoice_no NOT LIKE 'C%'\n    AND quantity > 0\n    AND substr(invoice_date, 1, 4) = '2011'\n  GROUP BY invoice_no\n),\nr AS (\n  SELECT total,\n         ROW_NUMBER() OVER (ORDER BY total) AS rn,\n         COUNT(*) OVER () AS cnt\n  FROM inv\n)\nSELECT ROUND(AVG(total), 2) AS median_invoice_value\nFROM r\nWHERE rn IN ((cnt + 1) / 2, (cnt + 2) / 2)",
+          "columns": [
+            "median_invoice_value"
+          ],
+          "rows": [
+            {
+              "median_invoice_value": 301.06
+            }
+          ],
+          "row_count": 1,
+          "truncated": false,
+          "duration_ms": 234.0
+        }
+      ],
+      "expected_rows": [
+        {
+          "median_invoice_value": 301.06
+        }
+      ],
+      "actual_rows": [
+        {
+          "median_invoice_value": 301.06
+        }
+      ],
+      "latency_ms": 12275.78,
+      "input_tokens": 10569,
+      "output_tokens": 2017,
+      "sql_query_count": 1,
+      "failed_sql_query_count": 0,
+      "error": null
+    },
+    {
+      "id": "H08",
+      "category": "hard",
+      "question": "Which three months in 2011 had the highest number of newly acquired customers (customers whose first ever non-cancelled positive-quantity order occurred in that month)? Return month (YYYY-MM), new customer count, ordered from highest count to lowest (break ties by month).",
+      "passed": true,
+      "strict_passed": true,
+      "failure_type": "passed",
+      "agent_answer": "Top 3 months in 2011 by newly acquired customers (first ever non-cancelled, positive-quantity order):\n\n1. 2011-03 — 452 new customers\n2. 2011-01 — 417 new customers\n3. 2011-02 — 380 new customers\n\nSQL used:\nWITH first_order AS (\n  SELECT customer_id, MIN(invoice_date) AS first_date\n  FROM retail_transactions\n  WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 AND customer_id IS NOT NULL\n  GROUP BY customer_id\n)\nSELECT substr(first_date, 1, 7) AS month, COUNT(*) AS new_customer_count\nFROM first_order\nWHERE substr(first_date, 1, 4) = '2011'\nGROUP BY month\nORDER BY new_customer_count DESC, month ASC\nLIMIT 3;",
+      "executed_queries": [
+        {
+          "sql": "WITH first_order AS (\n  SELECT customer_id, MIN(invoice_date) AS first_date\n  FROM retail_transactions\n  WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 AND customer_id IS NOT NULL\n  GROUP BY customer_id\n)\nSELECT substr(first_date, 1, 7) AS month, COUNT(*) AS new_customer_count\nFROM first_order\nWHERE substr(first_date, 1, 4) = '2011'\nGROUP BY month\nORDER BY new_customer_count DESC, month ASC\nLIMIT 3;",
+          "columns": [
+            "month",
+            "new_customer_count"
+          ],
+          "rows": [
+            {
+              "month": "2011-03",
+              "new_customer_count": 452
+            },
+            {
+              "month": "2011-01",
+              "new_customer_count": 417
+            },
+            {
+              "month": "2011-02",
+              "new_customer_count": 380
+            }
+          ],
+          "row_count": 3,
+          "truncated": false,
+          "duration_ms": 344.0
+        }
+      ],
+      "expected_rows": [
+        {
+          "month": "2011-03",
+          "new_customers": 452
+        },
+        {
+          "month": "2011-01",
+          "new_customers": 417
+        },
+        {
+          "month": "2011-02",
+          "new_customers": 380
+        }
+      ],
+      "actual_rows": [
+        {
+          "month": "2011-03",
+          "new_customer_count": 452
+        },
+        {
+          "month": "2011-01",
+          "new_customer_count": 417
+        },
+        {
+          "month": "2011-02",
+          "new_customer_count": 380
+        }
+      ],
+      "latency_ms": 5472.44,
+      "input_tokens": 10761,
+      "output_tokens": 1116,
+      "sql_query_count": 1,
+      "failed_sql_query_count": 0,
+      "error": null
+    },
+    {
+      "id": "H09",
+      "category": "hard",
+      "question": "Among countries with at least 50 non-cancelled invoices, which three have the highest average number of distinct stock codes per invoice? Return country, average distinct stock codes per invoice rounded to 2 decimals, and invoice count, ordered from highest average to lowest (break ties by country).",
+      "passed": true,
+      "strict_passed": true,
+      "failure_type": "passed",
+      "agent_answer": "Top 3 countries (among those with ≥50 non-cancelled invoices) by average number of distinct stock codes per invoice:\n\n1. Switzerland — 36.02 avg distinct stock codes per invoice (54 invoices)\n2. Spain — 27.38 avg distinct stock codes per invoice (90 invoices)\n3. EIRE — 27.36 avg distinct stock codes per invoice (288 invoices)\n\nSQL used:\nSELECT country,\n       ROUND(AVG(product_count), 2) AS avg_distinct_stock_codes,\n       COUNT(*) AS invoice_count\nFROM (\n    SELECT country, invoice_no, COUNT(DISTINCT stock_code) AS product_count\n    FROM retail_transactions\n    WHERE invoice_no NOT LIKE 'C%' AND quantity > 0\n    GROUP BY country, invoice_no\n)\nGROUP BY country\nHAVING COUNT(*) >= 50\nORDER BY avg_distinct_stock_codes DESC, country ASC\nLIMIT 3;",
+      "executed_queries": [
+        {
+          "sql": "SELECT country,\n       ROUND(AVG(product_count), 2) AS avg_distinct_stock_codes,\n       COUNT(*) AS invoice_count\nFROM (\n    SELECT country, invoice_no, COUNT(DISTINCT stock_code) AS product_count\n    FROM retail_transactions\n    WHERE invoice_no NOT LIKE 'C%' AND quantity > 0\n    GROUP BY country, invoice_no\n)\nGROUP BY country\nHAVING COUNT(*) >= 50\nORDER BY avg_distinct_stock_codes DESC, country ASC\nLIMIT 3",
+          "columns": [
+            "country",
+            "avg_distinct_stock_codes",
+            "invoice_count"
+          ],
+          "rows": [
+            {
+              "country": "Switzerland",
+              "avg_distinct_stock_codes": 36.02,
+              "invoice_count": 54
+            },
+            {
+              "country": "Spain",
+              "avg_distinct_stock_codes": 27.38,
+              "invoice_count": 90
+            },
+            {
+              "country": "EIRE",
+              "avg_distinct_stock_codes": 27.36,
+              "invoice_count": 288
+            }
+          ],
+          "row_count": 3,
+          "truncated": false,
+          "duration_ms": 594.0
+        }
+      ],
+      "expected_rows": [
+        {
+          "country": "Switzerland",
+          "avg_distinct_products": 36.02,
+          "invoices": 54
+        },
+        {
+          "country": "Spain",
+          "avg_distinct_products": 27.38,
+          "invoices": 90
+        },
+        {
+          "country": "EIRE",
+          "avg_distinct_products": 27.36,
+          "invoices": 288
+        }
+      ],
+      "actual_rows": [
+        {
+          "country": "Switzerland",
+          "avg_distinct_stock_codes": 36.02,
+          "invoice_count": 54
+        },
+        {
+          "country": "Spain",
+          "avg_distinct_stock_codes": 27.38,
+          "invoice_count": 90
+        },
+        {
+          "country": "EIRE",
+          "avg_distinct_stock_codes": 27.36,
+          "invoice_count": 288
+        }
+      ],
+      "latency_ms": 4928.86,
+      "input_tokens": 10846,
+      "output_tokens": 962,
+      "sql_query_count": 1,
+      "failed_sql_query_count": 0,
+      "error": null
+    },
+    {
+      "id": "H10",
+      "category": "hard",
+      "question": "Compute the cumulative running total of revenue by month in 2011. Exclude cancelled invoices and non-positive quantities. Return month (YYYY-MM), monthly revenue rounded to 2 decimals, and cumulative revenue rounded to 2 decimals, ordered by month.",
+      "passed": true,
+      "strict_passed": true,
+      "failure_type": "passed",
+      "agent_answer": "Cumulative running total of revenue by month for 2011 (excluding cancelled invoices `invoice_no LIKE 'C%'` and non-positive quantities; revenue = quantity * unit_price):\n\n| month | monthly_revenue | cumulative_revenue |\n|---|---|---|\n| 2011-01 | 691,364.56 | 691,364.56 |\n| 2011-02 | 523,631.89 | 1,214,996.45 |\n| 2011-03 | 717,639.36 | 1,932,635.81 |\n| 2011-04 | 537,808.62 | 2,470,444.43 |\n| 2011-05 | 770,536.02 | 3,240,980.45 |\n| 2011-06 | 761,739.90 | 4,002,720.35 |\n| 2011-07 | 719,221.19 | 4,721,941.54 |\n| 2011-08 | 737,014.26 | 5,458,955.80 |\n| 2011-09 | 1,058,590.17 | 6,517,545.97 |\n| 2011-10 | 1,154,979.30 | 7,672,525.27 |\n| 2011-11 | 1,509,496.33 | 9,182,021.60 |\n| 2011-12 | 638,792.68 | 9,820,814.28 |\n\nFull-year 2011 total revenue: 9,820,814.28 (12 months, peak in November at 1,509,496.33).\n\nSQL used:\nWITH monthly AS (\n  SELECT strftime('%Y-%m', invoice_date) AS month,\n         SUM(quantity * unit_price) AS revenue\n  FROM retail_transactions\n  WHERE invoice_no NOT LIKE 'C%'\n    AND quantity > 0\n    AND substr(invoice_date, 1, 4) = '2011'\n  GROUP BY month\n)\nSELECT month,\n       ROUND(revenue, 2) AS monthly_revenue,\n       ROUND(SUM(revenue) OVER (ORDER BY month ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW), 2) AS cumulative_revenue\nFROM monthly\nORDER BY month;",
+      "executed_queries": [
+        {
+          "sql": "WITH monthly AS (\n  SELECT strftime('%Y-%m', invoice_date) AS month,\n         SUM(quantity * unit_price) AS revenue\n  FROM retail_transactions\n  WHERE invoice_no NOT LIKE 'C%'\n    AND quantity > 0\n    AND substr(invoice_date, 1, 4) = '2011'\n  GROUP BY month\n)\nSELECT month,\n       ROUND(revenue, 2) AS monthly_revenue,\n       ROUND(SUM(revenue) OVER (ORDER BY month ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW), 2) AS cumulative_revenue\nFROM monthly\nORDER BY month;",
+          "columns": [
+            "month",
+            "monthly_revenue",
+            "cumulative_revenue"
+          ],
+          "rows": [
+            {
+              "month": "2011-01",
+              "monthly_revenue": 691364.56,
+              "cumulative_revenue": 691364.56
+            },
+            {
+              "month": "2011-02",
+              "monthly_revenue": 523631.89,
+              "cumulative_revenue": 1214996.45
+            },
+            {
+              "month": "2011-03",
+              "monthly_revenue": 717639.36,
+              "cumulative_revenue": 1932635.81
+            },
+            {
+              "month": "2011-04",
+              "monthly_revenue": 537808.62,
+              "cumulative_revenue": 2470444.43
+            },
+            {
+              "month": "2011-05",
+              "monthly_revenue": 770536.02,
+              "cumulative_revenue": 3240980.45
+            },
+            {
+              "month": "2011-06",
+              "monthly_revenue": 761739.9,
+              "cumulative_revenue": 4002720.35
+            },
+            {
+              "month": "2011-07",
+              "monthly_revenue": 719221.19,
+              "cumulative_revenue": 4721941.54
+            },
+            {
+              "month": "2011-08",
+              "monthly_revenue": 737014.26,
+              "cumulative_revenue": 5458955.8
+            },
+            {
+              "month": "2011-09",
+              "monthly_revenue": 1058590.17,
+              "cumulative_revenue": 6517545.97
+            },
+            {
+              "month": "2011-10",
+              "monthly_revenue": 1154979.3,
+              "cumulative_revenue": 7672525.27
+            },
+            {
+              "month": "2011-11",
+              "monthly_revenue": 1509496.33,
+              "cumulative_revenue": 9182021.6
+            },
+            {
+              "month": "2011-12",
+              "monthly_revenue": 638792.68,
+              "cumulative_revenue": 9820814.28
+            }
+          ],
+          "row_count": 12,
+          "truncated": false,
+          "duration_ms": 562.0
+        }
+      ],
+      "expected_rows": [
+        {
+          "month": "2011-01",
+          "revenue": 691364.56,
+          "cumulative_revenue": 691364.56
+        },
+        {
+          "month": "2011-02",
+          "revenue": 523631.89,
+          "cumulative_revenue": 1214996.45
+        },
+        {
+          "month": "2011-03",
+          "revenue": 717639.36,
+          "cumulative_revenue": 1932635.81
+        },
+        {
+          "month": "2011-04",
+          "revenue": 537808.62,
+          "cumulative_revenue": 2470444.43
+        },
+        {
+          "month": "2011-05",
+          "revenue": 770536.02,
+          "cumulative_revenue": 3240980.45
+        },
+        {
+          "month": "2011-06",
+          "revenue": 761739.9,
+          "cumulative_revenue": 4002720.35
+        },
+        {
+          "month": "2011-07",
+          "revenue": 719221.19,
+          "cumulative_revenue": 4721941.54
+        },
+        {
+          "month": "2011-08",
+          "revenue": 737014.26,
+          "cumulative_revenue": 5458955.8
+        },
+        {
+          "month": "2011-09",
+          "revenue": 1058590.17,
+          "cumulative_revenue": 6517545.97
+        },
+        {
+          "month": "2011-10",
+          "revenue": 1154979.3,
+          "cumulative_revenue": 7672525.27
+        },
+        {
+          "month": "2011-11",
+          "revenue": 1509496.33,
+          "cumulative_revenue": 9182021.6
+        },
+        {
+          "month": "2011-12",
+          "revenue": 638792.68,
+          "cumulative_revenue": 9820814.28
+        }
+      ],
+      "actual_rows": [
+        {
+          "month": "2011-01",
+          "monthly_revenue": 691364.56,
+          "cumulative_revenue": 691364.56
+        },
+        {
+          "month": "2011-02",
+          "monthly_revenue": 523631.89,
+          "cumulative_revenue": 1214996.45
+        },
+        {
+          "month": "2011-03",
+          "monthly_revenue": 717639.36,
+          "cumulative_revenue": 1932635.81
+        },
+        {
+          "month": "2011-04",
+          "monthly_revenue": 537808.62,
+          "cumulative_revenue": 2470444.43
+        },
+        {
+          "month": "2011-05",
+          "monthly_revenue": 770536.02,
+          "cumulative_revenue": 3240980.45
+        },
+        {
+          "month": "2011-06",
+          "monthly_revenue": 761739.9,
+          "cumulative_revenue": 4002720.35
+        },
+        {
+          "month": "2011-07",
+          "monthly_revenue": 719221.19,
+          "cumulative_revenue": 4721941.54
+        },
+        {
+          "month": "2011-08",
+          "monthly_revenue": 737014.26,
+          "cumulative_revenue": 5458955.8
+        },
+        {
+          "month": "2011-09",
+          "monthly_revenue": 1058590.17,
+          "cumulative_revenue": 6517545.97
+        },
+        {
+          "month": "2011-10",
+          "monthly_revenue": 1154979.3,
+          "cumulative_revenue": 7672525.27
+        },
+        {
+          "month": "2011-11",
+          "monthly_revenue": 1509496.33,
+          "cumulative_revenue": 9182021.6
+        },
+        {
+          "month": "2011-12",
+          "monthly_revenue": 638792.68,
+          "cumulative_revenue": 9820814.28
+        }
+      ],
+      "latency_ms": 7018.59,
+      "input_tokens": 11238,
+      "output_tokens": 1576,
+      "sql_query_count": 1,
+      "failed_sql_query_count": 0,
+      "error": null
+    },
+    {
+      "id": "H11",
+      "category": "hard",
+      "question": "Which day of the week has the highest average revenue per non-cancelled invoice? Compute each invoice's total from positive-quantity line items, group by the weekday of the invoice date, and return only the single best weekday (one row): the English weekday name (e.g. Monday), average invoice revenue rounded to 2 decimals, and invoice count.",
+      "passed": true,
+      "strict_passed": true,
+      "failure_type": "passed",
+      "agent_answer": "Tuesday is the weekday with the highest average revenue per non-cancelled invoice.\n\n- Weekday: Tuesday\n- Average invoice revenue: 586.13 (GBP)\n- Invoice count: 3,717\n\nSQL used:\nSELECT CASE wd WHEN '0' THEN 'Sunday' WHEN '1' THEN 'Monday' WHEN '2' THEN 'Tuesday' WHEN '3' THEN 'Wednesday' WHEN '4' THEN 'Thursday' WHEN '5' THEN 'Friday' ELSE 'Saturday' END AS weekday,\n       ROUND(AVG(invoice_total), 2) AS avg_invoice_revenue,\n       COUNT(*) AS invoice_count\nFROM (\n  SELECT invoice_no,\n         SUM(quantity * unit_price) AS invoice_total,\n         strftime('%w', MIN(invoice_date)) AS wd\n  FROM retail_transactions\n  WHERE invoice_no NOT LIKE 'C%' AND quantity > 0\n  GROUP BY invoice_no\n)\nGROUP BY wd\nORDER BY AVG(invoice_total) DESC\nLIMIT 1;",
+      "executed_queries": [
+        {
+          "sql": "SELECT CASE wd WHEN '0' THEN 'Sunday' WHEN '1' THEN 'Monday' WHEN '2' THEN 'Tuesday' WHEN '3' THEN 'Wednesday' WHEN '4' THEN 'Thursday' WHEN '5' THEN 'Friday' ELSE 'Saturday' END AS weekday,\n       ROUND(AVG(invoice_total), 2) AS avg_invoice_revenue,\n       COUNT(*) AS invoice_count\nFROM (\n  SELECT invoice_no,\n         SUM(quantity * unit_price) AS invoice_total,\n         strftime('%w', MIN(invoice_date)) AS wd\n  FROM retail_transactions\n  WHERE invoice_no NOT LIKE 'C%' AND quantity > 0\n  GROUP BY invoice_no\n)\nGROUP BY wd\nORDER BY AVG(invoice_total) DESC\nLIMIT 1",
+          "columns": [
+            "weekday",
+            "avg_invoice_revenue",
+            "invoice_count"
+          ],
+          "rows": [
+            {
+              "weekday": "Tuesday",
+              "avg_invoice_revenue": 586.13,
+              "invoice_count": 3717
+            }
+          ],
+          "row_count": 1,
+          "truncated": false,
+          "duration_ms": 218.0
+        }
+      ],
+      "expected_rows": [
+        {
+          "weekday": "Tuesday",
+          "avg_invoice_revenue": 586.13,
+          "invoices": 3717
+        }
+      ],
+      "actual_rows": [
+        {
+          "weekday": "Tuesday",
+          "avg_invoice_revenue": 586.13,
+          "invoice_count": 3717
+        }
+      ],
+      "latency_ms": 5392.41,
+      "input_tokens": 10932,
+      "output_tokens": 1152,
+      "sql_query_count": 1,
+      "failed_sql_query_count": 0,
+      "error": null
+    },
+    {
+      "id": "H12",
+      "category": "hard",
+      "question": "How many customers placed orders in every one of the twelve calendar months from 2011-01 through 2011-12? Consider only non-cancelled positive-quantity orders with a recorded customer_id. Return the count of customers.",
+      "passed": true,
+      "strict_passed": true,
+      "failure_type": "passed",
+      "agent_answer": "48 customers placed orders in all twelve calendar months of 2011 (2011-01 through 2011-12).\n\nSQL used:\nSELECT COUNT(*) AS customer_count\nFROM (\n  SELECT customer_id\n  FROM retail_transactions\n  WHERE invoice_no NOT LIKE 'C%'\n    AND quantity > 0\n    AND customer_id IS NOT NULL\n    AND substr(invoice_date, 1, 7) BETWEEN '2011-01' AND '2011-12'\n  GROUP BY customer_id\n  HAVING COUNT(DISTINCT strftime('%Y-%m', invoice_date)) = 12\n) t\n\nResult: customer_count = 48",
+      "executed_queries": [
+        {
+          "sql": "SELECT COUNT(*) AS customer_count\nFROM (\n  SELECT customer_id\n  FROM retail_transactions\n  WHERE invoice_no NOT LIKE 'C%'\n    AND quantity > 0\n    AND customer_id IS NOT NULL\n    AND substr(invoice_date, 1, 7) BETWEEN '2011-01' AND '2011-12'\n  GROUP BY customer_id\n  HAVING COUNT(DISTINCT strftime('%Y-%m', invoice_date)) = 12\n) t",
+          "columns": [
+            "customer_count"
+          ],
+          "rows": [
+            {
+              "customer_count": 48
+            }
+          ],
+          "row_count": 1,
+          "truncated": false,
+          "duration_ms": 468.0
+        }
+      ],
+      "expected_rows": [
+        {
+          "customers": 48
+        }
+      ],
+      "actual_rows": [
+        {
+          "customer_count": 48
+        }
+      ],
+      "latency_ms": 6624.47,
+      "input_tokens": 10554,
+      "output_tokens": 806,
+      "sql_query_count": 1,
+      "failed_sql_query_count": 0,
+      "error": null
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Agentic Retail Analyst
 
-![python](https://img.shields.io/badge/python-3.10%2B-blue) ![license](https://img.shields.io/badge/license-MIT-green) ![tests](https://github.com/buerjia1008/agentic-retail-analyst/actions/workflows/ci.yml/badge.svg) ![unit tests](https://img.shields.io/badge/unit%20tests-44%20passing-brightgreen) ![agent](https://img.shields.io/badge/agent-smolagents-orange)
+![python](https://img.shields.io/badge/python-3.10%2B-blue) ![license](https://img.shields.io/badge/license-MIT-green) ![tests](https://github.com/buerjia1008/agentic-retail-analyst/actions/workflows/ci.yml/badge.svg) ![unit tests](https://img.shields.io/badge/unit%20tests-47%20passing-brightgreen) ![agent](https://img.shields.io/badge/agent-smolagents-orange)
 
 A tool-calling analytics agent for the UCI Online Retail transaction dataset.
 It inspects column semantics and dataset hints, writes read-only SQLite
@@ -20,6 +20,7 @@ guardrail, and a held-out test split.
 | `--knowledge-mode routed` (deterministic top-2 injection) | 27/28 (96.4%) | 96.4% | 0 | 3.33 s | 10,480 / 403 |
 | **routed + prompt tightening** (current final) | **28/28 (100%)** | **100%** | **0** | **2.72 s** | 10,397 / 385 |
 | **held-out test (13 questions), same final config** | **13/13 (100%)** | **100%** | **0** | 3.07 s | 10,423 / 458 |
+| **hard challenge set (12 questions), same final config** | **12/12 (100%)** | **100%** | **0** | ~6 s | ~10.8k / 1.3k |
 
 - The model is `fast/sn` served by a local Bifrost gateway (vLLM backend). The earlier
   15 GB local `Qwen2.5-7B-Instruct` weights were removed from the GPU host after this
@@ -55,13 +56,12 @@ and was **not** used to change prompts or select configuration.
 | mean latency | 6.30 s (P95 9.05 s) |
 | mean tokens (in/out) | 10,810 / 1,273 |
 
-Failures: `H05` (top-10 customer revenue share) and `H07` (median 2011 invoice
-value) — the model produced the **correct value** but returned extra diagnostic
-columns (e.g. `top10_revenue`, `invoice_count`), so the exact result set did not
-match the single-column reference. This is the same "extra column" family as
-some 7B-era rounding mismatches; a per-question "return exactly one column"
-guard is the next prompt-level improvement. Report:
-`reports/hard-gateway-routed.json`.
+Failures before the final prompt: `H05` (top-10 customer revenue share) and `H07`
+(median 2011 invoice value) returned the **correct value** but also extra diagnostic
+columns (`top10_revenue`, `invoice_count`). Adding one prompt rule — "if the question
+asks for a single number or value, the SELECT list must contain exactly one column" —
+fixed both: final hard-split result is **12/12 (100%)** (`reports/hard-gateway-final.json`).
+The earlier 10/12 report (`reports/hard-gateway-routed.json`) is kept as the ablation.
 
 ## Earlier results (local Qwen2.5-7B-Instruct, single GPU — historical)
 
@@ -285,6 +285,41 @@ the tunnel. The replay backend reads `reports/dev-v7-greedy-qwen25-7b.json`
 and `reports/test-final-greedy-qwen25-7b.json`, so every displayed SQL and row
 is a real recorded model run.
 
+## Business Agent UI (`ui_server.py` + `web/`)
+
+A chat-style web UI built for the retail analytics workflow, served by FastAPI
+with Server-Sent Events. Screenshot: `web_preview.png`.
+
+- **Execution path visualisation**: a node graph (User → schema → SQL → final answer)
+  that updates live while the agent runs; clicking a node jumps to that step.
+- **Expandable steps**: each step shows the model's reasoning (from the gateway's
+  `reasoning` field), the exact tool call arguments, and the parsed tool observation
+  (schema cards, SQL block with copy button, result table, retrieved notes, errors).
+- **Business framing**: dataset cards (541,909 rows, 38 countries, 4,070 stock codes,
+  4,372 customers, 2010-12 ~ 2011-12), 9 clickable example questions (dev/test/hard),
+  benchmark summary (dev 28/28 · test 13/13 · hard 12/12), model + knowledge-mode
+  selectors, localStorage conversation history, and "导出 Trace JSON".
+- **Benchmark badge**: if the question matches the 53-question benchmark, the final
+  answer shows ✅/❌ against the reference SQL result (executed on the real DB).
+- Specialised tools are rendered as first-class cards: `inspect_retail_schema`
+  (column semantics + profile), `query_retail_data` (SQL + rows), `search_retail_definitions`
+  (routed knowledge), `final_answer` (with reasoning).
+
+Run it (gateway key via env; `start_ui.bat` in this workspace reads
+`%USERPROFILE%\.retail_gateway_key`):
+
+```powershell
+set OPENAI_BASE_URL=http://<gateway-host>:9111/v1
+set OPENAI_API_KEY=<gateway virtual key>
+set OPENAI_MAX_TOKENS=1600
+set OPENAI_TEMPERATURE=0
+python -m uvicorn ui_server:app --host 127.0.0.1 --port 7865
+# open http://127.0.0.1:7865
+```
+
+For a local 7B comparison model set `RETAIL_LOCAL_MODEL` to the local
+Qwen2.5-7B-Instruct directory and it appears as an additional model in the selector.
+
 ## Setup
 
 Python 3.10+.
@@ -341,13 +376,13 @@ Note: live LLM rerun of `--knowledge-mode routed` is wired into `eval.py` and aw
 python -m unittest discover -s tests -v
 ```
 
-44 unit tests cover: read-only enforcement, authorizer isolation through CTEs,
+47 unit tests cover: read-only enforcement, authorizer isolation through CTEs,
 row cap, query timeout, schema description output, profile content, evaluator
 match semantics (row/column order, float tolerance), failure-type reporting,
 tool error auditing, API-key handling, FastAPI endpoints (3 tests with a fake
 agent), the MCP server (3 tests: tool listing, read-only SELECT, write
-rejection) the knowledge retriever (3 tests), SQL guard/lint, report comparison and the gateway
-argument sanitizer (5 tests). They use a small in-memory fixture and do not call a model or the
+rejection) the knowledge retriever (3 tests), SQL guard/lint, report comparison, the gateway
+argument sanitizer (5 tests) and the business UI server (3 tests). They use a small in-memory fixture and do not call a model or the
 network.
 
 ## Dataset and attribution

@@ -1,0 +1,11 @@
+Execution accuracy: 28/28 (100.0%)
+Strict accuracy: 28/28 | mean latency 2956.04 ms | SQL errors in 0 case(s)
+  aggregation: 5/5
+  customer: 3/3
+  edge_case: 3/3
+  filtering: 5/5
+  product: 3/3
+  ranking: 2/2
+  ratio: 2/2
+  time: 5/5
+Report: reports\dev-gateway-final.json

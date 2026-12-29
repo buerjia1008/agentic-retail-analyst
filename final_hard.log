@@ -1,0 +1,4 @@
+Execution accuracy: 12/12 (100.0%)
+Strict accuracy: 12/12 | mean latency 7130.92 ms | SQL errors in 0 case(s)
+  hard: 12/12
+Report: reports\hard-gateway-final.json
