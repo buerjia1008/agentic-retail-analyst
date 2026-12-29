@@ -1,0 +1,61 @@
+{
+  "description": "Admission control benchmark with scripted 50ms/80ms agents (no model calls).",
+  "serialized_baseline": {
+    "total_requests": 32,
+    "workers": 8,
+    "wall_ms": 2046.39,
+    "throughput_rps": 15.64,
+    "mean_latency_ms": 455.88,
+    "p95_latency_ms": 503.44,
+    "statuses": {
+      "200": 32
+    },
+    "scheduler": {
+      "max_concurrent": 1,
+      "max_queue": 1000,
+      "active": 0,
+      "waiting": 0,
+      "total": 32,
+      "rejected_overload": 0,
+      "rejected_timeout": 0
+    }
+  },
+  "bounded_parallel": {
+    "total_requests": 32,
+    "workers": 8,
+    "wall_ms": 525.05,
+    "throughput_rps": 60.95,
+    "mean_latency_ms": 121.81,
+    "p95_latency_ms": 140.03,
+    "statuses": {
+      "200": 32
+    }
+  },
+  "overload_burst": {
+    "total_requests": 60,
+    "workers": 40,
+    "wall_ms": 554.1,
+    "throughput_rps": 108.28,
+    "mean_latency_ms": 170.85,
+    "p95_latency_ms": 354.26,
+    "statuses": {
+      "200": 20,
+      "503": 40
+    },
+    "recovery_status": 200
+  },
+  "overload_scheduler_metrics": {
+    "max_concurrent": 4,
+    "max_queue": 8,
+    "active": 0,
+    "waiting": 0,
+    "total": 60,
+    "rejected_overload": 40,
+    "rejected_timeout": 0
+  },
+  "fault_injection": {
+    "status_code": 200,
+    "error_field": "RuntimeError: simulated model failure",
+    "graceful": true
+  }
+}

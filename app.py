@@ -33,6 +33,7 @@ from retail_agent.agent import build_agent
 from retail_agent.database import QueryCache
 from retail_agent.evaluation import _collect_token_usage
 from retail_agent.model_factory import build_model
+from retail_agent.scheduler import BoundedScheduler
 from retail_agent.trace_store import TraceStore
 
 PROJECT_ROOT = Path(__file__).resolve().parent
@@ -52,6 +53,9 @@ class AskResponse(BaseModel):
     output_tokens: int = 0
     estimated_cost_usd: float = 0.0
     error: str | None = None
+    route: dict[str, Any] | None = None
+    verification: dict[str, Any] | None = None
+    escalated: bool = False
 
 
 def _truthy(value):
@@ -102,16 +106,39 @@ def create_app(
     api_token=None,
     cache_maxsize=128,
     cache_ttl_seconds=300.0,
+    max_concurrent=None,
+    max_queue=None,
+    queue_timeout=None,
+    fresh_agent_per_request=None,
 ):
     """Build the FastAPI app. `agent_factory` returns (agent, audit_list) for tests."""
-    state = {"agent": None, "audit": None, "last_trace": None}
+    state = {"agent": None, "audit": None, "model": None, "last_trace": None}
     init_lock = threading.Lock()
     run_lock = threading.Lock()
+    scheduler = BoundedScheduler(
+        max_concurrent if max_concurrent is not None else int(os.environ.get("RETAIL_MAX_CONCURRENT", "4")),
+        max_queue if max_queue is not None else int(os.environ.get("RETAIL_MAX_QUEUE", "16")),
+        queue_timeout if queue_timeout is not None else float(os.environ.get("RETAIL_QUEUE_TIMEOUT", "15")),
+    )
+    if fresh_agent_per_request is not None:
+        fresh_agents = bool(fresh_agent_per_request)
+    elif os.environ.get("RETAIL_FRESH_AGENT_PER_REQUEST"):
+        fresh_agents = _truthy(os.environ.get("RETAIL_FRESH_AGENT_PER_REQUEST"))
+    else:
+        # Factory-based tests keep the legacy single-agent path; real model
+        # serving builds an isolated agent per request for concurrency.
+        fresh_agents = agent_factory is None
+    database_path = os.environ.get("RETAIL_DB", str(PROJECT_ROOT / "data" / "retail.sqlite3"))
     provider = os.environ.get("RETAIL_PROVIDER", "transformers")
     model_id = os.environ.get("RETAIL_MODEL_ID", "")
-    knowledge_mode = os.environ.get(
-        "RETAIL_KNOWLEDGE_MODE",
-        "tool" if _truthy(os.environ.get("RETAIL_WITH_KNOWLEDGE", "")) else "none",
+    default_knowledge = (
+        "tool" if _truthy(os.environ.get("RETAIL_WITH_KNOWLEDGE", "")) else "none"
+    )
+    if agent_factory is None:
+        default_knowledge = "routed"
+    knowledge_mode = os.environ.get("RETAIL_KNOWLEDGE_MODE", default_knowledge)
+    agent_mode = os.environ.get(
+        "RETAIL_AGENT_MODE", "single" if agent_factory is not None else "multi"
     )
     with_knowledge = knowledge_mode == "tool"
     resolved_token = api_token if api_token is not None else os.environ.get("RETAIL_API_TOKEN", "").strip()
@@ -129,7 +156,7 @@ def create_app(
     trace_store = TraceStore(resolved_trace_db)
 
     def ensure_agent():
-        # Double-checked locking prevents concurrent cold-start double model load.
+        # Legacy single-agent path (tests / serialized factory mode).
         if state["agent"] is not None:
             return state["agent"], state["audit"]
         with init_lock:
@@ -145,17 +172,44 @@ def create_app(
                         revision=os.environ.get("RETAIL_REVISION", "main"),
                         api_base=os.environ.get("RETAIL_API_BASE"),
                     )
-                    database = os.environ.get(
-                        "RETAIL_DB", str(PROJECT_ROOT / "data" / "retail.sqlite3")
-                    )
                     agent, audit = build_agent(
                         model,
-                        database,
-                        knowledge_mode="tool" if with_knowledge else "none",
+                        database_path,
+                        knowledge_mode=knowledge_mode,
                         cache=query_cache,
                     )
                 state["agent"], state["audit"] = agent, audit
             return state["agent"], state["audit"]
+
+    def ensure_model():
+        if state["model"] is not None:
+            return state["model"]
+        with init_lock:
+            if state["model"] is None:
+                if not model_id:
+                    raise RuntimeError("RETAIL_MODEL_ID is not set")
+                state["model"] = build_model(
+                    provider,
+                    model_id,
+                    revision=os.environ.get("RETAIL_REVISION", "main"),
+                    api_base=os.environ.get("RETAIL_API_BASE"),
+                )
+            return state["model"]
+
+    def build_request_agent():
+        """Return (agent, audit) isolated per request when possible.
+
+        Each request builds its own ToolCallingAgent over the cached model and
+        QueryCache, so concurrent requests do not share conversation memory or
+        audit lists. The legacy single-agent path is used only when an
+        agent_factory is supplied and fresh_agent_per_request is False.
+        """
+        if agent_factory is not None and not fresh_agents:
+            return ensure_agent()
+        if agent_factory is not None:
+            return agent_factory()
+        model = ensure_model()
+        return build_agent(model, database_path, knowledge_mode=knowledge_mode, cache=query_cache)
 
     def verify_auth(authorization: str | None = Header(default=None)):
         if not resolved_token:
@@ -178,19 +232,64 @@ def create_app(
 
     def execute_question(question: str):
         request_id = str(uuid.uuid4())
-        agent, audit = ensure_agent()
-        with run_lock:
-            audit.clear()
-            started = time.perf_counter()
-            error = None
-            try:
-                answer = agent.run(question)
-            except Exception as exc:  # noqa: BLE001 - return agent failures as data
-                answer = None
-                error = f"{type(exc).__name__}: {exc}"
-            latency_ms = round((time.perf_counter() - started) * 1000, 2)
-            trace = audit.copy()
-            input_tokens, output_tokens = _collect_token_usage(agent)
+        admitted, retry_after, reason = scheduler.acquire()
+        if not admitted:
+            raise HTTPException(
+                status_code=503,
+                detail=f"Server busy ({reason}); please retry later",
+                headers={"Retry-After": f"{retry_after:.1f}"},
+            )
+        use_serial_lock = agent_factory is not None and not fresh_agents
+        route_info = None
+        verification = None
+        escalated = False
+        error = None
+        started = time.perf_counter()
+        try:
+            if agent_factory is None and agent_mode == "multi":
+                from retail_agent.multi_agent import run_multi_agent
+
+                try:
+                    result = run_multi_agent(
+                        ensure_model(),
+                        database_path,
+                        question,
+                        knowledge_mode=knowledge_mode,
+                        cache=query_cache,
+                    )
+                    answer = result["answer"]
+                    trace = result["query_audit"]
+                    latency_ms = result["latency_ms"]
+                    input_tokens = result["input_tokens"]
+                    output_tokens = result["output_tokens"]
+                    route_info = result["route"]
+                    verification = result["verification"]
+                    escalated = result["escalated"]
+                except Exception as exc:  # noqa: BLE001
+                    answer = None
+                    trace = []
+                    latency_ms = round((time.perf_counter() - started) * 1000, 2)
+                    input_tokens = output_tokens = 0
+                    error = f"{type(exc).__name__}: {exc}"
+            else:
+                agent, audit = build_request_agent()
+                if use_serial_lock:
+                    run_lock.acquire()
+                try:
+                    audit.clear()
+                    try:
+                        answer = agent.run(question)
+                    except Exception as exc:  # noqa: BLE001 - return agent failures as data
+                        answer = None
+                        error = f"{type(exc).__name__}: {exc}"
+                    latency_ms = round((time.perf_counter() - started) * 1000, 2)
+                    trace = audit.copy()
+                    input_tokens, output_tokens = _collect_token_usage(agent)
+                finally:
+                    if use_serial_lock:
+                        run_lock.release()
+        finally:
+            scheduler.release()
         cost_usd = estimate_cost_usd(input_tokens, output_tokens)
         state["last_trace"] = {
             "request_id": request_id,
@@ -223,6 +322,9 @@ def create_app(
             output_tokens=output_tokens,
             estimated_cost_usd=cost_usd,
             error=error,
+            route=route_info,
+            verification=verification,
+            escalated=escalated,
         )
 
     app = FastAPI(
@@ -232,6 +334,7 @@ def create_app(
     )
     app.state.trace_store = trace_store
     app.state.query_cache = query_cache
+    app.state.scheduler = scheduler
 
     @app.get("/health")
     def health():
@@ -241,8 +344,10 @@ def create_app(
             "model_id": model_id or None,
             "with_knowledge": with_knowledge,
             "knowledge_mode": knowledge_mode,
+            "agent_mode": agent_mode,
             "auth_enabled": bool(resolved_token),
-            "loaded": state["agent"] is not None,
+            "loaded": state["agent"] is not None or state["model"] is not None,
+            "scheduler": scheduler.metrics(),
         }
 
     @app.get("/stats")
@@ -256,6 +361,7 @@ def create_app(
         return {
             "service": trace_store.metrics(),
             "query_cache": query_cache.stats(),
+            "scheduler": scheduler.metrics(),
         }
 
     @app.get("/traces", dependencies=[Depends(verify_auth)])
@@ -269,6 +375,8 @@ def create_app(
             raise HTTPException(status_code=422, detail="question must not be blank")
         try:
             return execute_question(question)
+        except HTTPException:
+            raise
         except Exception as exc:  # noqa: BLE001 - configuration error surfaced to caller
             raise HTTPException(status_code=503, detail=f"{type(exc).__name__}: {exc}") from exc
 
@@ -278,7 +386,10 @@ def create_app(
         if not question:
             raise HTTPException(status_code=422, detail="question must not be blank")
         try:
-            ensure_agent()
+            if agent_factory is None and agent_mode == "multi":
+                ensure_model()
+            else:
+                ensure_agent()
         except Exception as exc:  # noqa: BLE001
             raise HTTPException(status_code=503, detail=f"{type(exc).__name__}: {exc}") from exc
 

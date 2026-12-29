@@ -291,3 +291,29 @@ Notes and limits:
   ("small volume, high intelligence, low cost" in its system prompt) -> compare by
   observed behaviour/latency/tokens, not claimed parameter size.
 - Reports: `reports/{dev,test,hard}-7b-routed.json`, `reports/{dev,test,hard}-gateway-final.json`.
+
+## 2026-12-29 (v1.6): multi-agent supervisor, bounded concurrency, product UI
+
+- Added `retail_agent/multi_agent.py`: deterministic priority supervisor routes to 5
+  domain specialists (time_series, customer, product_returns, share_ratio,
+  sales_ranking; general fallback) -> deterministic verifier (SQL evidence,
+  `sql_guard` lint, numeric sanity) -> on failure, escalate once to a Senior
+  Analyst sub-agent and re-verify. `agent.py` gained `extra_instructions`; `eval.py`
+  gained `--agent-mode multi`.
+- Multi-agent eval (`fast/sn` + routed): dev **28/28**, test **13/13**, hard
+  **12/12** (100%); mean latency 3.18 s / 3.45 s / 8.51 s; 0 escalations on the
+  benchmark; verifier-failure escalation covered by a mock unit test. Reports:
+  `reports/{dev,test,hard}-gateway-multi.json`.
+- Added `retail_agent/scheduler.py` (`BoundedScheduler`, concurrency 4 / queue 16 /
+  queue timeout 15 s) shared by `app.py` and `ui_server.py`; overload returns
+  `503` + `Retry-After`; real serving defaults to `RETAIL_AGENT_MODE=multi`,
+  `RETAIL_KNOWLEDGE_MODE=routed`, per-request agent over shared model + QueryCache.
+- Load benchmark (`eval_load.py` -> `reports/load-bench.json`, scripted agents):
+  serialized 15.64 req/s / P95 503.4 ms -> bounded parallel **60.95 req/s (3.9x)/
+  P95 140.0 ms (-72%)**; overload burst 60 req / 40 workers -> 20x200 + 40x503,
+  recovery 200; agent exception -> HTTP 200 with structured `error`, no 500.
+- Product UI (`web/` + `ui_server.py`): removed model/knowledge-mode selectors
+  (final config only), added capability strip, Supervisor route and escalation
+  steps in the execution path and meta chips, and scheduler-backed 503 handling.
+- Tests: 47 -> **54** (new `tests/test_multi_agent.py` 5, `tests/test_scheduler.py` 2,
+  updated `tests/test_ui.py` 3), all passing.

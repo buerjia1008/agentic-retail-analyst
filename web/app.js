@@ -132,12 +132,23 @@ function renderObservation(obs, toolName) {
     if (!results.length) return `<div class="table-note">未检索到口径笔记（不注入任何内容）</div>`;
     return results.map(r => `<div class="note-card"><b>[${escapeHtml(r.id)}] ${escapeHtml(r.title)}</b><div>${escapeHtml(r.text)}</div><div class="table-note">score ${escapeHtml(r.score)}</div></div>`).join("");
   }
+  if (obs.type === "route") {
+    const matched = (obs.matched || []).length ? obs.matched.join(", ") : "无（回退通用分析专家）";
+    return `<div class="route-card">
+      <div class="route-head"><span class="route-badge">Supervisor</span><b>${escapeHtml(obs.specialist || obs.domain || "")}</b></div>
+      <div class="table-note">匹配关键词：${escapeHtml(matched)}</div>
+      <div class="table-note">路由依据：${escapeHtml(obs.reason || "")}</div>
+    </div>`;
+  }
+  if (obs.type === "escalation") {
+    return `<div class="obs-warn"><b>Verifier 未通过，触发升级兜底（Senior Analyst）</b><ul>${(obs.issues || []).map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul></div>`;
+  }
   if (obs.type === "text") return `<pre class="args-block">${escapeHtml(obs.text)}</pre>`;
   return `<pre class="args-block">${escapeHtml(JSON.stringify(obs.data || obs, null, 2))}</pre>`;
 }
 
 function toolBadgeClass(kind) {
-  return kind === "sql" ? "kind-sql" : kind === "schema" ? "kind-schema" : kind === "knowledge" ? "kind-knowledge" : kind === "answer" ? "kind-answer" : "";
+  return kind === "sql" ? "kind-sql" : kind === "schema" ? "kind-schema" : kind === "knowledge" ? "kind-knowledge" : kind === "answer" ? "kind-answer" : kind === "route" ? "kind-route" : kind === "escalation" ? "kind-escalation" : "";
 }
 
 function renderStepCard(step, opts = {}) {
@@ -184,7 +195,7 @@ function renderStepCard(step, opts = {}) {
 
 function pathNodeInfo(step) {
   const kind = step.tool_kind || "default";
-  const icon = kind === "sql" ? "SQL" : kind === "schema" ? "▦" : kind === "knowledge" ? "⌕" : kind === "answer" ? "✓" : "•";
+  const icon = kind === "sql" ? "SQL" : kind === "schema" ? "▦" : kind === "knowledge" ? "⌕" : kind === "answer" ? "✓" : kind === "route" ? "⇄" : kind === "escalation" ? "↑" : "•";
   let sub = "";
   if (step.duration_ms != null) sub = fmtMs(step.duration_ms);
   const obs = step.observation || {};
@@ -192,6 +203,8 @@ function pathNodeInfo(step) {
   else if (obs.type === "sql_error") sub = "SQL 错误";
   else if (obs.type === "schema") sub = `${(obs.columns || []).length} 列`;
   else if (obs.type === "definitions") sub = `命中 ${(obs.results || []).length} 条`;
+  else if (obs.type === "route") sub = obs.domain || "路由";
+  else if (obs.type === "escalation") sub = `${(obs.issues || []).length} 项问题 · 升级`;
   return { icon, label: step.tool_label || step.tool_name || "步骤", sub };
 }
 
@@ -255,7 +268,14 @@ function renderMeta(meta) {
   if (meta.tokens) chips.push(`<span class="chip">tokens ${fmtNum(meta.tokens.input)} 入 / ${fmtNum(meta.tokens.output)} 出</span>`);
   if (meta.sql_queries != null) chips.push(`<span class="chip">SQL ${meta.sql_queries} 次${meta.failed_sql_queries ? `（失败 ${meta.failed_sql_queries}）` : ""}</span>`);
   if (meta.model_id) chips.push(`<span class="chip">${escapeHtml(meta.model_id)}</span>`);
-  if (meta.knowledge_mode) chips.push(`<span class="chip">mode: ${escapeHtml(meta.knowledge_mode)}</span>`);
+  if (meta.agent_mode) chips.push(`<span class="chip">agent: ${escapeHtml(meta.agent_mode)}</span>`);
+  if (meta.route) chips.push(`<span class="chip info">路由 ${escapeHtml(meta.route.domain || "")}</span>`);
+  if (meta.verification) {
+    const ok = meta.verification.ok;
+    chips.push(`<span class="chip ${ok ? "ok" : "bad"}">Verifier ${ok ? "通过" : "未通过"}</span>`);
+  }
+  if (meta.escalated) chips.push(`<span class="chip warn">升级兜底 · 是</span>`);
+  if (meta.knowledge_mode) chips.push(`<span class="chip">口径 ${escapeHtml(meta.knowledge_mode)}</span>`);
   chips.push(`<button class="export-btn">导出 Trace JSON</button>`);
   return chips.join("");
 }
@@ -334,8 +354,6 @@ async function sendQuestion(question) {
   question = (question || "").trim();
   if (!question || state.running) return;
   hideWelcome();
-  const modelId = $("#modelSelect").value || undefined;
-  const mode = $("#modeSelect").value || "routed";
   appendUserMessage(question);
   const card = createAssistantCard(question);
   $("#chat").appendChild(card);
@@ -350,7 +368,7 @@ async function sendQuestion(question) {
   const metaChips = $(".meta-chips", card);
   const statusEl = $(".assistant-status", card);
 
-  const assistant = { question, steps: [], meta: null, modelId, mode };
+  const assistant = { question, steps: [], meta: null };
   state.activeAssistant = assistant;
   renderPath(pathFlow, question, [], true);
   pathWrap.style.display = "";
@@ -360,8 +378,12 @@ async function sendQuestion(question) {
     const resp = await fetch("/api/chat/stream", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question, model_id: modelId, knowledge_mode: mode }),
+      body: JSON.stringify({ question }),
     });
+    if (resp.status === 503) {
+      const retry = resp.headers.get("Retry-After");
+      throw new Error(`服务繁忙，当前并发已满${retry ? `（${retry}s 后可重试）` : ""}`);
+    }
     if (!resp.ok || !resp.body) {
       throw new Error(`HTTP ${resp.status}: ${(await resp.text()).slice(0, 300)}`);
     }
@@ -401,6 +423,10 @@ async function sendQuestion(question) {
       benchmark: donePayload.benchmark,
       model_id: donePayload.model_id,
       knowledge_mode: donePayload.knowledge_mode,
+      agent_mode: donePayload.agent_mode,
+      route: donePayload.route,
+      verification: donePayload.verification,
+      escalated: donePayload.escalated,
     };
     statusEl.innerHTML = `<span class="chip ok">完成</span>`;
     renderPath(pathFlow, question, assistant.steps, false);
@@ -430,12 +456,14 @@ async function sendQuestion(question) {
 }
 
 function exportTrace(assistant) {
+  const meta = assistant.meta || {};
   const data = {
     question: assistant.question,
-    model: assistant.modelId || null,
-    knowledge_mode: assistant.mode || null,
+    model: meta.model_id || null,
+    agent_mode: meta.agent_mode || null,
+    knowledge_mode: meta.knowledge_mode || null,
     steps: assistant.steps,
-    final: assistant.meta,
+    final: meta,
     exported_at: new Date().toISOString(),
   };
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
@@ -461,8 +489,6 @@ function saveHistory(assistant) {
     question: assistant.question,
     steps: assistant.steps,
     meta: assistant.meta,
-    modelId: assistant.modelId,
-    mode: assistant.mode,
   });
   state.history = state.history.slice(0, 12);
   try { localStorage.setItem(HISTORY_KEY, JSON.stringify(state.history)); } catch (e) {}
@@ -555,18 +581,20 @@ function renderSidebar() {
   for (const [key, label] of [["dev", "dev"], ["test", "test"], ["hard", "hard"]]) {
     if (b[key]) parts.push(`${label} <b>${b[key].passed}/${b[key].total}</b>`);
   }
-  const c = cfg.tools ? `工具：${cfg.tools.length} 个（只读沙箱）` : "";
-  $("#benchSummary").innerHTML = `评测结果：${parts.join(" · ") || "—"}<br/>${c}`;
-  // models
-  const ms = cfg.models || [];
-  const sel = $("#modelSelect");
-  sel.innerHTML = ms.map(m => `<option value="${escapeHtml(m.id)}" ${m.available ? "" : "disabled"}>${escapeHtml(m.label)}${m.available ? "" : "（未配置）"}</option>`).join("");
-  const firstAvailable = ms.find(m => m.available) || ms[0];
-  if (firstAvailable) sel.value = firstAvailable.id;
-  // modes
-  const modeSel = $("#modeSelect");
-  modeSel.innerHTML = (cfg.knowledge_modes || []).map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.label)}</option>`).join("");
-  modeSel.value = "routed";
+  const c = cfg.agent_mode ? `多智能体 · 5 类专家子智能体 · Verifier 兜底` : "";
+  $("#benchSummary").innerHTML = `评测结果：${parts.join(" · ") || "—"}${c ? `<br/>${c}` : ""}`;
+  // top status pill
+  const modelPill = $("#modelPill");
+  if (modelPill && cfg.model_id) modelPill.textContent = cfg.model_id;
+  // capability strip
+  const capMount = $("#capStrip");
+  if (capMount) {
+    capMount.innerHTML = (cfg.capabilities || []).map(cap => `
+      <span class="cap-item" title="${escapeHtml(cap.desc || "")}">
+        <span class="cap-icon">${escapeHtml(cap.icon || "•")}</span>
+        <span class="cap-title">${escapeHtml(cap.title || "")}</span>
+      </span>`).join("");
+  }
 }
 
 async function init() {
@@ -576,7 +604,7 @@ async function init() {
     const resp = await fetch("/api/config");
     state.config = await resp.json();
   } catch (e) {
-    state.config = { examples: [], models: [], dataset: {}, benchmark: {} };
+    state.config = { examples: [], dataset: {}, benchmark: {}, capabilities: [] };
   }
   renderSuggestions();
   renderSidebar();

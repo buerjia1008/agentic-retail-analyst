@@ -1,0 +1,1021 @@
+{
+  "created_at": "2026-12-29T02:52:54.894262+00:00",
+  "provider": "openai-compatible",
+  "model_id": "fast/sn",
+  "requested_revision": null,
+  "resolved_revision": null,
+  "split": "test",
+  "decoding": "provider default",
+  "case_ids": [
+    "test-01",
+    "test-02",
+    "test-03",
+    "test-04",
+    "test-05",
+    "test-06",
+    "test-07",
+    "test-08",
+    "test-09",
+    "test-10",
+    "test-11",
+    "test-12",
+    "test-13"
+  ],
+  "metric": "Execution accuracy: the multiset of generated query rows equals the reference query rows, ignoring row order and column order, with numeric values compared at two-decimal precision.",
+  "agent_config": {
+    "framework": "smolagents.ToolCallingAgent",
+    "max_steps": 6,
+    "planning_interval": null,
+    "include_examples": true,
+    "include_knowledge": false,
+    "knowledge_mode": "routed",
+    "agent_mode": "multi",
+    "final_answer_checks": [
+      "require_sql_evidence"
+    ],
+    "tools": [
+      "final_answer",
+      "inspect_retail_schema",
+      "profile_retail_data",
+      "query_retail_data"
+    ]
+  },
+  "case_count": 13,
+  "passed_count": 13,
+  "execution_accuracy": 1.0,
+  "strict_passed_count": 13,
+  "strict_execution_accuracy": 1.0,
+  "mean_latency_ms": 3445.43,
+  "median_latency_ms": 3561.3,
+  "p95_latency_ms": 5454.19,
+  "mean_sql_queries": 1,
+  "total_sql_queries": 13,
+  "total_failed_sql_queries": 0,
+  "cases_with_sql_errors": 0,
+  "total_input_tokens": 138378,
+  "total_output_tokens": 5652,
+  "mean_input_tokens": 10644.5,
+  "mean_output_tokens": 434.8,
+  "route_distribution": {
+    "customer": 5,
+    "general": 2,
+    "product_returns": 4,
+    "time_series": 1,
+    "share_ratio": 1
+  },
+  "escalation_count": 0,
+  "escalation_rate": 0.0,
+  "category_breakdown": {
+    "customer": {
+      "case_count": 3,
+      "passed_count": 3,
+      "execution_accuracy": 1.0
+    },
+    "aggregation": {
+      "case_count": 2,
+      "passed_count": 2,
+      "execution_accuracy": 1.0
+    },
+    "ranking": {
+      "case_count": 2,
+      "passed_count": 2,
+      "execution_accuracy": 1.0
+    },
+    "time": {
+      "case_count": 2,
+      "passed_count": 2,
+      "execution_accuracy": 1.0
+    },
+    "ratio": {
+      "case_count": 2,
+      "passed_count": 2,
+      "execution_accuracy": 1.0
+    },
+    "edge_case": {
+      "case_count": 2,
+      "passed_count": 2,
+      "execution_accuracy": 1.0
+    }
+  },
+  "cases": [
+    {
+      "id": "test-01",
+      "category": "customer",
+      "question": "For each country, how many distinct customers placed a positive-quantity, non-cancelled order? Return the top five countries by customer count (highest first; break ties by country), with the country name and the customer count.",
+      "passed": true,
+      "strict_passed": true,
+      "route": {
+        "domain": "customer",
+        "specialist": "CustomerAnalyst · 客户分析专家",
+        "note": "处理客户维度：排除 customer_id IS NULL（除非问题问缺失 ID）、COUNT(DISTINCT customer_id)、按客户聚合/排名、按客户算平均值或 cohort（首次下单月份）。",
+        "matched": [
+          "customer",
+          "customers"
+        ],
+        "reason": "matched customer keywords: customer, customers"
+      },
+      "escalated": false,
+      "verification": {
+        "ok": true,
+        "issues": [],
+        "lint_warnings": [],
+        "sql_executed": 1
+      },
+      "agent_answer": "Top 5 countries by number of distinct customers with positive-quantity, non-cancelled orders (guest/NULL customer_id rows excluded):\n\n| country | customer_count |\n|---|---|\n| United Kingdom | 3921 |\n| Germany | 94 |\n| France | 87 |\n| Spain | 30 |\n| Belgium | 25 |\n\nSQL used:\nSELECT country, COUNT(DISTINCT customer_id) AS customer_count\nFROM retail_transactions\nWHERE invoice_no NOT LIKE 'C%' AND quantity > 0 AND customer_id IS NOT NULL\nGROUP BY country\nORDER BY customer_count DESC, country ASC\nLIMIT 5;",
+      "executed_queries": [
+        {
+          "sql": "SELECT country, COUNT(DISTINCT customer_id) AS customer_count\nFROM retail_transactions\nWHERE invoice_no NOT LIKE 'C%' AND quantity > 0 AND customer_id IS NOT NULL\nGROUP BY country\nORDER BY customer_count DESC, country ASC\nLIMIT 5",
+          "columns": [
+            "country",
+            "customer_count"
+          ],
+          "rows": [
+            {
+              "country": "United Kingdom",
+              "customer_count": 3921
+            },
+            {
+              "country": "Germany",
+              "customer_count": 94
+            },
+            {
+              "country": "France",
+              "customer_count": 87
+            },
+            {
+              "country": "Spain",
+              "customer_count": 30
+            },
+            {
+              "country": "Belgium",
+              "customer_count": 25
+            }
+          ],
+          "row_count": 5,
+          "truncated": false,
+          "duration_ms": 312.0
+        }
+      ],
+      "expected_rows": [
+        {
+          "country": "United Kingdom",
+          "customers": 3921
+        },
+        {
+          "country": "Germany",
+          "customers": 94
+        },
+        {
+          "country": "France",
+          "customers": 87
+        },
+        {
+          "country": "Spain",
+          "customers": 30
+        },
+        {
+          "country": "Belgium",
+          "customers": 25
+        }
+      ],
+      "actual_rows": [
+        {
+          "country": "United Kingdom",
+          "customer_count": 3921
+        },
+        {
+          "country": "Germany",
+          "customer_count": 94
+        },
+        {
+          "country": "France",
+          "customer_count": 87
+        },
+        {
+          "country": "Spain",
+          "customer_count": 30
+        },
+        {
+          "country": "Belgium",
+          "customer_count": 25
+        }
+      ],
+      "latency_ms": 3826.87,
+      "sql_query_count": 1,
+      "failed_sql_query_count": 0,
+      "input_tokens": 10634,
+      "output_tokens": 495,
+      "error": null
+    },
+    {
+      "id": "test-02",
+      "category": "aggregation",
+      "question": "What is the average value of a non-cancelled invoice? Only include invoices with positive-quantity line items, and round the result to 2 decimals.",
+      "passed": true,
+      "strict_passed": true,
+      "route": {
+        "domain": "general",
+        "specialist": "GeneralAnalyst · 通用分析专家",
+        "note": "按工作流先看 schema，再写一条精确 SQL 执行；单值题只返回一列。",
+        "matched": [],
+        "reason": "no domain keyword matched; fallback to general analyst"
+      },
+      "escalated": false,
+      "verification": {
+        "ok": true,
+        "issues": [],
+        "lint_warnings": [],
+        "sql_executed": 1
+      },
+      "agent_answer": "The average value of a non-cancelled invoice (excluding cancellations and non-positive-quantity lines) is **513.54** (GBP).\n\nSQL used:\nSELECT ROUND(AVG(invoice_total), 2) AS avg_invoice_value\nFROM (\n  SELECT invoice_no, SUM(quantity * unit_price) AS invoice_total\n  FROM retail_transactions\n  WHERE invoice_no NOT LIKE 'C%' AND quantity > 0\n  GROUP BY invoice_no\n)",
+      "executed_queries": [
+        {
+          "sql": "SELECT ROUND(AVG(invoice_total), 2) AS avg_invoice_value FROM (SELECT invoice_no, SUM(quantity * unit_price) AS invoice_total FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 GROUP BY invoice_no)",
+          "columns": [
+            "avg_invoice_value"
+          ],
+          "rows": [
+            {
+              "avg_invoice_value": 513.54
+            }
+          ],
+          "row_count": 1,
+          "truncated": false,
+          "duration_ms": 172.0
+        }
+      ],
+      "expected_rows": [
+        {
+          "average_invoice_value": 513.54
+        }
+      ],
+      "actual_rows": [
+        {
+          "avg_invoice_value": 513.54
+        }
+      ],
+      "latency_ms": 2750.45,
+      "sql_query_count": 1,
+      "failed_sql_query_count": 0,
+      "input_tokens": 10634,
+      "output_tokens": 364,
+      "error": null
+    },
+    {
+      "id": "test-03",
+      "category": "ranking",
+      "question": "Which five products (by stock_code) generated the most revenue? Return stock_code and revenue rounded to 2 decimals, ordered from highest to lowest revenue (break ties by stock_code). Exclude cancelled invoices and non-positive quantities.",
+      "passed": true,
+      "strict_passed": true,
+      "route": {
+        "domain": "product_returns",
+        "specialist": "ProductAnalyst · 商品与退货专家",
+        "note": "处理商品/退货：stock_code 是文本商品码、quantity<0 为退货；退货率需总行数（含正负行）与负数量行数，先筛选合格商品再聚合；按发票平均商品数用两级子查询。",
+        "matched": [
+          "product",
+          "products",
+          "stock_code"
+        ],
+        "reason": "matched product_returns keywords: product, products, stock_code"
+      },
+      "escalated": false,
+      "verification": {
+        "ok": true,
+        "issues": [],
+        "lint_warnings": [],
+        "sql_executed": 1
+      },
+      "agent_answer": "Top 5 products by revenue (excluding cancelled invoices 'C%' and non-positive quantities), revenue = SUM(quantity * unit_price) rounded to 2 decimals:\n\n1. DOT — 206248.77\n2. 22423 — 174484.74\n3. 23843 — 168469.60\n4. 85123A — 104518.80\n5. 47566 — 99504.33\n\nSQL used:\nSELECT stock_code, ROUND(SUM(quantity * unit_price), 2) AS revenue\nFROM retail_transactions\nWHERE invoice_no NOT LIKE 'C%' AND quantity > 0\nGROUP BY stock_code\nORDER BY revenue DESC, stock_code ASC\nLIMIT 5",
+      "executed_queries": [
+        {
+          "sql": "SELECT stock_code, ROUND(SUM(quantity * unit_price), 2) AS revenue\nFROM retail_transactions\nWHERE invoice_no NOT LIKE 'C%' AND quantity > 0\nGROUP BY stock_code\nORDER BY revenue DESC, stock_code ASC\nLIMIT 5",
+          "columns": [
+            "stock_code",
+            "revenue"
+          ],
+          "rows": [
+            {
+              "stock_code": "DOT",
+              "revenue": 206248.77
+            },
+            {
+              "stock_code": "22423",
+              "revenue": 174484.74
+            },
+            {
+              "stock_code": "23843",
+              "revenue": 168469.6
+            },
+            {
+              "stock_code": "85123A",
+              "revenue": 104518.8
+            },
+            {
+              "stock_code": "47566",
+              "revenue": 99504.33
+            }
+          ],
+          "row_count": 5,
+          "truncated": false,
+          "duration_ms": 625.0
+        }
+      ],
+      "expected_rows": [
+        {
+          "stock_code": "DOT",
+          "revenue": 206248.77
+        },
+        {
+          "stock_code": "22423",
+          "revenue": 174484.74
+        },
+        {
+          "stock_code": "23843",
+          "revenue": 168469.6
+        },
+        {
+          "stock_code": "85123A",
+          "revenue": 104518.8
+        },
+        {
+          "stock_code": "47566",
+          "revenue": 99504.33
+        }
+      ],
+      "actual_rows": [
+        {
+          "stock_code": "DOT",
+          "revenue": 206248.77
+        },
+        {
+          "stock_code": "22423",
+          "revenue": 174484.74
+        },
+        {
+          "stock_code": "23843",
+          "revenue": 168469.6
+        },
+        {
+          "stock_code": "85123A",
+          "revenue": 104518.8
+        },
+        {
+          "stock_code": "47566",
+          "revenue": 99504.33
+        }
+      ],
+      "latency_ms": 3930.6,
+      "sql_query_count": 1,
+      "failed_sql_query_count": 0,
+      "input_tokens": 10720,
+      "output_tokens": 514,
+      "error": null
+    },
+    {
+      "id": "test-04",
+      "category": "customer",
+      "question": "How many unique customers are present in the transaction data, excluding missing customer IDs?",
+      "passed": true,
+      "strict_passed": true,
+      "route": {
+        "domain": "customer",
+        "specialist": "CustomerAnalyst · 客户分析专家",
+        "note": "处理客户维度：排除 customer_id IS NULL（除非问题问缺失 ID）、COUNT(DISTINCT customer_id)、按客户聚合/排名、按客户算平均值或 cohort（首次下单月份）。",
+        "matched": [
+          "customer",
+          "customers"
+        ],
+        "reason": "matched customer keywords: customer, customers"
+      },
+      "escalated": false,
+      "verification": {
+        "ok": true,
+        "issues": [],
+        "lint_warnings": [],
+        "sql_executed": 1
+      },
+      "agent_answer": "There are **4,372 unique customers** in the transaction data when missing (NULL) customer IDs are excluded.\n\nSQL used:\n```sql\nSELECT COUNT(DISTINCT customer_id) AS unique_customers\nFROM retail_transactions\nWHERE customer_id IS NOT NULL\n```\nResult: 4372 (note: COUNT(DISTINCT customer_id) ignores NULLs automatically; the explicit filter makes the exclusion of guest-checkout rows clear).",
+      "executed_queries": [
+        {
+          "sql": "SELECT COUNT(DISTINCT customer_id) AS unique_customers FROM retail_transactions WHERE customer_id IS NOT NULL",
+          "columns": [
+            "unique_customers"
+          ],
+          "rows": [
+            {
+              "unique_customers": 4372
+            }
+          ],
+          "row_count": 1,
+          "truncated": false,
+          "duration_ms": 157.0
+        }
+      ],
+      "expected_rows": [
+        {
+          "customer_count": 4372
+        }
+      ],
+      "actual_rows": [
+        {
+          "unique_customers": 4372
+        }
+      ],
+      "latency_ms": 3019.6,
+      "sql_query_count": 1,
+      "failed_sql_query_count": 0,
+      "input_tokens": 10482,
+      "output_tokens": 397,
+      "error": null
+    },
+    {
+      "id": "test-05",
+      "category": "time",
+      "question": "How many distinct customers placed at least one non-cancelled order in November 2011 (2011-11)? Count only positive-quantity line items and exclude missing customer IDs.",
+      "passed": true,
+      "strict_passed": true,
+      "route": {
+        "domain": "customer",
+        "specialist": "CustomerAnalyst · 客户分析专家",
+        "note": "处理客户维度：排除 customer_id IS NULL（除非问题问缺失 ID）、COUNT(DISTINCT customer_id)、按客户聚合/排名、按客户算平均值或 cohort（首次下单月份）。",
+        "matched": [
+          "customer",
+          "customers"
+        ],
+        "reason": "matched customer keywords: customer, customers"
+      },
+      "escalated": false,
+      "verification": {
+        "ok": true,
+        "issues": [],
+        "lint_warnings": [],
+        "sql_executed": 1
+      },
+      "agent_answer": "1665 distinct customers placed at least one non-cancelled, positive-quantity order in November 2011.\n\nSQL used:\nSELECT COUNT(DISTINCT customer_id) AS distinct_customers\nFROM retail_transactions\nWHERE invoice_no NOT LIKE 'C%'\n  AND quantity > 0\n  AND customer_id IS NOT NULL\n  AND strftime('%Y-%m', invoice_date) = '2011-11'",
+      "executed_queries": [
+        {
+          "sql": "SELECT COUNT(DISTINCT customer_id) AS distinct_customers\nFROM retail_transactions\nWHERE invoice_no NOT LIKE 'C%'\n  AND quantity > 0\n  AND customer_id IS NOT NULL\n  AND strftime('%Y-%m', invoice_date) = '2011-11'",
+          "columns": [
+            "distinct_customers"
+          ],
+          "rows": [
+            {
+              "distinct_customers": 1665
+            }
+          ],
+          "row_count": 1,
+          "truncated": false,
+          "duration_ms": 266.0
+        }
+      ],
+      "expected_rows": [
+        {
+          "active_customers": 1665
+        }
+      ],
+      "actual_rows": [
+        {
+          "distinct_customers": 1665
+        }
+      ],
+      "latency_ms": 3660.43,
+      "sql_query_count": 1,
+      "failed_sql_query_count": 0,
+      "input_tokens": 10748,
+      "output_tokens": 472,
+      "error": null
+    },
+    {
+      "id": "test-06",
+      "category": "ratio",
+      "question": "Across all rows in the dataset, what percentage of line items have a negative quantity? Round to 2 decimals and return only the number.",
+      "passed": true,
+      "strict_passed": true,
+      "route": {
+        "domain": "product_returns",
+        "specialist": "ProductAnalyst · 商品与退货专家",
+        "note": "处理商品/退货：stock_code 是文本商品码、quantity<0 为退货；退货率需总行数（含正负行）与负数量行数，先筛选合格商品再聚合；按发票平均商品数用两级子查询。",
+        "matched": [
+          "negative quantity"
+        ],
+        "reason": "matched product_returns keywords: negative quantity"
+      },
+      "escalated": false,
+      "verification": {
+        "ok": true,
+        "issues": [],
+        "lint_warnings": [],
+        "sql_executed": 1
+      },
+      "agent_answer": "1.96",
+      "executed_queries": [
+        {
+          "sql": "SELECT ROUND(100.0 * SUM(CASE WHEN quantity < 0 THEN 1 ELSE 0 END) / COUNT(*), 2) AS pct_negative_quantity FROM retail_transactions",
+          "columns": [
+            "pct_negative_quantity"
+          ],
+          "rows": [
+            {
+              "pct_negative_quantity": 1.96
+            }
+          ],
+          "row_count": 1,
+          "truncated": false,
+          "duration_ms": 78.0
+        }
+      ],
+      "expected_rows": [
+        {
+          "negative_quantity_share": 1.96
+        }
+      ],
+      "actual_rows": [
+        {
+          "pct_negative_quantity": 1.96
+        }
+      ],
+      "latency_ms": 2826.57,
+      "sql_query_count": 1,
+      "failed_sql_query_count": 0,
+      "input_tokens": 10608,
+      "output_tokens": 319,
+      "error": null
+    },
+    {
+      "id": "test-07",
+      "category": "ranking",
+      "question": "Which five stock codes appear on the most distinct non-cancelled invoices? Count only invoices with positive-quantity line items. Return stock_code and the number of distinct invoices, ordered from highest to lowest count (break ties by stock_code).",
+      "passed": true,
+      "strict_passed": true,
+      "route": {
+        "domain": "product_returns",
+        "specialist": "ProductAnalyst · 商品与退货专家",
+        "note": "处理商品/退货：stock_code 是文本商品码、quantity<0 为退货；退货率需总行数（含正负行）与负数量行数，先筛选合格商品再聚合；按发票平均商品数用两级子查询。",
+        "matched": [
+          "stock_code",
+          "stock code"
+        ],
+        "reason": "matched product_returns keywords: stock_code, stock code"
+      },
+      "escalated": false,
+      "verification": {
+        "ok": true,
+        "issues": [],
+        "lint_warnings": [],
+        "sql_executed": 1
+      },
+      "agent_answer": "Top 5 stock codes by number of distinct non-cancelled invoices (invoice_no NOT LIKE 'C%' AND quantity > 0):\n\n1. 85123A — 2203 distinct invoices\n2. 85099B — 2092\n3. 22423 — 1989\n4. 47566 — 1686\n5. 20725 — 1565\n\nSQL used:\nSELECT stock_code, COUNT(DISTINCT invoice_no) AS invoice_count\nFROM retail_transactions\nWHERE invoice_no NOT LIKE 'C%' AND quantity > 0\nGROUP BY stock_code\nORDER BY invoice_count DESC, stock_code ASC\nLIMIT 5;",
+      "executed_queries": [
+        {
+          "sql": "SELECT stock_code, COUNT(DISTINCT invoice_no) AS invoice_count\nFROM retail_transactions\nWHERE invoice_no NOT LIKE 'C%' AND quantity > 0\nGROUP BY stock_code\nORDER BY invoice_count DESC, stock_code ASC\nLIMIT 5",
+          "columns": [
+            "stock_code",
+            "invoice_count"
+          ],
+          "rows": [
+            {
+              "stock_code": "85123A",
+              "invoice_count": 2203
+            },
+            {
+              "stock_code": "85099B",
+              "invoice_count": 2092
+            },
+            {
+              "stock_code": "22423",
+              "invoice_count": 1989
+            },
+            {
+              "stock_code": "47566",
+              "invoice_count": 1686
+            },
+            {
+              "stock_code": "20725",
+              "invoice_count": 1565
+            }
+          ],
+          "row_count": 5,
+          "truncated": false,
+          "duration_ms": 672.0
+        }
+      ],
+      "expected_rows": [
+        {
+          "stock_code": "85123A",
+          "invoice_count": 2203
+        },
+        {
+          "stock_code": "85099B",
+          "invoice_count": 2092
+        },
+        {
+          "stock_code": "22423",
+          "invoice_count": 1989
+        },
+        {
+          "stock_code": "47566",
+          "invoice_count": 1686
+        },
+        {
+          "stock_code": "20725",
+          "invoice_count": 1565
+        }
+      ],
+      "actual_rows": [
+        {
+          "stock_code": "85123A",
+          "invoice_count": 2203
+        },
+        {
+          "stock_code": "85099B",
+          "invoice_count": 2092
+        },
+        {
+          "stock_code": "22423",
+          "invoice_count": 1989
+        },
+        {
+          "stock_code": "47566",
+          "invoice_count": 1686
+        },
+        {
+          "stock_code": "20725",
+          "invoice_count": 1565
+        }
+      ],
+      "latency_ms": 4255.18,
+      "sql_query_count": 1,
+      "failed_sql_query_count": 0,
+      "input_tokens": 10702,
+      "output_tokens": 549,
+      "error": null
+    },
+    {
+      "id": "test-08",
+      "category": "edge_case",
+      "question": "How much revenue came from transactions with no recorded customer_id? Round to 2 decimals. Exclude cancelled invoices and non-positive quantities.",
+      "passed": true,
+      "strict_passed": true,
+      "route": {
+        "domain": "customer",
+        "specialist": "CustomerAnalyst · 客户分析专家",
+        "note": "处理客户维度：排除 customer_id IS NULL（除非问题问缺失 ID）、COUNT(DISTINCT customer_id)、按客户聚合/排名、按客户算平均值或 cohort（首次下单月份）。",
+        "matched": [
+          "customer"
+        ],
+        "reason": "matched customer keywords: customer"
+      },
+      "escalated": false,
+      "verification": {
+        "ok": true,
+        "issues": [],
+        "lint_warnings": [],
+        "sql_executed": 1
+      },
+      "agent_answer": "£1,733,152.52\n\nSQL used:\nSELECT ROUND(SUM(quantity * unit_price), 2) AS revenue\nFROM retail_transactions\nWHERE customer_id IS NULL\n  AND invoice_no NOT LIKE 'C%'\n  AND quantity > 0",
+      "executed_queries": [
+        {
+          "sql": "SELECT ROUND(SUM(quantity * unit_price), 2) AS revenue\nFROM retail_transactions\nWHERE customer_id IS NULL\n  AND invoice_no NOT LIKE 'C%'\n  AND quantity > 0",
+          "columns": [
+            "revenue"
+          ],
+          "rows": [
+            {
+              "revenue": 1733152.52
+            }
+          ],
+          "row_count": 1,
+          "truncated": false,
+          "duration_ms": 94.0
+        }
+      ],
+      "expected_rows": [
+        {
+          "guest_revenue": 1733152.52
+        }
+      ],
+      "actual_rows": [
+        {
+          "revenue": 1733152.52
+        }
+      ],
+      "latency_ms": 2704.29,
+      "sql_query_count": 1,
+      "failed_sql_query_count": 0,
+      "input_tokens": 10547,
+      "output_tokens": 310,
+      "error": null
+    },
+    {
+      "id": "test-09",
+      "category": "edge_case",
+      "question": "How many transaction rows have a missing (NULL) description? Consider all rows.",
+      "passed": true,
+      "strict_passed": true,
+      "route": {
+        "domain": "general",
+        "specialist": "GeneralAnalyst · 通用分析专家",
+        "note": "按工作流先看 schema，再写一条精确 SQL 执行；单值题只返回一列。",
+        "matched": [],
+        "reason": "no domain keyword matched; fallback to general analyst"
+      },
+      "escalated": false,
+      "verification": {
+        "ok": true,
+        "issues": [],
+        "lint_warnings": [],
+        "sql_executed": 1
+      },
+      "agent_answer": "1454 transaction rows have a missing (NULL) description.\n\nSQL used:\nSELECT COUNT(*) AS missing_description_rows FROM retail_transactions WHERE description IS NULL",
+      "executed_queries": [
+        {
+          "sql": "SELECT COUNT(*) AS missing_description_rows FROM retail_transactions WHERE description IS NULL",
+          "columns": [
+            "missing_description_rows"
+          ],
+          "rows": [
+            {
+              "missing_description_rows": 1454
+            }
+          ],
+          "row_count": 1,
+          "truncated": false,
+          "duration_ms": 62.0
+        }
+      ],
+      "expected_rows": [
+        {
+          "missing_description_rows": 1454
+        }
+      ],
+      "actual_rows": [
+        {
+          "missing_description_rows": 1454
+        }
+      ],
+      "latency_ms": 2430.54,
+      "sql_query_count": 1,
+      "failed_sql_query_count": 0,
+      "input_tokens": 10327,
+      "output_tokens": 242,
+      "error": null
+    },
+    {
+      "id": "test-10",
+      "category": "aggregation",
+      "question": "What is the total number of units returned, defined as the absolute sum of all negative quantities? Consider all rows.",
+      "passed": true,
+      "strict_passed": true,
+      "route": {
+        "domain": "product_returns",
+        "specialist": "ProductAnalyst · 商品与退货专家",
+        "note": "处理商品/退货：stock_code 是文本商品码、quantity<0 为退货；退货率需总行数（含正负行）与负数量行数，先筛选合格商品再聚合；按发票平均商品数用两级子查询。",
+        "matched": [
+          "returned"
+        ],
+        "reason": "matched product_returns keywords: returned"
+      },
+      "escalated": false,
+      "verification": {
+        "ok": true,
+        "issues": [],
+        "lint_warnings": [],
+        "sql_executed": 1
+      },
+      "agent_answer": "The total number of units returned (absolute sum of all negative quantities, considering all rows) is **484,531**.\n\nSQL used:\nSELECT ABS(SUM(quantity)) AS total_units_returned FROM retail_transactions WHERE quantity < 0",
+      "executed_queries": [
+        {
+          "sql": "SELECT ABS(SUM(quantity)) AS total_units_returned FROM retail_transactions WHERE quantity < 0",
+          "columns": [
+            "total_units_returned"
+          ],
+          "rows": [
+            {
+              "total_units_returned": 484531
+            }
+          ],
+          "row_count": 1,
+          "truncated": false,
+          "duration_ms": 63.0
+        }
+      ],
+      "expected_rows": [
+        {
+          "returned_units": 484531
+        }
+      ],
+      "actual_rows": [
+        {
+          "total_units_returned": 484531
+        }
+      ],
+      "latency_ms": 2631.83,
+      "sql_query_count": 1,
+      "failed_sql_query_count": 0,
+      "input_tokens": 10468,
+      "output_tokens": 308,
+      "error": null
+    },
+    {
+      "id": "test-11",
+      "category": "time",
+      "question": "Which month in 2011 had the lowest sales revenue? Return the month formatted as YYYY-MM and revenue rounded to 2 decimals. Exclude cancelled invoices and non-positive quantities.",
+      "passed": true,
+      "strict_passed": true,
+      "route": {
+        "domain": "time_series",
+        "specialist": "TimeSeriesAnalyst · 时间序列专家",
+        "note": "处理月份/星期/日期/同比环比/累计/连续月份类问题：用 strftime('%Y-%m', invoice_date) 取月份、substr(invoice_date,1,4) 取年、CASE 映射 strftime('%w') 为星期名；环比/累计用窗口函数 LAG / SUM() OVER。",
+        "matched": [
+          "month"
+        ],
+        "reason": "matched time_series keywords: month"
+      },
+      "escalated": false,
+      "verification": {
+        "ok": true,
+        "issues": [],
+        "lint_warnings": [],
+        "sql_executed": 1
+      },
+      "agent_answer": "2011-02 with revenue 523631.89\n\nSQL used:\nSELECT strftime('%Y-%m', invoice_date) AS month, ROUND(SUM(quantity * unit_price), 2) AS revenue\nFROM retail_transactions\nWHERE invoice_no NOT LIKE 'C%' AND quantity > 0 AND substr(invoice_date, 1, 4) = '2011'\nGROUP BY month\nORDER BY revenue ASC\nLIMIT 1",
+      "executed_queries": [
+        {
+          "sql": "SELECT strftime('%Y-%m', invoice_date) AS month, ROUND(SUM(quantity * unit_price), 2) AS revenue\nFROM retail_transactions\nWHERE invoice_no NOT LIKE 'C%' AND quantity > 0 AND substr(invoice_date, 1, 4) = '2011'\nGROUP BY month\nORDER BY revenue ASC\nLIMIT 1",
+          "columns": [
+            "month",
+            "revenue"
+          ],
+          "rows": [
+            {
+              "month": "2011-02",
+              "revenue": 523631.89
+            }
+          ],
+          "row_count": 1,
+          "truncated": false,
+          "duration_ms": 547.0
+        }
+      ],
+      "expected_rows": [
+        {
+          "month": "2011-02",
+          "revenue": 523631.89
+        }
+      ],
+      "actual_rows": [
+        {
+          "month": "2011-02",
+          "revenue": 523631.89
+        }
+      ],
+      "latency_ms": 3561.3,
+      "sql_query_count": 1,
+      "failed_sql_query_count": 0,
+      "input_tokens": 10796,
+      "output_tokens": 373,
+      "error": null
+    },
+    {
+      "id": "test-12",
+      "category": "customer",
+      "question": "How many distinct customers placed more than 5 distinct non-cancelled orders? Exclude rows with a missing customer_id and non-positive quantities.",
+      "passed": true,
+      "strict_passed": true,
+      "route": {
+        "domain": "customer",
+        "specialist": "CustomerAnalyst · 客户分析专家",
+        "note": "处理客户维度：排除 customer_id IS NULL（除非问题问缺失 ID）、COUNT(DISTINCT customer_id)、按客户聚合/排名、按客户算平均值或 cohort（首次下单月份）。",
+        "matched": [
+          "customer",
+          "customers"
+        ],
+        "reason": "matched customer keywords: customer, customers"
+      },
+      "escalated": false,
+      "verification": {
+        "ok": true,
+        "issues": [],
+        "lint_warnings": [],
+        "sql_executed": 1
+      },
+      "agent_answer": "872 distinct customers placed more than 5 distinct non-cancelled orders.\n\nSQL used:\nSELECT COUNT(*) AS customer_count\nFROM (\n  SELECT customer_id\n  FROM retail_transactions\n  WHERE customer_id IS NOT NULL\n    AND quantity > 0\n    AND invoice_no NOT LIKE 'C%'\n  GROUP BY customer_id\n  HAVING COUNT(DISTINCT invoice_no) > 5\n)\n\nResult: customer_count = 872",
+      "executed_queries": [
+        {
+          "sql": "SELECT COUNT(*) AS customer_count\nFROM (\n  SELECT customer_id\n  FROM retail_transactions\n  WHERE customer_id IS NOT NULL\n    AND quantity > 0\n    AND invoice_no NOT LIKE 'C%'\n  GROUP BY customer_id\n  HAVING COUNT(DISTINCT invoice_no) > 5\n)",
+          "columns": [
+            "customer_count"
+          ],
+          "rows": [
+            {
+              "customer_count": 872
+            }
+          ],
+          "row_count": 1,
+          "truncated": false,
+          "duration_ms": 297.0
+        }
+      ],
+      "expected_rows": [
+        {
+          "customer_count": 872
+        }
+      ],
+      "actual_rows": [
+        {
+          "customer_count": 872
+        }
+      ],
+      "latency_ms": 3738.78,
+      "sql_query_count": 1,
+      "failed_sql_query_count": 0,
+      "input_tokens": 10716,
+      "output_tokens": 523,
+      "error": null
+    },
+    {
+      "id": "test-13",
+      "category": "ratio",
+      "question": "Among countries with at least 100 non-cancelled invoices, which three have the highest average invoice value? Compute each invoice's total as the sum of quantity * unit_price using only positive-quantity, non-cancelled line items. Return country and the average rounded to 2 decimals, ordered from highest to lowest (break ties by country).",
+      "passed": true,
+      "strict_passed": true,
+      "route": {
+        "domain": "share_ratio",
+        "specialist": "RatioAnalyst · 占比与两级聚合专家",
+        "note": "处理占比/百分比/两级聚合：分子限子集、分母是同一销售过滤后的全量；平均发票金额/每发票平均商品数必须先内层 GROUP BY invoice_no 汇总，再外层 AVG/COUNT；单值题只返回一列。",
+        "matched": [
+          "average invoice"
+        ],
+        "reason": "matched share_ratio keywords: average invoice"
+      },
+      "escalated": false,
+      "verification": {
+        "ok": true,
+        "issues": [],
+        "lint_warnings": [],
+        "sql_executed": 1
+      },
+      "agent_answer": "Top 3 countries (with at least 100 non-cancelled invoices) by average invoice value:\n\n1. EIRE — 984.22\n2. France — 534.99\n3. Germany — 500.80\n\nSQL used:\nSELECT country, ROUND(AVG(invoice_total), 2) AS avg_invoice_value\nFROM (\n  SELECT country, invoice_no, SUM(quantity * unit_price) AS invoice_total\n  FROM retail_transactions\n  WHERE invoice_no NOT LIKE 'C%' AND quantity > 0\n  GROUP BY country, invoice_no\n)\nGROUP BY country\nHAVING COUNT(*) >= 100\nORDER BY avg_invoice_value DESC, country ASC\nLIMIT 3;\n\nMethod: inner query builds each invoice's total (sum of quantity * unit_price over positive-quantity, non-cancelled line items) per country/invoice; outer query averages those totals per country, keeps only countries with >= 100 invoices, and orders by average descending with country as tie-break.",
+      "executed_queries": [
+        {
+          "sql": "SELECT country, ROUND(AVG(invoice_total), 2) AS avg_invoice_value\nFROM (\n  SELECT country, invoice_no, SUM(quantity * unit_price) AS invoice_total\n  FROM retail_transactions\n  WHERE invoice_no NOT LIKE 'C%' AND quantity > 0\n  GROUP BY country, invoice_no\n)\nGROUP BY country\nHAVING COUNT(*) >= 100\nORDER BY avg_invoice_value DESC, country ASC\nLIMIT 3",
+          "columns": [
+            "country",
+            "avg_invoice_value"
+          ],
+          "rows": [
+            {
+              "country": "EIRE",
+              "avg_invoice_value": 984.22
+            },
+            {
+              "country": "France",
+              "avg_invoice_value": 534.99
+            },
+            {
+              "country": "Germany",
+              "avg_invoice_value": 500.8
+            }
+          ],
+          "row_count": 3,
+          "truncated": false,
+          "duration_ms": 563.0
+        }
+      ],
+      "expected_rows": [
+        {
+          "country": "EIRE",
+          "average_invoice_value": 984.22
+        },
+        {
+          "country": "France",
+          "average_invoice_value": 534.99
+        },
+        {
+          "country": "Germany",
+          "average_invoice_value": 500.8
+        }
+      ],
+      "actual_rows": [
+        {
+          "country": "EIRE",
+          "avg_invoice_value": 984.22
+        },
+        {
+          "country": "France",
+          "avg_invoice_value": 534.99
+        },
+        {
+          "country": "Germany",
+          "avg_invoice_value": 500.8
+        }
+      ],
+      "latency_ms": 5454.19,
+      "sql_query_count": 1,
+      "failed_sql_query_count": 0,
+      "input_tokens": 10996,
+      "output_tokens": 786,
+      "error": null
+    }
+  ]
+}

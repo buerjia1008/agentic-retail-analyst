@@ -216,6 +216,34 @@ table.result-table tr:last-child td { border-bottom: none; }
 .note-card { border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; margin-bottom: 5px; background: #fcfdff; font-size: 11.5px; }
 .note-card b { color: #0e7490; }
 
+/* product: top status + capability strip + multi-agent cards */
+.top-status { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.pill {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; color: #475569;
+  background: #f1f5f9; border: 1px solid var(--line); padding: 4px 9px; border-radius: 999px; white-space: nowrap;
+}
+.pill-online { background: var(--green-bg); color: var(--green); border-color: #bbf7d0; }
+.cap-strip {
+  flex: 0 0 auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 20px;
+  background: #f8fafc; border-bottom: 1px solid var(--line);
+}
+.cap-item {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; color: #334155;
+  background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 4px 9px; cursor: default;
+}
+.cap-item:hover { border-color: #93c5fd; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.08); }
+.cap-icon { color: var(--accent); font-size: 11px; }
+.route-card { border: 1px solid #bfdbfe; background: #eff6ff; border-radius: 8px; padding: 8px 10px; font-size: 11.5px; }
+.route-head { display: flex; align-items: center; gap: 8px; color: #1e3a8a; margin-bottom: 4px; }
+.route-badge { font-size: 10px; font-weight: 800; letter-spacing: 0.04em; background: #2563eb; color: #fff; padding: 2px 6px; border-radius: 5px; }
+.obs-warn { background: var(--amber-bg); border: 1px solid #fde68a; color: #78350f; border-radius: 8px; padding: 8px 10px; font-size: 12px; }
+.obs-warn ul { margin: 5px 0 0; padding-left: 18px; }
+.obs-warn li { margin: 2px 0; }
+.step-card.kind-route { border-left-color: #2563eb; }
+.step-card.kind-escalation { border-left-color: #d97706; }
+.tool-badge.kind-route { background: #dbeafe; color: #1d4ed8; }
+.tool-badge.kind-escalation { background: var(--amber-bg); color: var(--amber); }
+
 .answer-block { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 10px; }
 .answer-text { font-size: 13.5px; color: #1e293b; line-height: 1.65; word-break: break-word; }
 .answer-text h1, .answer-text h2, .answer-text h3 { font-size: 14px; margin: 10px 0 4px; }
@@ -266,4 +294,8 @@ table.result-table tr:last-child td { border-bottom: none; }
   .controls { display: none; }
   .suggestions { grid-template-columns: 1fr; }
   .top-sub { display: none; }
+  .top-status { gap: 4px; }
+  .top-status .pill:not(.pill-online) { display: none; }
+  .cap-strip { padding: 6px 12px; overflow-x: auto; flex-wrap: nowrap; }
+  .cap-item { flex: 0 0 auto; }
 }

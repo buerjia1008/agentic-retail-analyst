@@ -1,6 +1,6 @@
 # Agentic Retail Analyst
 
-![python](https://img.shields.io/badge/python-3.10%2B-blue) ![license](https://img.shields.io/badge/license-MIT-green) ![tests](https://github.com/buerjia1008/agentic-retail-analyst/actions/workflows/ci.yml/badge.svg) ![unit tests](https://img.shields.io/badge/unit%20tests-47%20passing-brightgreen) ![agent](https://img.shields.io/badge/agent-smolagents-orange)
+![python](https://img.shields.io/badge/python-3.10%2B-blue) ![license](https://img.shields.io/badge/license-MIT-green) ![tests](https://github.com/buerjia1008/agentic-retail-analyst/actions/workflows/ci.yml/badge.svg) ![unit tests](https://img.shields.io/badge/unit%20tests-54%20passing-brightgreen) ![agent](https://img.shields.io/badge/agent-multi--agent-orange)
 
 A tool-calling analytics agent for the UCI Online Retail transaction dataset.
 It inspects column semantics and dataset hints, writes read-only SQLite
@@ -21,6 +21,7 @@ guardrail, and a held-out test split.
 | **routed + prompt tightening** (current final) | **28/28 (100%)** | **100%** | **0** | **2.72 s** | 10,397 / 385 |
 | **held-out test (13 questions), same final config** | **13/13 (100%)** | **100%** | **0** | 3.07 s | 10,423 / 458 |
 | **hard challenge set (12 questions), same final config** | **12/12 (100%)** | **100%** | **0** | ~6 s | ~10.8k / 1.3k |
+| **multi-agent supervisor + verifier + escalation (final product)** | **dev 28/28 · test 13/13 · hard 12/12 (100%)** | **100%** | **0** | 3.18 s / 3.45 s / 8.51 s | 10,626 / 379 (dev mean) |
 
 - The model is `fast/sn` served by a local Bifrost gateway (vLLM backend). The earlier
   15 GB local `Qwen2.5-7B-Instruct` weights were removed from the GPU host after this
@@ -38,14 +39,14 @@ guardrail, and a held-out test split.
   ```bash
   OPENAI_MAX_TOKENS=1600 OPENAI_TEMPERATURE=0 python -m retail_agent.eval     --provider openai-compatible --model-id fast/sn     --api-base "$OPENAI_BASE_URL" --split dev --knowledge-mode routed     --output reports/dev-gateway-routed-v2.json
   ```
-- Reports: `reports/dev-gateway-{none,tool,routed,routed-v2}.json`,
-  `reports/test-gateway-routed.json`.
+- Reports: `reports/dev-gateway-{none,tool,routed,routed-v2,final,multi}.json`,
+  `reports/{test,hard}-gateway-{final,multi}.json`.
 
 ## Dual-model adaptation: local 7B vs gateway model (`fast/sn`)
 
 The same agent/eval stack runs on two model backends: local `Qwen2.5-7B-Instruct`
 (`--provider transformers`) and the gateway-served `fast/sn` (`--provider openai-compatible`),
-selected per run via model_factory (and via the UI model selector). All rows below use
+selected per run via model_factory (`--provider`). All rows below use
 the same final prompt + `--knowledge-mode routed`:
 
 | split | Qwen2.5-7B (local, small) | gateway `fast/sn` |
@@ -128,17 +129,59 @@ returned row, latency and final answer for auditing.
 
 ```mermaid
 flowchart LR
-    Q[User question] --> A[smolagents ToolCallingAgent]
-    A --> S[inspect_retail_schema<br/>columns + meaning + planning hints]
-    A --> P[profile_retail_data<br/>row count, date range, sample values]
-    A --> T[query_retail_data]
+    Q[User question] --> SUP[Supervisor<br/>deterministic intent router]
+    SUP --> TS[TimeSeriesAnalyst]
+    SUP --> CU[CustomerAnalyst]
+    SUP --> PR[ProductAnalyst]
+    SUP --> RA[RatioAnalyst]
+    SUP --> SA[SalesAnalyst]
+    SUP --> GA[GeneralAnalyst]
+    TS --> T[query_retail_data]
+    CU --> T
+    PR --> T
+    RA --> T
+    SA --> T
+    GA --> T
     T --> G{SQLite guard stack}
     G --> R[(retail_transactions<br/>read-only)]
     G --> T
-    A --> C{Final-answer guardrail}
-    C -- no successful query --> A
-    C -- query evidence present --> F[Answer + SQL trace]
+    T --> V{Verifier<br/>SQL evidence · sql_guard lint · numeric sanity}
+    V -- ok --> F[Answer + SQL trace]
+    V -- failed --> SEN[Senior Analyst<br/>escalation sub-agent]
+    SEN --> F
 ```
+
+### Multi-agent supervisor + verifier + escalation
+
+`retail_agent/multi_agent.py` wraps the same tool-calling base agent in a
+supervisor/sub-agent flow (enabled in the final product UI and in `app.py` when
+`RETAIL_AGENT_MODE=multi`; the evaluator selects it with `--agent-mode multi`):
+
+- **Supervisor** (`route_question`): deterministic, priority-ordered keyword
+  router over 5 specialist domains — `time_series`, `customer`,
+  `product_returns`, `share_ratio`, `sales_ranking` — with `general` fallback.
+  Each specialist receives domain notes injected into its instructions.
+- **Specialist sub-agent**: a fresh `ToolCallingAgent` with the same 3-tool set
+  and schema/SQL guardrails.
+- **Verifier** (`verify_result`): no extra LLM call; checks non-empty answer,
+  at least one successful SQL query, no failed SQL attempts, `sql_guard` lint
+  warnings, and that a numeric result is not reported without a number.
+- **Escalation**: if verification fails, a Senior Analyst sub-agent (stricter
+  prompt) re-runs the question once; the result is re-verified.
+
+Measured on the full 53-question benchmark (gateway `fast/sn` + routed knowledge):
+
+| split | single agent | multi-agent | escalations | route distribution |
+|---|---|---|---|---|
+| dev (28) | 28/28, 2.96 s | **28/28, 3.18 s** | 0 | sales 5 · general 6 · product 7 · time 6 · customer 2 · ratio 2 |
+| test (13) | 13/13, 3.16 s | **13/13, 3.45 s** | 0 | customer 5 · general 2 · product 4 · time 1 · ratio 1 |
+| hard (12) | 12/12, 7.13 s | **12/12, 8.51 s** | 0 | time 7 · customer 2 · product 2 · ratio 1 |
+
+Reports: `reports/{dev,test,hard}-gateway-multi.json`. The verifier/escalation
+path is covered by `tests/test_multi_agent.py` with a scripted first-attempt
+failure (escalates once and passes). The extra classifier/routing step adds
+~4–7% tokens and ~0.2–1.4 s latency versus the single agent while keeping
+100% accuracy on all 53 questions.
 
 ### Tools
 
@@ -237,10 +280,15 @@ honest ablation in `reports/dev-v8-knowledge-qwen25-7b.json`.
 
 ## Service and integrations
 
-- **FastAPI service** (`app.py`): `GET /health`, `POST /ask` (validated request,
-  returns answer + `query_audit` + latency), `GET /stats` (last trace).
-  Configure via env: `RETAIL_PROVIDER`, `RETAIL_MODEL_ID`, `RETAIL_REVISION`,
-  `RETAIL_API_BASE`, `RETAIL_DB`, `RETAIL_WITH_KNOWLEDGE`.
+- **FastAPI service** (`app.py`): `GET /health`, `GET /metrics`, `GET /traces`,
+  `POST /ask` (returns answer + `query_audit` + latency + route/verification),
+  `POST /ask/stream` (SSE), `GET /stats`. Configure via env:
+  `RETAIL_PROVIDER`, `RETAIL_MODEL_ID`, `RETAIL_REVISION`, `RETAIL_API_BASE`,
+  `RETAIL_DB`, `RETAIL_AGENT_MODE` (`multi` default for real model serving),
+  `RETAIL_KNOWLEDGE_MODE` (`routed` default), `RETAIL_MAX_CONCURRENT` (4),
+  `RETAIL_MAX_QUEUE` (16), `RETAIL_QUEUE_TIMEOUT` (15 s),
+  `RETAIL_FRESH_AGENT_PER_REQUEST` (default true for real serving),
+  `RETAIL_RATE_LIMIT_RPM` (60).
   ```bash
   pip install -r requirements.txt -r requirements-serve.txt
   RETAIL_MODEL_ID=/path/to/Qwen2.5-7B-Instruct uvicorn app:app --port 8000
@@ -258,8 +306,7 @@ honest ablation in `reports/dev-v8-knowledge-qwen25-7b.json`.
   `POST /ask` returned the correct answer (4,372 distinct customers) with its SQL,
   latency 4.20 s, and `/stats` recorded input/output tokens and estimated cost.
   `requirements-serve.txt` includes `openai` for this path; without `RETAIL_MODEL_ID`
-  `/ask` returns the expected 503 and a blank question returns 422. FastAPI unit
-  tests remain 3 (`TestClient`).
+  `/ask` returns the expected 503 and a blank question returns 422.
 - **MCP server** (`mcp_server.py`): exposes `inspect_retail_schema`,
   `profile_retail_data`, `search_retail_definitions`, `query_retail_data` over
   stdio using the MCP Python SDK (`MCPServer`), reusing the same read-only
@@ -312,23 +359,35 @@ is a real recorded model run.
 
 ## Business Agent UI (`ui_server.py` + `web/`)
 
-A chat-style web UI built for the retail analytics workflow, served by FastAPI
-with Server-Sent Events. Screenshot: `web_preview.png`.
+A chat-style product UI for the retail analytics workflow, served by FastAPI
+with Server-Sent Events. Screenshots: `web_preview.png`. It exposes the **final
+product configuration only** (no experiment/model/knowledge-mode selectors):
+gateway `fast/sn` + routed business knowledge + multi-agent supervisor/verifier
++ bounded admission control.
 
-- **Execution path visualisation**: a node graph (User → schema → SQL → final answer)
-  that updates live while the agent runs; clicking a node jumps to that step.
+- **Execution path visualisation**: a live node graph (User → Supervisor route →
+  specialist steps → final answer) that updates while the agent runs; clicking a
+  node jumps to that step. Supervisor dispatch and escalation appear as
+  first-class path nodes and step cards.
 - **Expandable steps**: each step shows the model's reasoning (from the gateway's
   `reasoning` field), the exact tool call arguments, and the parsed tool observation
-  (schema cards, SQL block with copy button, result table, retrieved notes, errors).
-- **Business framing**: dataset cards (541,909 rows, 38 countries, 4,070 stock codes,
-  4,372 customers, 2010-12 ~ 2011-12), 9 clickable example questions (dev/test/hard),
-  benchmark summary (dev 28/28 · test 13/13 · hard 12/12), model + knowledge-mode
-  selectors, localStorage conversation history, and "导出 Trace JSON".
+  (route decision, schema cards, SQL block with copy button, result table,
+  verifier/escalation cards, errors).
+- **Business framing**: capability strip (multi-agent dispatch, verifier +
+  escalation, bounded concurrency, read-only SQL sandbox, routed definitions,
+  53-question benchmark), dataset cards (541,909 rows, 38 countries, 4,070 stock
+  codes, 4,372 customers, 2010-12 ~ 2011-12), 9 clickable example questions,
+  benchmark summary (dev 28/28 · test 13/13 · hard 12/12), localStorage
+  conversation history and "导出 Trace JSON".
 - **Benchmark badge**: if the question matches the 53-question benchmark, the final
   answer shows ✅/❌ against the reference SQL result (executed on the real DB).
+- **Bounded concurrency in the UI server**: `BoundedScheduler` (max concurrent 4,
+  queue 16, timeout 15 s; env `RETAIL_UI_MAX_CONCURRENT`, `RETAIL_UI_MAX_QUEUE`,
+  `RETAIL_UI_QUEUE_TIMEOUT`) returns HTTP 503 + `Retry-After` before spawning a
+  worker when saturated; the frontend shows a friendly "服务繁忙" message.
 - Specialised tools are rendered as first-class cards: `inspect_retail_schema`
-  (column semantics + profile), `query_retail_data` (SQL + rows), `search_retail_definitions`
-  (routed knowledge), `final_answer` (with reasoning).
+  (column semantics + profile), `query_retail_data` (SQL + rows), `final_answer`
+  (with reasoning).
 
 Run it (gateway key via env; `start_ui.bat` in this workspace reads
 `%USERPROFILE%\.retail_gateway_key`):
@@ -342,8 +401,8 @@ python -m uvicorn ui_server:app --host 127.0.0.1 --port 7865
 # open http://127.0.0.1:7865
 ```
 
-For a local 7B comparison model set `RETAIL_LOCAL_MODEL` to the local
-Qwen2.5-7B-Instruct directory and it appears as an additional model in the selector.
+The UI reads the gateway key/base URL from the environment; the browser never
+sees the key.
 
 ## Setup
 
@@ -395,20 +454,50 @@ All improvements below are reproducible locally without a GPU:
 New endpoints in `app.py`: `POST /ask/stream` (SSE), `GET /metrics`, `GET /traces` (SQLite WAL), sliding-window rate limiter (`RETAIL_RATE_LIMIT_RPM`, returns `429` + `Retry-After`), optional Bearer auth (`RETAIL_API_TOKEN`).
 Note: live LLM rerun of `--knowledge-mode routed` is wired into `eval.py` and awaits a free GPU slot or API key.
 
+## v1.3 Multi-agent + concurrency / overload / fault fallback (2026-12-29)
+
+- **Multi-agent flow** (see Architecture above): dev 28/28, test 13/13, hard
+  12/12 with `fast/sn` + routed knowledge (`--agent-mode multi`); reports
+  `reports/{dev,test,hard}-gateway-multi.json`.
+- **Bounded admission control** (`retail_agent/scheduler.py`, shared by `app.py`
+  and `ui_server.py`): at most `max_concurrent=4` agent runs execute; up to
+  `max_queue=16` wait; beyond that or after `queue_timeout=15 s`, callers get
+  `503` + `Retry-After`. Each real-serving request builds its own
+  `ToolCallingAgent` over the shared model and `QueryCache`, so concurrent
+  requests do not share conversation memory or audit lists.
+- **Load benchmark** (`eval_load.py`, scripted 50–80 ms agents, no model calls;
+  `reports/load-bench.json`):
+
+| scenario | concurrency / queue | requests / workers | wall | throughput | mean / P95 | statuses |
+|---|---|---|---|---|---|---|
+| serialized baseline | 1 / large | 32 / 8 | 2046 ms | 15.64 req/s | 455.9 / 503.4 ms | 32×200 |
+| **bounded parallel** | **4 / 16** | 32 / 8 | **525 ms** | **60.95 req/s (3.9×)** | **121.8 / 140.0 ms (−72% P95)** | 32×200 |
+| overload burst | 4 / 8 | 60 / 40 | 554 ms | — | — | 20×200, **40×503** (`Retry-After`), recovery 200 |
+| fault injection (agent raises) | 2 / 2 | 1 | — | — | — | **200 with structured `error` field**, no 500 |
+
+- **Frontend/UX**: `ui_server.py` enforces the same scheduler; over-capacity
+  requests get 503 before a worker thread is spawned; the UI shows a friendly
+  "服务繁忙" message. Route/Supervisor and escalation steps are streamed as
+  first-class steps in the execution path.
+- **Rate limiting**: sliding-window per-client limiter returns `429` +
+  `Retry-After` (`RETAIL_RATE_LIMIT_RPM`, default 60/min).
+- Reproduce offline: `python eval_load.py` (writes `reports/load-bench.json`).
+
 ## Tests
 
 ```powershell
 python -m unittest discover -s tests -v
 ```
 
-47 unit tests cover: read-only enforcement, authorizer isolation through CTEs,
+54 unit tests cover: read-only enforcement, authorizer isolation through CTEs,
 row cap, query timeout, schema description output, profile content, evaluator
 match semantics (row/column order, float tolerance), failure-type reporting,
-tool error auditing, API-key handling, FastAPI endpoints (3 tests with a fake
-agent), the MCP server (3 tests: tool listing, read-only SELECT, write
-rejection) the knowledge retriever (3 tests), SQL guard/lint, report comparison, the gateway
-argument sanitizer (5 tests) and the business UI server (3 tests). They use a small in-memory fixture and do not call a model or the
-network.
+tool error auditing, API-key handling, FastAPI endpoints (with a fake agent),
+the MCP server (3 tests: tool listing, read-only SELECT, write rejection), the
+knowledge retriever (3 tests), SQL guard/lint, report comparison, the gateway
+argument sanitizer (5 tests), multi-agent routing/verifier/escalation (5 tests),
+bounded scheduler (2 tests) and the business UI server (3 tests). They use a
+small in-memory fixture and do not call a model or the network.
 
 ## Dataset and attribution
 

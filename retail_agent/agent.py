@@ -38,7 +38,7 @@ KNOWLEDGE_NOTE = """
 """
 
 
-def build_instructions(include_examples=True, include_knowledge=False, knowledge_mode=None, routed_notes=None):
+def build_instructions(include_examples=True, include_knowledge=False, knowledge_mode=None, routed_notes=None, extra_instructions=''):
     mode = knowledge_mode or ("tool" if include_knowledge else "none")
     instructions = AGENT_INSTRUCTIONS
     if include_examples:
@@ -47,6 +47,8 @@ def build_instructions(include_examples=True, include_knowledge=False, knowledge
         instructions = instructions + KNOWLEDGE_NOTE
     elif mode == "routed" and routed_notes:
         instructions = instructions + "\n" + format_routed_context(routed_notes) + "\n"
+    if extra_instructions:
+        instructions = instructions + "\n" + extra_instructions.strip() + "\n"
     return instructions
 
 
@@ -59,6 +61,7 @@ def build_agent(
     knowledge_mode=None,
     question=None,
     cache=None,
+    extra_instructions="",
 ):
     mode = knowledge_mode or ("tool" if include_knowledge else "none")
     if mode not in {"none", "tool", "routed"}:
@@ -84,6 +87,7 @@ def build_agent(
             include_knowledge=use_tool,
             knowledge_mode=mode,
             routed_notes=routed_notes,
+            extra_instructions=extra_instructions,
         ),
         max_steps=6,
         planning_interval=planning_interval,

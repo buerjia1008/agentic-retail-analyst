@@ -68,6 +68,12 @@ def main():
         default=None,
         help="Knowledge strategy: none (default), tool (4th tool), or routed (deterministic top-2 injection).",
     )
+    parser.add_argument(
+        "--agent-mode",
+        choices=("single", "multi"),
+        default="single",
+        help="single: one agent; multi: supervisor -> specialist sub-agent -> verifier -> optional escalation.",
+    )
     args = parser.parse_args()
     knowledge_mode = args.knowledge_mode or ("tool" if args.with_knowledge else "none")
     if not args.database.is_file():
@@ -90,7 +96,10 @@ def main():
         knowledge_mode=knowledge_mode,
     )
     cases = _filter_cases(load_cases(args.cases, args.split), args.case_id)
-    if knowledge_mode == "routed":
+    if args.agent_mode == "multi":
+        from retail_agent.multi_agent import evaluate_multi_agent
+        result = evaluate_multi_agent(model, args.database, cases, knowledge_mode=knowledge_mode, include_examples=not args.no_examples)
+    elif knowledge_mode == "routed":
         from retail_agent.evaluation import evaluate_routed_agent
         result = evaluate_routed_agent(model, args.database, cases, include_examples=not args.no_examples, planning_interval=args.planning_interval)
     else:
@@ -120,6 +129,7 @@ def main():
             "include_examples": not args.no_examples,
             "include_knowledge": knowledge_mode == "tool",
             "knowledge_mode": knowledge_mode,
+            "agent_mode": args.agent_mode,
             "final_answer_checks": ["require_sql_evidence"],
             "tools": sorted(getattr(agent, "tools", {}).keys()),
         },

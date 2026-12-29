@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Retail Analyst Agent · 工具调用型数据分析</title>
+  <title>Retail Analyst Agent · 多智能体数据分析</title>
   <link rel="stylesheet" href="/static/style.css" />
 </head>
 <body>
@@ -33,7 +33,7 @@
       <div class="side-bottom">
         <div class="stat-grid" id="datasetStats"></div>
         <div class="bench-card" id="benchSummary"></div>
-        <div class="footer-note">smolagents · SQLite 只读沙箱<br/>FastAPI SSE · 轨迹可视化</div>
+        <div class="footer-note">Supervisor → 专家子智能体 → Verifier<br/>只读 SQL 沙箱 · 有界并发 · SSE 轨迹</div>
       </div>
     </aside>
 
@@ -45,26 +45,22 @@
           <span>Retail Analyst Agent</span>
           <span class="top-sub">只读 SQL · 执行轨迹可视</span>
         </div>
-        <div class="controls">
-          <label>模型
-            <select id="modelSelect"></select>
-          </label>
-          <label>口径检索
-            <select id="modeSelect">
-              <option value="routed">routed · 路由注入</option>
-              <option value="none">none · 不检索</option>
-              <option value="tool">tool · 工具调用</option>
-            </select>
-          </label>
+        <div class="top-status">
+          <span class="pill pill-online"><span class="status-dot"></span>在线</span>
+          <span class="pill" id="modelPill">fast/sn</span>
+          <span class="pill">多智能体 · 5 类专家</span>
         </div>
       </header>
+
+      <div class="cap-strip" id="capStrip"></div>
 
       <div class="chat" id="chat">
         <div class="welcome" id="welcome">
           <div class="hero-badge">AI Agent · Tool Calling · Evaluation</div>
           <h2>问我关于 UCI Online Retail 的任何问题</h2>
-          <p>我会先看表结构和业务口径，再写只读 SQL 执行，最后基于查询结果回答。
-             每一步的工具调用、思考过程与执行路径都会在这里展开给你看。</p>
+          <p>Supervisor 会先把问题路由给对应领域的专家子智能体，查看表结构并注入业务口径，
+             再写只读 SQL 执行；Verifier 校验 SQL 证据与结果合理性，失败自动升级兜底。
+             每一步的调度、工具调用、思考过程与执行路径都会在这里展开给你看。</p>
           <div class="suggestions" id="suggestions"></div>
         </div>
       </div>
@@ -75,7 +71,7 @@
             placeholder="输入问题，例如：Which five countries have the highest total sales revenue?"></textarea>
           <button id="sendBtn" class="send-btn">发送</button>
         </div>
-        <div class="hint">Enter 发送 · Shift+Enter 换行 · 回答严格基于只读 SQL 查询结果（不会编造数据）</div>
+        <div class="hint">Enter 发送 · Shift+Enter 换行 · 多智能体调度 + 只读 SQL + Verifier 兜底（结果可核验）</div>
       </footer>
     </main>
   </div>
