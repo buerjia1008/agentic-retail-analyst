@@ -1,0 +1,2810 @@
+{
+  "created_at": "2026-12-29T02:32:38.556648+00:00",
+  "provider": "transformers",
+  "model_id": "/data/home/zjj/codes/cau_agent_eval/models/Qwen2.5-7B-Instruct",
+  "requested_revision": "main",
+  "resolved_revision": null,
+  "split": "hard",
+  "decoding": "greedy (do_sample=False)",
+  "case_ids": [
+    "H01",
+    "H02",
+    "H03",
+    "H04",
+    "H05",
+    "H06",
+    "H07",
+    "H08",
+    "H09",
+    "H10",
+    "H11",
+    "H12"
+  ],
+  "metric": "Execution accuracy: the multiset of generated query rows equals the reference query rows, ignoring row order and column order, with numeric values compared at two-decimal precision.",
+  "agent_config": {
+    "framework": "smolagents.ToolCallingAgent",
+    "max_steps": 6,
+    "planning_interval": null,
+    "include_examples": true,
+    "include_knowledge": false,
+    "knowledge_mode": "routed",
+    "final_answer_checks": [
+      "require_sql_evidence"
+    ],
+    "tools": [
+      "final_answer",
+      "inspect_retail_schema",
+      "profile_retail_data",
+      "query_retail_data"
+    ]
+  },
+  "case_count": 12,
+  "passed_count": 3,
+  "execution_accuracy": 0.25,
+  "strict_passed_count": 2,
+  "strict_execution_accuracy": 0.1667,
+  "mean_latency_ms": 9935.98,
+  "median_latency_ms": 9361.91,
+  "p95_latency_ms": 28291.77,
+  "mean_sql_queries": 1.42,
+  "total_input_tokens": 160184,
+  "total_output_tokens": 7205,
+  "mean_input_tokens": 13348.7,
+  "mean_output_tokens": 600.4,
+  "total_sql_queries": 17,
+  "total_failed_sql_queries": 4,
+  "cases_with_sql_errors": 3,
+  "category_breakdown": {
+    "hard": {
+      "case_count": 12,
+      "passed_count": 3,
+      "execution_accuracy": 0.25
+    }
+  },
+  "cases": [
+    {
+      "id": "H01",
+      "category": "hard",
+      "question": "For each month in 2011, compute the month-over-month revenue growth rate in percent. Exclude cancelled invoices and non-positive quantities. Return month (YYYY-MM), revenue rounded to 2 decimals, and growth rate in percent versus the previous month rounded to 2 decimals; exclude the first month (no previous month) and order by month.",
+      "passed": false,
+      "strict_passed": false,
+      "failure_type": "wrong_result",
+      "agent_answer": "The month-over-month revenue growth rates in percent for each month in 2011 are as follows:\n\n- January 2011: 0.00%\n- February 2011: -24.26%\n- March 2011: 37.05%\n- April 2011: -25.06%\n- May 2011: 43.27%\n- June 2011: -1.14%\n- July 2011: -5.58%\n- August 2011: 2.47%\n- September 2011: 43.63%\n- October 2011: 9.11%\n- November 2011: 30.69%\n- December 2011: -57.68%",
+      "executed_queries": [
+        {
+          "sql": "WITH monthly_revenue AS (SELECT strftime('%Y-%m', invoice_date) AS month, SUM(quantity * unit_price) AS revenue FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 GROUP BY strftime('%Y-%m', invoice_date)) SELECT month, revenue, ROUND(100.0 * (revenue - LAG(revenue, 1, revenue) OVER (ORDER BY month)) / LAG(revenue, 1, revenue) OVER (ORDER BY month), 2) AS growth_rate FROM monthly_revenue WHERE month >= '2011-01' AND month <= '2011-12' ORDER BY month",
+          "columns": [
+            "month",
+            "revenue",
+            "growth_rate"
+          ],
+          "rows": [
+            {
+              "month": "2011-01",
+              "revenue": 691364.56,
+              "growth_rate": 0.0
+            },
+            {
+              "month": "2011-02",
+              "revenue": 523631.89,
+              "growth_rate": -24.26
+            },
+            {
+              "month": "2011-03",
+              "revenue": 717639.36,
+              "growth_rate": 37.05
+            },
+            {
+              "month": "2011-04",
+              "revenue": 537808.621,
+              "growth_rate": -25.06
+            },
+            {
+              "month": "2011-05",
+              "revenue": 770536.02,
+              "growth_rate": 43.27
+            },
+            {
+              "month": "2011-06",
+              "revenue": 761739.9,
+              "growth_rate": -1.14
+            },
+            {
+              "month": "2011-07",
+              "revenue": 719221.191,
+              "growth_rate": -5.58
+            },
+            {
+              "month": "2011-08",
+              "revenue": 737014.26,
+              "growth_rate": 2.47
+            },
+            {
+              "month": "2011-09",
+              "revenue": 1058590.172,
+              "growth_rate": 43.63
+            },
+            {
+              "month": "2011-10",
+              "revenue": 1154979.3,
+              "growth_rate": 9.11
+            },
+            {
+              "month": "2011-11",
+              "revenue": 1509496.33,
+              "growth_rate": 30.69
+            },
+            {
+              "month": "2011-12",
+              "revenue": 638792.68,
+              "growth_rate": -57.68
+            }
+          ],
+          "row_count": 12,
+          "truncated": false,
+          "duration_ms": 468.88
+        }
+      ],
+      "expected_rows": [
+        {
+          "month": "2011-02",
+          "revenue": 523631.89,
+          "mom_growth_pct": -24.26
+        },
+        {
+          "month": "2011-03",
+          "revenue": 717639.36,
+          "mom_growth_pct": 37.05
+        },
+        {
+          "month": "2011-04",
+          "revenue": 537808.62,
+          "mom_growth_pct": -25.06
+        },
+        {
+          "month": "2011-05",
+          "revenue": 770536.02,
+          "mom_growth_pct": 43.27
+        },
+        {
+          "month": "2011-06",
+          "revenue": 761739.9,
+          "mom_growth_pct": -1.14
+        },
+        {
+          "month": "2011-07",
+          "revenue": 719221.19,
+          "mom_growth_pct": -5.58
+        },
+        {
+          "month": "2011-08",
+          "revenue": 737014.26,
+          "mom_growth_pct": 2.47
+        },
+        {
+          "month": "2011-09",
+          "revenue": 1058590.17,
+          "mom_growth_pct": 43.63
+        },
+        {
+          "month": "2011-10",
+          "revenue": 1154979.3,
+          "mom_growth_pct": 9.11
+        },
+        {
+          "month": "2011-11",
+          "revenue": 1509496.33,
+          "mom_growth_pct": 30.69
+        },
+        {
+          "month": "2011-12",
+          "revenue": 638792.68,
+          "mom_growth_pct": -57.68
+        }
+      ],
+      "actual_rows": [
+        {
+          "month": "2011-01",
+          "revenue": 691364.56,
+          "growth_rate": 0.0
+        },
+        {
+          "month": "2011-02",
+          "revenue": 523631.89,
+          "growth_rate": -24.26
+        },
+        {
+          "month": "2011-03",
+          "revenue": 717639.36,
+          "growth_rate": 37.05
+        },
+        {
+          "month": "2011-04",
+          "revenue": 537808.621,
+          "growth_rate": -25.06
+        },
+        {
+          "month": "2011-05",
+          "revenue": 770536.02,
+          "growth_rate": 43.27
+        },
+        {
+          "month": "2011-06",
+          "revenue": 761739.9,
+          "growth_rate": -1.14
+        },
+        {
+          "month": "2011-07",
+          "revenue": 719221.191,
+          "growth_rate": -5.58
+        },
+        {
+          "month": "2011-08",
+          "revenue": 737014.26,
+          "growth_rate": 2.47
+        },
+        {
+          "month": "2011-09",
+          "revenue": 1058590.172,
+          "growth_rate": 43.63
+        },
+        {
+          "month": "2011-10",
+          "revenue": 1154979.3,
+          "growth_rate": 9.11
+        },
+        {
+          "month": "2011-11",
+          "revenue": 1509496.33,
+          "growth_rate": 30.69
+        },
+        {
+          "month": "2011-12",
+          "revenue": 638792.68,
+          "growth_rate": -57.68
+        }
+      ],
+      "latency_ms": 7506.77,
+      "input_tokens": 10225,
+      "output_tokens": 396,
+      "sql_query_count": 1,
+      "failed_sql_query_count": 0,
+      "error": null
+    },
+    {
+      "id": "H02",
+      "category": "hard",
+      "question": "Which five countries had the highest average revenue per customer? Compute total revenue divided by the number of distinct customers with at least one positive non-cancelled order, considering only countries with at least 20 distinct customers. Exclude rows with missing customer_id. Return country, average revenue per customer rounded to 2 decimals, and distinct customer count, ordered from highest to lowest average (break ties by country).",
+      "passed": true,
+      "strict_passed": true,
+      "failure_type": "passed",
+      "agent_answer": "The five countries with the highest average revenue per customer are:\n1. Switzerland - Average Revenue Per Customer: £2,687.81, Distinct Customer Count: 21\n2. Germany - Average Revenue Per Customer: £2,434.76, Distinct Customer Count: 94\n3. France - Average Revenue Per Customer: £2,402.58, Distinct Customer Count: 87\n4. Spain - Average Revenue Per Customer: £2,052.57, Distinct Customer Count: 30\n5. United Kingdom - Average Revenue Per Customer: £1,863.91, Distinct Customer Count: 3,921",
+      "executed_queries": [
+        {
+          "sql": "SELECT country, ROUND(SUM(quantity * unit_price) / COUNT(DISTINCT customer_id), 2) AS avg_revenue_per_customer, COUNT(DISTINCT customer_id) AS distinct_customer_count FROM (SELECT * FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 AND customer_id IS NOT NULL) GROUP BY country HAVING COUNT(DISTINCT customer_id) >= 20 ORDER BY avg_revenue_per_customer DESC, country LIMIT 5",
+          "columns": [
+            "country",
+            "avg_revenue_per_customer",
+            "distinct_customer_count"
+          ],
+          "rows": [
+            {
+              "country": "Switzerland",
+              "avg_revenue_per_customer": 2687.81,
+              "distinct_customer_count": 21
+            },
+            {
+              "country": "Germany",
+              "avg_revenue_per_customer": 2434.76,
+              "distinct_customer_count": 94
+            },
+            {
+              "country": "France",
+              "avg_revenue_per_customer": 2402.58,
+              "distinct_customer_count": 87
+            },
+            {
+              "country": "Spain",
+              "avg_revenue_per_customer": 2052.57,
+              "distinct_customer_count": 30
+            },
+            {
+              "country": "United Kingdom",
+              "avg_revenue_per_customer": 1863.91,
+              "distinct_customer_count": 3921
+            }
+          ],
+          "row_count": 5,
+          "truncated": false,
+          "duration_ms": 141.67
+        }
+      ],
+      "expected_rows": [
+        {
+          "country": "Switzerland",
+          "avg_rev_per_customer": 2687.81,
+          "customers": 21
+        },
+        {
+          "country": "Germany",
+          "avg_rev_per_customer": 2434.76,
+          "customers": 94
+        },
+        {
+          "country": "France",
+          "avg_rev_per_customer": 2402.58,
+          "customers": 87
+        },
+        {
+          "country": "Spain",
+          "avg_rev_per_customer": 2052.57,
+          "customers": 30
+        },
+        {
+          "country": "United Kingdom",
+          "avg_rev_per_customer": 1863.91,
+          "customers": 3921
+        }
+      ],
+      "actual_rows": [
+        {
+          "country": "Switzerland",
+          "avg_revenue_per_customer": 2687.81,
+          "distinct_customer_count": 21
+        },
+        {
+          "country": "Germany",
+          "avg_revenue_per_customer": 2434.76,
+          "distinct_customer_count": 94
+        },
+        {
+          "country": "France",
+          "avg_revenue_per_customer": 2402.58,
+          "distinct_customer_count": 87
+        },
+        {
+          "country": "Spain",
+          "avg_revenue_per_customer": 2052.57,
+          "distinct_customer_count": 30
+        },
+        {
+          "country": "United Kingdom",
+          "avg_revenue_per_customer": 1863.91,
+          "distinct_customer_count": 3921
+        }
+      ],
+      "latency_ms": 5260.67,
+      "input_tokens": 9924,
+      "output_tokens": 309,
+      "sql_query_count": 1,
+      "failed_sql_query_count": 0,
+      "error": null
+    },
+    {
+      "id": "H03",
+      "category": "hard",
+      "question": "How many distinct customers placed non-cancelled positive-quantity orders in two consecutive calendar months (any pair of consecutive months)? Exclude missing customer_id. Return the count of such customers.",
+      "passed": false,
+      "strict_passed": false,
+      "failure_type": "wrong_result",
+      "agent_answer": "27",
+      "executed_queries": [
+        {
+          "sql": "SELECT DISTINCT customer_id FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 AND strftime('%Y-%m', invoice_date) IN (SELECT DISTINCT strftime('%Y-%m', invoice_date) FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 GROUP BY strftime('%Y-%m', invoice_date))",
+          "columns": [
+            "customer_id"
+          ],
+          "rows": [
+            {
+              "customer_id": "17850"
+            },
+            {
+              "customer_id": "13047"
+            },
+            {
+              "customer_id": "12583"
+            },
+            {
+              "customer_id": "13748"
+            },
+            {
+              "customer_id": "15100"
+            },
+            {
+              "customer_id": "15291"
+            },
+            {
+              "customer_id": "14688"
+            },
+            {
+              "customer_id": "17809"
+            },
+            {
+              "customer_id": "15311"
+            },
+            {
+              "customer_id": "16098"
+            },
+            {
+              "customer_id": "18074"
+            },
+            {
+              "customer_id": "17420"
+            },
+            {
+              "customer_id": "16029"
+            },
+            {
+              "customer_id": "16250"
+            },
+            {
+              "customer_id": "12431"
+            },
+            {
+              "customer_id": "17511"
+            },
+            {
+              "customer_id": "13705"
+            },
+            {
+              "customer_id": "13747"
+            },
+            {
+              "customer_id": "13408"
+            },
+            {
+              "customer_id": "13767"
+            },
+            {
+              "customer_id": "17924"
+            },
+            {
+              "customer_id": "13448"
+            },
+            {
+              "customer_id": "15862"
+            },
+            {
+              "customer_id": "15513"
+            },
+            {
+              "customer_id": "12791"
+            },
+            {
+              "customer_id": "16218"
+            },
+            {
+              "customer_id": "14045"
+            },
+            {
+              "customer_id": "14307"
+            },
+            {
+              "customer_id": "17908"
+            },
+            {
+              "customer_id": "17920"
+            },
+            {
+              "customer_id": null
+            },
+            {
+              "customer_id": "12838"
+            },
+            {
+              "customer_id": "13255"
+            },
+            {
+              "customer_id": "16583"
+            },
+            {
+              "customer_id": "18085"
+            },
+            {
+              "customer_id": "13758"
+            },
+            {
+              "customer_id": "13694"
+            },
+            {
+              "customer_id": "15983"
+            },
+            {
+              "customer_id": "14849"
+            },
+            {
+              "customer_id": "17968"
+            },
+            {
+              "customer_id": "16210"
+            },
+            {
+              "customer_id": "17897"
+            },
+            {
+              "customer_id": "17377"
+            },
+            {
+              "customer_id": "16552"
+            },
+            {
+              "customer_id": "17181"
+            },
+            {
+              "customer_id": "17951"
+            },
+            {
+              "customer_id": "14729"
+            },
+            {
+              "customer_id": "12748"
+            },
+            {
+              "customer_id": "15012"
+            },
+            {
+              "customer_id": "12868"
+            },
+            {
+              "customer_id": "17572"
+            },
+            {
+              "customer_id": "14078"
+            },
+            {
+              "customer_id": "14001"
+            },
+            {
+              "customer_id": "12662"
+            },
+            {
+              "customer_id": "15525"
+            },
+            {
+              "customer_id": "14237"
+            },
+            {
+              "customer_id": "17905"
+            },
+            {
+              "customer_id": "15485"
+            },
+            {
+              "customer_id": "12433"
+            },
+            {
+              "customer_id": "16955"
+            },
+            {
+              "customer_id": "15350"
+            },
+            {
+              "customer_id": "15605"
+            },
+            {
+              "customer_id": "18144"
+            },
+            {
+              "customer_id": "15922"
+            },
+            {
+              "customer_id": "14594"
+            },
+            {
+              "customer_id": "15165"
+            },
+            {
+              "customer_id": "14911"
+            },
+            {
+              "customer_id": "16456"
+            },
+            {
+              "customer_id": "17346"
+            },
+            {
+              "customer_id": "17643"
+            },
+            {
+              "customer_id": "17841"
+            },
+            {
+              "customer_id": "17873"
+            },
+            {
+              "customer_id": "13093"
+            },
+            {
+              "customer_id": "12921"
+            },
+            {
+              "customer_id": "13468"
+            },
+            {
+              "customer_id": "17760"
+            },
+            {
+              "customer_id": "16928"
+            },
+            {
+              "customer_id": "16048"
+            },
+            {
+              "customer_id": "16274"
+            },
+            {
+              "customer_id": "14496"
+            },
+            {
+              "customer_id": "14696"
+            },
+            {
+              "customer_id": "16539"
+            },
+            {
+              "customer_id": "17025"
+            },
+            {
+              "customer_id": "13777"
+            },
+            {
+              "customer_id": "17690"
+            },
+            {
+              "customer_id": "12947"
+            },
+            {
+              "customer_id": "17460"
+            },
+            {
+              "customer_id": "18229"
+            },
+            {
+              "customer_id": "14142"
+            },
+            {
+              "customer_id": "17069"
+            },
+            {
+              "customer_id": "13065"
+            },
+            {
+              "customer_id": "14606"
+            },
+            {
+              "customer_id": "16835"
+            },
+            {
+              "customer_id": "15235"
+            },
+            {
+              "customer_id": "13576"
+            },
+            {
+              "customer_id": "18011"
+            },
+            {
+              "customer_id": "13090"
+            },
+            {
+              "customer_id": "15694"
+            },
+            {
+              "customer_id": "14741"
+            },
+            {
+              "customer_id": "13715"
+            }
+          ],
+          "row_count": 100,
+          "truncated": true,
+          "duration_ms": 250.09
+        }
+      ],
+      "expected_rows": [
+        {
+          "customers": 1589
+        }
+      ],
+      "actual_rows": [
+        {
+          "customer_id": "17850"
+        },
+        {
+          "customer_id": "13047"
+        },
+        {
+          "customer_id": "12583"
+        },
+        {
+          "customer_id": "13748"
+        },
+        {
+          "customer_id": "15100"
+        },
+        {
+          "customer_id": "15291"
+        },
+        {
+          "customer_id": "14688"
+        },
+        {
+          "customer_id": "17809"
+        },
+        {
+          "customer_id": "15311"
+        },
+        {
+          "customer_id": "16098"
+        },
+        {
+          "customer_id": "18074"
+        },
+        {
+          "customer_id": "17420"
+        },
+        {
+          "customer_id": "16029"
+        },
+        {
+          "customer_id": "16250"
+        },
+        {
+          "customer_id": "12431"
+        },
+        {
+          "customer_id": "17511"
+        },
+        {
+          "customer_id": "13705"
+        },
+        {
+          "customer_id": "13747"
+        },
+        {
+          "customer_id": "13408"
+        },
+        {
+          "customer_id": "13767"
+        },
+        {
+          "customer_id": "17924"
+        },
+        {
+          "customer_id": "13448"
+        },
+        {
+          "customer_id": "15862"
+        },
+        {
+          "customer_id": "15513"
+        },
+        {
+          "customer_id": "12791"
+        },
+        {
+          "customer_id": "16218"
+        },
+        {
+          "customer_id": "14045"
+        },
+        {
+          "customer_id": "14307"
+        },
+        {
+          "customer_id": "17908"
+        },
+        {
+          "customer_id": "17920"
+        },
+        {
+          "customer_id": null
+        },
+        {
+          "customer_id": "12838"
+        },
+        {
+          "customer_id": "13255"
+        },
+        {
+          "customer_id": "16583"
+        },
+        {
+          "customer_id": "18085"
+        },
+        {
+          "customer_id": "13758"
+        },
+        {
+          "customer_id": "13694"
+        },
+        {
+          "customer_id": "15983"
+        },
+        {
+          "customer_id": "14849"
+        },
+        {
+          "customer_id": "17968"
+        },
+        {
+          "customer_id": "16210"
+        },
+        {
+          "customer_id": "17897"
+        },
+        {
+          "customer_id": "17377"
+        },
+        {
+          "customer_id": "16552"
+        },
+        {
+          "customer_id": "17181"
+        },
+        {
+          "customer_id": "17951"
+        },
+        {
+          "customer_id": "14729"
+        },
+        {
+          "customer_id": "12748"
+        },
+        {
+          "customer_id": "15012"
+        },
+        {
+          "customer_id": "12868"
+        },
+        {
+          "customer_id": "17572"
+        },
+        {
+          "customer_id": "14078"
+        },
+        {
+          "customer_id": "14001"
+        },
+        {
+          "customer_id": "12662"
+        },
+        {
+          "customer_id": "15525"
+        },
+        {
+          "customer_id": "14237"
+        },
+        {
+          "customer_id": "17905"
+        },
+        {
+          "customer_id": "15485"
+        },
+        {
+          "customer_id": "12433"
+        },
+        {
+          "customer_id": "16955"
+        },
+        {
+          "customer_id": "15350"
+        },
+        {
+          "customer_id": "15605"
+        },
+        {
+          "customer_id": "18144"
+        },
+        {
+          "customer_id": "15922"
+        },
+        {
+          "customer_id": "14594"
+        },
+        {
+          "customer_id": "15165"
+        },
+        {
+          "customer_id": "14911"
+        },
+        {
+          "customer_id": "16456"
+        },
+        {
+          "customer_id": "17346"
+        },
+        {
+          "customer_id": "17643"
+        },
+        {
+          "customer_id": "17841"
+        },
+        {
+          "customer_id": "17873"
+        },
+        {
+          "customer_id": "13093"
+        },
+        {
+          "customer_id": "12921"
+        },
+        {
+          "customer_id": "13468"
+        },
+        {
+          "customer_id": "17760"
+        },
+        {
+          "customer_id": "16928"
+        },
+        {
+          "customer_id": "16048"
+        },
+        {
+          "customer_id": "16274"
+        },
+        {
+          "customer_id": "14496"
+        },
+        {
+          "customer_id": "14696"
+        },
+        {
+          "customer_id": "16539"
+        },
+        {
+          "customer_id": "17025"
+        },
+        {
+          "customer_id": "13777"
+        },
+        {
+          "customer_id": "17690"
+        },
+        {
+          "customer_id": "12947"
+        },
+        {
+          "customer_id": "17460"
+        },
+        {
+          "customer_id": "18229"
+        },
+        {
+          "customer_id": "14142"
+        },
+        {
+          "customer_id": "17069"
+        },
+        {
+          "customer_id": "13065"
+        },
+        {
+          "customer_id": "14606"
+        },
+        {
+          "customer_id": "16835"
+        },
+        {
+          "customer_id": "15235"
+        },
+        {
+          "customer_id": "13576"
+        },
+        {
+          "customer_id": "18011"
+        },
+        {
+          "customer_id": "13090"
+        },
+        {
+          "customer_id": "15694"
+        },
+        {
+          "customer_id": "14741"
+        },
+        {
+          "customer_id": "13715"
+        }
+      ],
+      "latency_ms": 2898.72,
+      "input_tokens": 10456,
+      "output_tokens": 130,
+      "sql_query_count": 1,
+      "failed_sql_query_count": 0,
+      "error": null
+    },
+    {
+      "id": "H04",
+      "category": "hard",
+      "question": "For each month of 2011, which non-UK country had the highest revenue? Exclude cancelled invoices, non-positive quantities, and the United Kingdom. Return month (YYYY-MM), country, and revenue rounded to 2 decimals, ordered by month.",
+      "passed": false,
+      "strict_passed": false,
+      "failure_type": "wrong_result",
+      "agent_answer": "January: Australia (£9,017.71), France (£17,740.12), Germany (£16,910.84)\nFebruary: Netherlands (£23,011.91), France (£8,515.96), Germany (£9,581.05)\nMarch: Netherlands (£22,416.49), France (£14,589.55), Germany (£14,392.69)\nApril: Singapore (£8,209.58), France (£5,529.61), Germany (£12,315.54)\nMay: France (£17,614.88), Germany (£25,751.20), Belgium (£2,732.40)",
+      "executed_queries": [
+        {
+          "sql": "SELECT strftime('%Y-%m', invoice_date) AS month, country, ROUND(SUM(quantity * unit_price), 2) AS revenue FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 AND strftime('%Y', invoice_date) = '2011' AND country NOT IN ('United Kingdom', 'EIRE') GROUP BY month, country ORDER BY month",
+          "columns": [
+            "month",
+            "country",
+            "revenue"
+          ],
+          "rows": [
+            {
+              "month": "2011-01",
+              "country": "Australia",
+              "revenue": 9017.71
+            },
+            {
+              "month": "2011-01",
+              "country": "Belgium",
+              "revenue": 1200.2
+            },
+            {
+              "month": "2011-01",
+              "country": "Channel Islands",
+              "revenue": 675.58
+            },
+            {
+              "month": "2011-01",
+              "country": "Cyprus",
+              "revenue": 547.5
+            },
+            {
+              "month": "2011-01",
+              "country": "Finland",
+              "revenue": 889.02
+            },
+            {
+              "month": "2011-01",
+              "country": "France",
+              "revenue": 17740.12
+            },
+            {
+              "month": "2011-01",
+              "country": "Germany",
+              "revenue": 16910.84
+            },
+            {
+              "month": "2011-01",
+              "country": "Greece",
+              "revenue": 2661.24
+            },
+            {
+              "month": "2011-01",
+              "country": "Hong Kong",
+              "revenue": 2439.76
+            },
+            {
+              "month": "2011-01",
+              "country": "Iceland",
+              "revenue": 475.39
+            },
+            {
+              "month": "2011-01",
+              "country": "Israel",
+              "revenue": 379.84
+            },
+            {
+              "month": "2011-01",
+              "country": "Italy",
+              "revenue": 2402.51
+            },
+            {
+              "month": "2011-01",
+              "country": "Lebanon",
+              "revenue": 1693.88
+            },
+            {
+              "month": "2011-01",
+              "country": "Netherlands",
+              "revenue": 26611.16
+            },
+            {
+              "month": "2011-01",
+              "country": "Poland",
+              "revenue": 613.22
+            },
+            {
+              "month": "2011-01",
+              "country": "Portugal",
+              "revenue": 4055.71
+            },
+            {
+              "month": "2011-01",
+              "country": "Singapore",
+              "revenue": 2053.07
+            },
+            {
+              "month": "2011-01",
+              "country": "Spain",
+              "revenue": 10086.09
+            },
+            {
+              "month": "2011-01",
+              "country": "Sweden",
+              "revenue": 3486.32
+            },
+            {
+              "month": "2011-01",
+              "country": "Switzerland",
+              "revenue": 4231.23
+            },
+            {
+              "month": "2011-02",
+              "country": "Australia",
+              "revenue": 14695.42
+            },
+            {
+              "month": "2011-02",
+              "country": "Austria",
+              "revenue": 518.36
+            },
+            {
+              "month": "2011-02",
+              "country": "Belgium",
+              "revenue": 2181.07
+            },
+            {
+              "month": "2011-02",
+              "country": "Channel Islands",
+              "revenue": 1784.71
+            },
+            {
+              "month": "2011-02",
+              "country": "Cyprus",
+              "revenue": 4334.24
+            },
+            {
+              "month": "2011-02",
+              "country": "Czech Republic",
+              "revenue": 549.26
+            },
+            {
+              "month": "2011-02",
+              "country": "Denmark",
+              "revenue": 399.22
+            },
+            {
+              "month": "2011-02",
+              "country": "Finland",
+              "revenue": 205.16
+            },
+            {
+              "month": "2011-02",
+              "country": "France",
+              "revenue": 8515.96
+            },
+            {
+              "month": "2011-02",
+              "country": "Germany",
+              "revenue": 9581.05
+            },
+            {
+              "month": "2011-02",
+              "country": "Israel",
+              "revenue": 779.1
+            },
+            {
+              "month": "2011-02",
+              "country": "Italy",
+              "revenue": 256.0
+            },
+            {
+              "month": "2011-02",
+              "country": "Japan",
+              "revenue": 5780.81
+            },
+            {
+              "month": "2011-02",
+              "country": "Netherlands",
+              "revenue": 23011.91
+            },
+            {
+              "month": "2011-02",
+              "country": "Norway",
+              "revenue": 630.9
+            },
+            {
+              "month": "2011-02",
+              "country": "Poland",
+              "revenue": 604.05
+            },
+            {
+              "month": "2011-02",
+              "country": "Portugal",
+              "revenue": 1213.9
+            },
+            {
+              "month": "2011-02",
+              "country": "Saudi Arabia",
+              "revenue": 145.92
+            },
+            {
+              "month": "2011-02",
+              "country": "Spain",
+              "revenue": 2114.5
+            },
+            {
+              "month": "2011-02",
+              "country": "Sweden",
+              "revenue": 509.5
+            },
+            {
+              "month": "2011-02",
+              "country": "Switzerland",
+              "revenue": 2654.92
+            },
+            {
+              "month": "2011-02",
+              "country": "United Arab Emirates",
+              "revenue": 889.24
+            },
+            {
+              "month": "2011-03",
+              "country": "Australia",
+              "revenue": 17223.99
+            },
+            {
+              "month": "2011-03",
+              "country": "Austria",
+              "revenue": 1708.12
+            },
+            {
+              "month": "2011-03",
+              "country": "Belgium",
+              "revenue": 3351.98
+            },
+            {
+              "month": "2011-03",
+              "country": "Canada",
+              "revenue": 140.54
+            },
+            {
+              "month": "2011-03",
+              "country": "Channel Islands",
+              "revenue": 3509.33
+            },
+            {
+              "month": "2011-03",
+              "country": "Cyprus",
+              "revenue": 938.39
+            },
+            {
+              "month": "2011-03",
+              "country": "Denmark",
+              "revenue": 3978.99
+            },
+            {
+              "month": "2011-03",
+              "country": "Finland",
+              "revenue": 5936.82
+            },
+            {
+              "month": "2011-03",
+              "country": "France",
+              "revenue": 14589.55
+            },
+            {
+              "month": "2011-03",
+              "country": "Germany",
+              "revenue": 14392.69
+            },
+            {
+              "month": "2011-03",
+              "country": "Greece",
+              "revenue": 387.31
+            },
+            {
+              "month": "2011-03",
+              "country": "Hong Kong",
+              "revenue": 2583.76
+            },
+            {
+              "month": "2011-03",
+              "country": "Italy",
+              "revenue": 1806.81
+            },
+            {
+              "month": "2011-03",
+              "country": "Japan",
+              "revenue": 48.9
+            },
+            {
+              "month": "2011-03",
+              "country": "Netherlands",
+              "revenue": 22416.49
+            },
+            {
+              "month": "2011-03",
+              "country": "Norway",
+              "revenue": 1265.31
+            },
+            {
+              "month": "2011-03",
+              "country": "Poland",
+              "revenue": 317.78
+            },
+            {
+              "month": "2011-03",
+              "country": "Portugal",
+              "revenue": 2660.85
+            },
+            {
+              "month": "2011-03",
+              "country": "Spain",
+              "revenue": 5363.15
+            },
+            {
+              "month": "2011-03",
+              "country": "Sweden",
+              "revenue": 4720.58
+            },
+            {
+              "month": "2011-03",
+              "country": "Switzerland",
+              "revenue": 1870.23
+            },
+            {
+              "month": "2011-04",
+              "country": "Australia",
+              "revenue": 771.6
+            },
+            {
+              "month": "2011-04",
+              "country": "Austria",
+              "revenue": 680.78
+            },
+            {
+              "month": "2011-04",
+              "country": "Belgium",
+              "revenue": 1989.48
+            },
+            {
+              "month": "2011-04",
+              "country": "Brazil",
+              "revenue": 1143.6
+            },
+            {
+              "month": "2011-04",
+              "country": "Channel Islands",
+              "revenue": 293.0
+            },
+            {
+              "month": "2011-04",
+              "country": "European Community",
+              "revenue": 191.4
+            },
+            {
+              "month": "2011-04",
+              "country": "Finland",
+              "revenue": 1688.92
+            },
+            {
+              "month": "2011-04",
+              "country": "France",
+              "revenue": 5529.61
+            },
+            {
+              "month": "2011-04",
+              "country": "Germany",
+              "revenue": 12315.54
+            },
+            {
+              "month": "2011-04",
+              "country": "Greece",
+              "revenue": 609.74
+            },
+            {
+              "month": "2011-04",
+              "country": "Hong Kong",
+              "revenue": 1539.64
+            },
+            {
+              "month": "2011-04",
+              "country": "Iceland",
+              "revenue": 636.25
+            },
+            {
+              "month": "2011-04",
+              "country": "Israel",
+              "revenue": 110.0
+            },
+            {
+              "month": "2011-04",
+              "country": "Italy",
+              "revenue": 737.83
+            },
+            {
+              "month": "2011-04",
+              "country": "Japan",
+              "revenue": 6548.5
+            },
+            {
+              "month": "2011-04",
+              "country": "Netherlands",
+              "revenue": 2976.56
+            },
+            {
+              "month": "2011-04",
+              "country": "Poland",
+              "revenue": 705.84
+            },
+            {
+              "month": "2011-04",
+              "country": "Portugal",
+              "revenue": 1687.75
+            },
+            {
+              "month": "2011-04",
+              "country": "Singapore",
+              "revenue": 8209.58
+            },
+            {
+              "month": "2011-04",
+              "country": "Spain",
+              "revenue": 1785.65
+            },
+            {
+              "month": "2011-04",
+              "country": "Sweden",
+              "revenue": 809.1
+            },
+            {
+              "month": "2011-04",
+              "country": "Switzerland",
+              "revenue": 2076.94
+            },
+            {
+              "month": "2011-04",
+              "country": "USA",
+              "revenue": 383.95
+            },
+            {
+              "month": "2011-04",
+              "country": "Unspecified",
+              "revenue": 299.1
+            },
+            {
+              "month": "2011-05",
+              "country": "Australia",
+              "revenue": 13638.41
+            },
+            {
+              "month": "2011-05",
+              "country": "Austria",
+              "revenue": 1249.43
+            },
+            {
+              "month": "2011-05",
+              "country": "Bahrain",
+              "revenue": 548.4
+            },
+            {
+              "month": "2011-05",
+              "country": "Belgium",
+              "revenue": 2732.4
+            },
+            {
+              "month": "2011-05",
+              "country": "Canada",
+              "revenue": 534.24
+            },
+            {
+              "month": "2011-05",
+              "country": "Channel Islands",
+              "revenue": 1207.24
+            },
+            {
+              "month": "2011-05",
+              "country": "Denmark",
+              "revenue": 515.7
+            },
+            {
+              "month": "2011-05",
+              "country": "France",
+              "revenue": 17614.88
+            },
+            {
+              "month": "2011-05",
+              "country": "Germany",
+              "revenue": 25751.2
+            },
+            {
+              "month": "2011-05",
+              "country": "Hong Kong",
+              "revenue": 1966.16
+            },
+            {
+              "month": "2011-05",
+              "country": "Italy",
+              "revenue": 587.45
+            },
+            {
+              "month": "2011-05",
+              "country": "Japan",
+              "revenue": 1351.45
+            },
+            {
+              "month": "2011-05",
+              "country": "Netherlands",
+              "revenue": 29185.88
+            }
+          ],
+          "row_count": 100,
+          "truncated": true,
+          "duration_ms": 169.83
+        }
+      ],
+      "expected_rows": [
+        {
+          "month": "2011-01",
+          "country": "Netherlands",
+          "revenue": 26611.16
+        },
+        {
+          "month": "2011-02",
+          "country": "Netherlands",
+          "revenue": 23011.91
+        },
+        {
+          "month": "2011-03",
+          "country": "Netherlands",
+          "revenue": 22416.49
+        },
+        {
+          "month": "2011-04",
+          "country": "Germany",
+          "revenue": 12315.54
+        },
+        {
+          "month": "2011-05",
+          "country": "Netherlands",
+          "revenue": 29185.88
+        },
+        {
+          "month": "2011-06",
+          "country": "Netherlands",
+          "revenue": 26858.09
+        },
+        {
+          "month": "2011-07",
+          "country": "EIRE",
+          "revenue": 42789.85
+        },
+        {
+          "month": "2011-08",
+          "country": "Netherlands",
+          "revenue": 40327.81
+        },
+        {
+          "month": "2011-09",
+          "country": "EIRE",
+          "revenue": 43086.55
+        },
+        {
+          "month": "2011-10",
+          "country": "Netherlands",
+          "revenue": 40708.65
+        },
+        {
+          "month": "2011-11",
+          "country": "France",
+          "revenue": 31758.71
+        },
+        {
+          "month": "2011-12",
+          "country": "Netherlands",
+          "revenue": 11728.02
+        }
+      ],
+      "actual_rows": [
+        {
+          "month": "2011-01",
+          "country": "Australia",
+          "revenue": 9017.71
+        },
+        {
+          "month": "2011-01",
+          "country": "Belgium",
+          "revenue": 1200.2
+        },
+        {
+          "month": "2011-01",
+          "country": "Channel Islands",
+          "revenue": 675.58
+        },
+        {
+          "month": "2011-01",
+          "country": "Cyprus",
+          "revenue": 547.5
+        },
+        {
+          "month": "2011-01",
+          "country": "Finland",
+          "revenue": 889.02
+        },
+        {
+          "month": "2011-01",
+          "country": "France",
+          "revenue": 17740.12
+        },
+        {
+          "month": "2011-01",
+          "country": "Germany",
+          "revenue": 16910.84
+        },
+        {
+          "month": "2011-01",
+          "country": "Greece",
+          "revenue": 2661.24
+        },
+        {
+          "month": "2011-01",
+          "country": "Hong Kong",
+          "revenue": 2439.76
+        },
+        {
+          "month": "2011-01",
+          "country": "Iceland",
+          "revenue": 475.39
+        },
+        {
+          "month": "2011-01",
+          "country": "Israel",
+          "revenue": 379.84
+        },
+        {
+          "month": "2011-01",
+          "country": "Italy",
+          "revenue": 2402.51
+        },
+        {
+          "month": "2011-01",
+          "country": "Lebanon",
+          "revenue": 1693.88
+        },
+        {
+          "month": "2011-01",
+          "country": "Netherlands",
+          "revenue": 26611.16
+        },
+        {
+          "month": "2011-01",
+          "country": "Poland",
+          "revenue": 613.22
+        },
+        {
+          "month": "2011-01",
+          "country": "Portugal",
+          "revenue": 4055.71
+        },
+        {
+          "month": "2011-01",
+          "country": "Singapore",
+          "revenue": 2053.07
+        },
+        {
+          "month": "2011-01",
+          "country": "Spain",
+          "revenue": 10086.09
+        },
+        {
+          "month": "2011-01",
+          "country": "Sweden",
+          "revenue": 3486.32
+        },
+        {
+          "month": "2011-01",
+          "country": "Switzerland",
+          "revenue": 4231.23
+        },
+        {
+          "month": "2011-02",
+          "country": "Australia",
+          "revenue": 14695.42
+        },
+        {
+          "month": "2011-02",
+          "country": "Austria",
+          "revenue": 518.36
+        },
+        {
+          "month": "2011-02",
+          "country": "Belgium",
+          "revenue": 2181.07
+        },
+        {
+          "month": "2011-02",
+          "country": "Channel Islands",
+          "revenue": 1784.71
+        },
+        {
+          "month": "2011-02",
+          "country": "Cyprus",
+          "revenue": 4334.24
+        },
+        {
+          "month": "2011-02",
+          "country": "Czech Republic",
+          "revenue": 549.26
+        },
+        {
+          "month": "2011-02",
+          "country": "Denmark",
+          "revenue": 399.22
+        },
+        {
+          "month": "2011-02",
+          "country": "Finland",
+          "revenue": 205.16
+        },
+        {
+          "month": "2011-02",
+          "country": "France",
+          "revenue": 8515.96
+        },
+        {
+          "month": "2011-02",
+          "country": "Germany",
+          "revenue": 9581.05
+        },
+        {
+          "month": "2011-02",
+          "country": "Israel",
+          "revenue": 779.1
+        },
+        {
+          "month": "2011-02",
+          "country": "Italy",
+          "revenue": 256.0
+        },
+        {
+          "month": "2011-02",
+          "country": "Japan",
+          "revenue": 5780.81
+        },
+        {
+          "month": "2011-02",
+          "country": "Netherlands",
+          "revenue": 23011.91
+        },
+        {
+          "month": "2011-02",
+          "country": "Norway",
+          "revenue": 630.9
+        },
+        {
+          "month": "2011-02",
+          "country": "Poland",
+          "revenue": 604.05
+        },
+        {
+          "month": "2011-02",
+          "country": "Portugal",
+          "revenue": 1213.9
+        },
+        {
+          "month": "2011-02",
+          "country": "Saudi Arabia",
+          "revenue": 145.92
+        },
+        {
+          "month": "2011-02",
+          "country": "Spain",
+          "revenue": 2114.5
+        },
+        {
+          "month": "2011-02",
+          "country": "Sweden",
+          "revenue": 509.5
+        },
+        {
+          "month": "2011-02",
+          "country": "Switzerland",
+          "revenue": 2654.92
+        },
+        {
+          "month": "2011-02",
+          "country": "United Arab Emirates",
+          "revenue": 889.24
+        },
+        {
+          "month": "2011-03",
+          "country": "Australia",
+          "revenue": 17223.99
+        },
+        {
+          "month": "2011-03",
+          "country": "Austria",
+          "revenue": 1708.12
+        },
+        {
+          "month": "2011-03",
+          "country": "Belgium",
+          "revenue": 3351.98
+        },
+        {
+          "month": "2011-03",
+          "country": "Canada",
+          "revenue": 140.54
+        },
+        {
+          "month": "2011-03",
+          "country": "Channel Islands",
+          "revenue": 3509.33
+        },
+        {
+          "month": "2011-03",
+          "country": "Cyprus",
+          "revenue": 938.39
+        },
+        {
+          "month": "2011-03",
+          "country": "Denmark",
+          "revenue": 3978.99
+        },
+        {
+          "month": "2011-03",
+          "country": "Finland",
+          "revenue": 5936.82
+        },
+        {
+          "month": "2011-03",
+          "country": "France",
+          "revenue": 14589.55
+        },
+        {
+          "month": "2011-03",
+          "country": "Germany",
+          "revenue": 14392.69
+        },
+        {
+          "month": "2011-03",
+          "country": "Greece",
+          "revenue": 387.31
+        },
+        {
+          "month": "2011-03",
+          "country": "Hong Kong",
+          "revenue": 2583.76
+        },
+        {
+          "month": "2011-03",
+          "country": "Italy",
+          "revenue": 1806.81
+        },
+        {
+          "month": "2011-03",
+          "country": "Japan",
+          "revenue": 48.9
+        },
+        {
+          "month": "2011-03",
+          "country": "Netherlands",
+          "revenue": 22416.49
+        },
+        {
+          "month": "2011-03",
+          "country": "Norway",
+          "revenue": 1265.31
+        },
+        {
+          "month": "2011-03",
+          "country": "Poland",
+          "revenue": 317.78
+        },
+        {
+          "month": "2011-03",
+          "country": "Portugal",
+          "revenue": 2660.85
+        },
+        {
+          "month": "2011-03",
+          "country": "Spain",
+          "revenue": 5363.15
+        },
+        {
+          "month": "2011-03",
+          "country": "Sweden",
+          "revenue": 4720.58
+        },
+        {
+          "month": "2011-03",
+          "country": "Switzerland",
+          "revenue": 1870.23
+        },
+        {
+          "month": "2011-04",
+          "country": "Australia",
+          "revenue": 771.6
+        },
+        {
+          "month": "2011-04",
+          "country": "Austria",
+          "revenue": 680.78
+        },
+        {
+          "month": "2011-04",
+          "country": "Belgium",
+          "revenue": 1989.48
+        },
+        {
+          "month": "2011-04",
+          "country": "Brazil",
+          "revenue": 1143.6
+        },
+        {
+          "month": "2011-04",
+          "country": "Channel Islands",
+          "revenue": 293.0
+        },
+        {
+          "month": "2011-04",
+          "country": "European Community",
+          "revenue": 191.4
+        },
+        {
+          "month": "2011-04",
+          "country": "Finland",
+          "revenue": 1688.92
+        },
+        {
+          "month": "2011-04",
+          "country": "France",
+          "revenue": 5529.61
+        },
+        {
+          "month": "2011-04",
+          "country": "Germany",
+          "revenue": 12315.54
+        },
+        {
+          "month": "2011-04",
+          "country": "Greece",
+          "revenue": 609.74
+        },
+        {
+          "month": "2011-04",
+          "country": "Hong Kong",
+          "revenue": 1539.64
+        },
+        {
+          "month": "2011-04",
+          "country": "Iceland",
+          "revenue": 636.25
+        },
+        {
+          "month": "2011-04",
+          "country": "Israel",
+          "revenue": 110.0
+        },
+        {
+          "month": "2011-04",
+          "country": "Italy",
+          "revenue": 737.83
+        },
+        {
+          "month": "2011-04",
+          "country": "Japan",
+          "revenue": 6548.5
+        },
+        {
+          "month": "2011-04",
+          "country": "Netherlands",
+          "revenue": 2976.56
+        },
+        {
+          "month": "2011-04",
+          "country": "Poland",
+          "revenue": 705.84
+        },
+        {
+          "month": "2011-04",
+          "country": "Portugal",
+          "revenue": 1687.75
+        },
+        {
+          "month": "2011-04",
+          "country": "Singapore",
+          "revenue": 8209.58
+        },
+        {
+          "month": "2011-04",
+          "country": "Spain",
+          "revenue": 1785.65
+        },
+        {
+          "month": "2011-04",
+          "country": "Sweden",
+          "revenue": 809.1
+        },
+        {
+          "month": "2011-04",
+          "country": "Switzerland",
+          "revenue": 2076.94
+        },
+        {
+          "month": "2011-04",
+          "country": "USA",
+          "revenue": 383.95
+        },
+        {
+          "month": "2011-04",
+          "country": "Unspecified",
+          "revenue": 299.1
+        },
+        {
+          "month": "2011-05",
+          "country": "Australia",
+          "revenue": 13638.41
+        },
+        {
+          "month": "2011-05",
+          "country": "Austria",
+          "revenue": 1249.43
+        },
+        {
+          "month": "2011-05",
+          "country": "Bahrain",
+          "revenue": 548.4
+        },
+        {
+          "month": "2011-05",
+          "country": "Belgium",
+          "revenue": 2732.4
+        },
+        {
+          "month": "2011-05",
+          "country": "Canada",
+          "revenue": 534.24
+        },
+        {
+          "month": "2011-05",
+          "country": "Channel Islands",
+          "revenue": 1207.24
+        },
+        {
+          "month": "2011-05",
+          "country": "Denmark",
+          "revenue": 515.7
+        },
+        {
+          "month": "2011-05",
+          "country": "France",
+          "revenue": 17614.88
+        },
+        {
+          "month": "2011-05",
+          "country": "Germany",
+          "revenue": 25751.2
+        },
+        {
+          "month": "2011-05",
+          "country": "Hong Kong",
+          "revenue": 1966.16
+        },
+        {
+          "month": "2011-05",
+          "country": "Italy",
+          "revenue": 587.45
+        },
+        {
+          "month": "2011-05",
+          "country": "Japan",
+          "revenue": 1351.45
+        },
+        {
+          "month": "2011-05",
+          "country": "Netherlands",
+          "revenue": 29185.88
+        }
+      ],
+      "latency_ms": 9798.16,
+      "input_tokens": 12625,
+      "output_tokens": 606,
+      "sql_query_count": 1,
+      "failed_sql_query_count": 0,
+      "error": null
+    },
+    {
+      "id": "H05",
+      "category": "hard",
+      "question": "What share of 2011 revenue came from the top 10 customers by revenue? Consider non-cancelled positive-quantity orders with a recorded customer_id. Return the share as a percentage rounded to 2 decimals (single number).",
+      "passed": false,
+      "strict_passed": false,
+      "failure_type": "wrong_result",
+      "agent_answer": "14.30",
+      "executed_queries": [
+        {
+          "sql": "SELECT SUM(quantity * unit_price) AS revenue FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 AND strftime('%Y', invoice_date) = '2011'",
+          "columns": [
+            "revenue"
+          ],
+          "rows": [
+            {
+              "revenue": 9820814.284
+            }
+          ],
+          "row_count": 1,
+          "truncated": false,
+          "duration_ms": 148.89
+        },
+        {
+          "sql": "WITH top_customers AS (SELECT customer_id, SUM(quantity * unit_price) AS total_revenue FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 AND strftime('%Y', invoice_date) = '2011' GROUP BY customer_id ORDER BY total_revenue DESC LIMIT 10) SELECT ROUND(100.0 * SUM(CASE WHEN t.customer_id IN (SELECT customer_id FROM top_customers) THEN t.quantity * unit_price ELSE 0 END) / (SELECT SUM(quantity * unit_price) FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 AND strftime('%Y', invoice_date) = '2011'), 2) AS share FROM retail_transactions t WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 AND strftime('%Y', invoice_date) = '2011'",
+          "columns": [
+            "share"
+          ],
+          "rows": [
+            {
+              "share": 14.3
+            }
+          ],
+          "row_count": 1,
+          "truncated": false,
+          "duration_ms": 605.16
+        }
+      ],
+      "expected_rows": [
+        {
+          "share_pct": 17.65
+        }
+      ],
+      "actual_rows": [
+        {
+          "share": 14.3
+        }
+      ],
+      "latency_ms": 28291.77,
+      "input_tokens": 30718,
+      "output_tokens": 1773,
+      "sql_query_count": 2,
+      "failed_sql_query_count": 0,
+      "error": null
+    },
+    {
+      "id": "H06",
+      "category": "hard",
+      "question": "Among products (stock_code) with at least 100 positive-quantity non-cancelled sales line items, which five have the highest return rate? Define return rate as the percentage of all line items for that stock_code that have negative quantity. Return stock_code, total line items, return line items, and return rate in percent rounded to 2 decimals, ordered from highest return rate to lowest (break ties by stock_code).",
+      "passed": false,
+      "strict_passed": false,
+      "failure_type": "wrong_result",
+      "agent_answer": "The five products with the highest return rate among those with at least 100 positive-quantity non-cancelled sales line items are:\n1. Stock Code: 10002, Total Line Items: 1040, Return Line Items: 0, Return Rate: 0.00%\n2. Stock Code: 10080, Total Line Items: 495, Return Line Items: 0, Return Rate: 0.00%\n3. Stock Code: 10120, Total Line Items: 193, Return Line Items: 0, Return Rate: 0.00%\n4. Stock Code: 10125, Total Line Items: 1296, Return Line Items: 0, Return Rate: 0.00%\n5. Stock Code: 10133, Total Line Items: 2867, Return Line Items: 0, Return Rate: 0.00%",
+      "executed_queries": [
+        {
+          "sql": "WITH positive_sales AS (SELECT stock_code, SUM(quantity) AS total_quantity, SUM(CASE WHEN quantity < 0 THEN quantity ELSE 0 END) AS return_quantity FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 GROUP BY stock_code HAVING total_quantity >= 100) SELECT stock_code, total_quantity, return_quantity, ROUND((return_quantity * 100.0 / total_quantity), 2) AS return_rate FROM positive_sales ORDER BY return_rate DESC, stock_code LIMIT 5",
+          "columns": [
+            "stock_code",
+            "total_quantity",
+            "return_quantity",
+            "return_rate"
+          ],
+          "rows": [
+            {
+              "stock_code": "10002",
+              "total_quantity": 1040,
+              "return_quantity": 0,
+              "return_rate": 0.0
+            },
+            {
+              "stock_code": "10080",
+              "total_quantity": 495,
+              "return_quantity": 0,
+              "return_rate": 0.0
+            },
+            {
+              "stock_code": "10120",
+              "total_quantity": 193,
+              "return_quantity": 0,
+              "return_rate": 0.0
+            },
+            {
+              "stock_code": "10125",
+              "total_quantity": 1296,
+              "return_quantity": 0,
+              "return_rate": 0.0
+            },
+            {
+              "stock_code": "10133",
+              "total_quantity": 2867,
+              "return_quantity": 0,
+              "return_rate": 0.0
+            }
+          ],
+          "row_count": 5,
+          "truncated": false,
+          "duration_ms": 281.98
+        }
+      ],
+      "expected_rows": [
+        {
+          "stock_code": "M",
+          "total_lines": 571,
+          "return_lines": 244,
+          "return_rate_pct": 42.73
+        },
+        {
+          "stock_code": "37449",
+          "total_lines": 180,
+          "return_lines": 25,
+          "return_rate_pct": 13.89
+        },
+        {
+          "stock_code": "21527",
+          "total_lines": 173,
+          "return_lines": 23,
+          "return_rate_pct": 13.29
+        },
+        {
+          "stock_code": "22778",
+          "total_lines": 168,
+          "return_lines": 19,
+          "return_rate_pct": 11.31
+        },
+        {
+          "stock_code": "84949",
+          "total_lines": 329,
+          "return_lines": 35,
+          "return_rate_pct": 10.64
+        }
+      ],
+      "actual_rows": [
+        {
+          "stock_code": "10002",
+          "total_quantity": 1040,
+          "return_quantity": 0,
+          "return_rate": 0.0
+        },
+        {
+          "stock_code": "10080",
+          "total_quantity": 495,
+          "return_quantity": 0,
+          "return_rate": 0.0
+        },
+        {
+          "stock_code": "10120",
+          "total_quantity": 193,
+          "return_quantity": 0,
+          "return_rate": 0.0
+        },
+        {
+          "stock_code": "10125",
+          "total_quantity": 1296,
+          "return_quantity": 0,
+          "return_rate": 0.0
+        },
+        {
+          "stock_code": "10133",
+          "total_quantity": 2867,
+          "return_quantity": 0,
+          "return_rate": 0.0
+        }
+      ],
+      "latency_ms": 9056.2,
+      "input_tokens": 9920,
+      "output_tokens": 565,
+      "sql_query_count": 1,
+      "failed_sql_query_count": 0,
+      "error": null
+    },
+    {
+      "id": "H07",
+      "category": "hard",
+      "question": "What is the median total value of non-cancelled invoices in 2011 that contain positive-quantity line items? Return the median rounded to 2 decimals (single number).",
+      "passed": false,
+      "strict_passed": false,
+      "failure_type": "wrong_result",
+      "agent_answer": "168.47",
+      "executed_queries": [
+        {
+          "error": "near \"WITHIN\": syntax error",
+          "sql": "WITH filtered_invoices AS (SELECT invoice_no, SUM(quantity * unit_price) AS invoice_total FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 AND strftime('%Y', invoice_date) = '2011' GROUP BY invoice_no) SELECT ROUND(PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY invoice_total), 2) AS median_invoice_value FROM filtered_invoices",
+          "duration_ms": 0.68
+        },
+        {
+          "error": "near \"-\": syntax error",
+          "sql": "WITH filtered_invoices AS (SELECT invoice_no, SUM(quantity * unit_price) AS invoice_total FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 AND strftime('%Y', invoice_date) = '2011' GROUP BY invoice_no) SELECT ROUND(CUME_DIST() OVER (ORDER BY invoice_total) * 100, 2) AS percentile, invoice_total FROM filtered_invoices WHERE invoice_total = (SELECT invoice_total FROM (SELECT invoice_total FROM filtered_invoices ORDER BY invoice_total LIMIT 1 OFFSET (SELECT COUNT(*) FROM filtered_invoices - 1)))",
+          "duration_ms": 0.37
+        },
+        {
+          "sql": "WITH filtered_invoices AS (SELECT invoice_no, SUM(quantity * unit_price) AS invoice_total FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 AND strftime('%Y', invoice_date) = '2011' GROUP BY invoice_no) SELECT ROUND(CUME_DIST() OVER (ORDER BY invoice_total) * 100, 2) AS percentile, invoice_total FROM filtered_invoices WHERE invoice_total = (SELECT invoice_total FROM (SELECT invoice_total FROM filtered_invoices ORDER BY invoice_total LIMIT 1 OFFSET (SELECT COUNT(*) FROM filtered_invoices) - 1))",
+          "columns": [
+            "percentile",
+            "invoice_total"
+          ],
+          "rows": [
+            {
+              "percentile": 100.0,
+              "invoice_total": 168469.6
+            }
+          ],
+          "row_count": 1,
+          "truncated": false,
+          "duration_ms": 196.11
+        }
+      ],
+      "expected_rows": [
+        {
+          "median_invoice_value": 301.06
+        }
+      ],
+      "actual_rows": [
+        {
+          "percentile": 100.0,
+          "invoice_total": 168469.6
+        }
+      ],
+      "latency_ms": 13454.52,
+      "input_tokens": 18055,
+      "output_tokens": 835,
+      "sql_query_count": 3,
+      "failed_sql_query_count": 2,
+      "error": null
+    },
+    {
+      "id": "H08",
+      "category": "hard",
+      "question": "Which three months in 2011 had the highest number of newly acquired customers (customers whose first ever non-cancelled positive-quantity order occurred in that month)? Return month (YYYY-MM), new customer count, ordered from highest count to lowest (break ties by month).",
+      "passed": true,
+      "strict_passed": true,
+      "failure_type": "passed",
+      "agent_answer": "The three months in 2011 with the highest number of newly acquired customers are March 2011 with 452 new customers, January 2011 with 417 new customers, and February 2011 with 380 new customers.",
+      "executed_queries": [
+        {
+          "error": "ambiguous column name: customer_id",
+          "sql": "SELECT strftime('%Y-%m', invoice_date) AS month, COUNT(DISTINCT customer_id) AS new_customers FROM (SELECT customer_id, MIN(invoice_date) AS first_order_date FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 GROUP BY customer_id) AS first_orders INNER JOIN retail_transactions ON first_orders.customer_id = retail_transactions.customer_id AND first_orders.first_order_date = retail_transactions.invoice_date WHERE strftime('%Y', retail_transactions.invoice_date) = '2011' GROUP BY month ORDER BY new_customers DESC, month LIMIT 3",
+          "duration_ms": 0.55
+        },
+        {
+          "sql": "SELECT strftime('%Y-%m', t1.invoice_date) AS month, COUNT(DISTINCT t1.customer_id) AS new_customers FROM (SELECT customer_id, MIN(invoice_date) AS first_order_date FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 GROUP BY customer_id) AS first_orders INNER JOIN retail_transactions AS t1 ON first_orders.customer_id = t1.customer_id AND first_orders.first_order_date = t1.invoice_date WHERE strftime('%Y', t1.invoice_date) = '2011' GROUP BY month ORDER BY new_customers DESC, month LIMIT 3",
+          "columns": [
+            "month",
+            "new_customers"
+          ],
+          "rows": [
+            {
+              "month": "2011-03",
+              "new_customers": 452
+            },
+            {
+              "month": "2011-01",
+              "new_customers": 417
+            },
+            {
+              "month": "2011-02",
+              "new_customers": 380
+            }
+          ],
+          "row_count": 3,
+          "truncated": false,
+          "duration_ms": 330.52
+        }
+      ],
+      "expected_rows": [
+        {
+          "month": "2011-03",
+          "new_customers": 452
+        },
+        {
+          "month": "2011-01",
+          "new_customers": 417
+        },
+        {
+          "month": "2011-02",
+          "new_customers": 380
+        }
+      ],
+      "actual_rows": [
+        {
+          "month": "2011-03",
+          "new_customers": 452
+        },
+        {
+          "month": "2011-01",
+          "new_customers": 417
+        },
+        {
+          "month": "2011-02",
+          "new_customers": 380
+        }
+      ],
+      "latency_ms": 9667.61,
+      "input_tokens": 13996,
+      "output_tokens": 584,
+      "sql_query_count": 2,
+      "failed_sql_query_count": 1,
+      "error": null
+    },
+    {
+      "id": "H09",
+      "category": "hard",
+      "question": "Among countries with at least 50 non-cancelled invoices, which three have the highest average number of distinct stock codes per invoice? Return country, average distinct stock codes per invoice rounded to 2 decimals, and invoice count, ordered from highest average to lowest (break ties by country).",
+      "passed": false,
+      "strict_passed": false,
+      "failure_type": "wrong_result",
+      "agent_answer": "The three countries with the highest average number of distinct stock codes per invoice among those with at least 50 non-cancelled invoices are:\n1. Israel with an average of 171.0 distinct stock codes per invoice and 1 invoice.\n2. United Kingdom with an average of 110.21 distinct stock codes per invoice and 2135 invoices.\n3. USA with an average of 101.0 distinct stock codes per invoice and 1 invoice.",
+      "executed_queries": [
+        {
+          "sql": "SELECT t1.country, ROUND(AVG(t2.distinct_stock_codes), 2) AS avg_distinct_stock_codes, COUNT(DISTINCT t1.invoice_no) AS invoice_count FROM (SELECT invoice_no, country FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' GROUP BY invoice_no HAVING COUNT(*) >= 50) AS t1 JOIN (SELECT invoice_no, COUNT(DISTINCT stock_code) AS distinct_stock_codes FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' GROUP BY invoice_no) AS t2 ON t1.invoice_no = t2.invoice_no GROUP BY t1.country ORDER BY avg_distinct_stock_codes DESC, t1.country LIMIT 3",
+          "columns": [
+            "country",
+            "avg_distinct_stock_codes",
+            "invoice_count"
+          ],
+          "rows": [
+            {
+              "country": "Israel",
+              "avg_distinct_stock_codes": 171.0,
+              "invoice_count": 1
+            },
+            {
+              "country": "United Kingdom",
+              "avg_distinct_stock_codes": 110.21,
+              "invoice_count": 2135
+            },
+            {
+              "country": "USA",
+              "avg_distinct_stock_codes": 101.0,
+              "invoice_count": 1
+            }
+          ],
+          "row_count": 3,
+          "truncated": false,
+          "duration_ms": 208.34
+        }
+      ],
+      "expected_rows": [
+        {
+          "country": "Switzerland",
+          "avg_distinct_products": 36.02,
+          "invoices": 54
+        },
+        {
+          "country": "Spain",
+          "avg_distinct_products": 27.38,
+          "invoices": 90
+        },
+        {
+          "country": "EIRE",
+          "avg_distinct_products": 27.36,
+          "invoices": 288
+        }
+      ],
+      "actual_rows": [
+        {
+          "country": "Israel",
+          "avg_distinct_stock_codes": 171.0,
+          "invoice_count": 1
+        },
+        {
+          "country": "United Kingdom",
+          "avg_distinct_stock_codes": 110.21,
+          "invoice_count": 2135
+        },
+        {
+          "country": "USA",
+          "avg_distinct_stock_codes": 101.0,
+          "invoice_count": 1
+        }
+      ],
+      "latency_ms": 5172.82,
+      "input_tokens": 9910,
+      "output_tokens": 297,
+      "sql_query_count": 1,
+      "failed_sql_query_count": 0,
+      "error": null
+    },
+    {
+      "id": "H10",
+      "category": "hard",
+      "question": "Compute the cumulative running total of revenue by month in 2011. Exclude cancelled invoices and non-positive quantities. Return month (YYYY-MM), monthly revenue rounded to 2 decimals, and cumulative revenue rounded to 2 decimals, ordered by month.",
+      "passed": true,
+      "strict_passed": false,
+      "failure_type": "passed",
+      "agent_answer": "The cumulative running total of revenue by month in 2011, excluding cancelled invoices and non-positive quantities, is as follows:\n\n- January 2011: Monthly Revenue - £691,364.56, Cumulative Revenue - £691,364.56\n- February 2011: Monthly Revenue - £523,631.89, Cumulative Revenue - £1,214,996.45\n- March 2011: Monthly Revenue - £717,639.36, Cumulative Revenue - £1,932,635.81\n- April 2011: Monthly Revenue - £537,808.62, Cumulative Revenue - £2,470,444.43\n- May 2011: Monthly Revenue - £770,536.02, Cumulative Revenue - £3,240,980.45\n- June 2011: Monthly Revenue - £761,739.90, Cumulative Revenue - £4,002,720.35\n- July 2011: Monthly Revenue - £719,221.19, Cumulative Revenue - £4,721,941.54\n- August 2011: Monthly Revenue - £737,014.26, Cumulative Revenue - £5,458,955.80\n- September 2011: Monthly Revenue - £1,058,590.17, Cumulative Revenue - £6,517,545.97\n- October 2011: Monthly Revenue - £1,154,979.30, Cumulative Revenue - £7,672,525.27\n- November 2011: Monthly Revenue - £1,509,496.33, Cumulative Revenue - £9,182,021.60\n- December 2011: Monthly Revenue - £638,792.68, Cumulative Revenue - £9,820,814.28",
+      "executed_queries": [
+        {
+          "sql": "WITH monthly_sales AS (SELECT strftime('%Y-%m', invoice_date) AS month, SUM(quantity * unit_price) AS monthly_revenue FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 AND strftime('%Y', invoice_date) = '2011' GROUP BY month) SELECT month, monthly_revenue, SUM(monthly_revenue) OVER (ORDER BY month) AS cumulative_revenue FROM monthly_sales ORDER BY month",
+          "columns": [
+            "month",
+            "monthly_revenue",
+            "cumulative_revenue"
+          ],
+          "rows": [
+            {
+              "month": "2011-01",
+              "monthly_revenue": 691364.56,
+              "cumulative_revenue": 691364.56
+            },
+            {
+              "month": "2011-02",
+              "monthly_revenue": 523631.89,
+              "cumulative_revenue": 1214996.4500000002
+            },
+            {
+              "month": "2011-03",
+              "monthly_revenue": 717639.36,
+              "cumulative_revenue": 1932635.81
+            },
+            {
+              "month": "2011-04",
+              "monthly_revenue": 537808.621,
+              "cumulative_revenue": 2470444.431
+            },
+            {
+              "month": "2011-05",
+              "monthly_revenue": 770536.02,
+              "cumulative_revenue": 3240980.4510000004
+            },
+            {
+              "month": "2011-06",
+              "monthly_revenue": 761739.9,
+              "cumulative_revenue": 4002720.3510000003
+            },
+            {
+              "month": "2011-07",
+              "monthly_revenue": 719221.191,
+              "cumulative_revenue": 4721941.542
+            },
+            {
+              "month": "2011-08",
+              "monthly_revenue": 737014.26,
+              "cumulative_revenue": 5458955.802
+            },
+            {
+              "month": "2011-09",
+              "monthly_revenue": 1058590.172,
+              "cumulative_revenue": 6517545.974
+            },
+            {
+              "month": "2011-10",
+              "monthly_revenue": 1154979.3,
+              "cumulative_revenue": 7672525.274
+            },
+            {
+              "month": "2011-11",
+              "monthly_revenue": 1509496.33,
+              "cumulative_revenue": 9182021.604
+            },
+            {
+              "month": "2011-12",
+              "monthly_revenue": 638792.68,
+              "cumulative_revenue": 9820814.284
+            }
+          ],
+          "row_count": 12,
+          "truncated": false,
+          "duration_ms": 321.92
+        }
+      ],
+      "expected_rows": [
+        {
+          "month": "2011-01",
+          "revenue": 691364.56,
+          "cumulative_revenue": 691364.56
+        },
+        {
+          "month": "2011-02",
+          "revenue": 523631.89,
+          "cumulative_revenue": 1214996.45
+        },
+        {
+          "month": "2011-03",
+          "revenue": 717639.36,
+          "cumulative_revenue": 1932635.81
+        },
+        {
+          "month": "2011-04",
+          "revenue": 537808.62,
+          "cumulative_revenue": 2470444.43
+        },
+        {
+          "month": "2011-05",
+          "revenue": 770536.02,
+          "cumulative_revenue": 3240980.45
+        },
+        {
+          "month": "2011-06",
+          "revenue": 761739.9,
+          "cumulative_revenue": 4002720.35
+        },
+        {
+          "month": "2011-07",
+          "revenue": 719221.19,
+          "cumulative_revenue": 4721941.54
+        },
+        {
+          "month": "2011-08",
+          "revenue": 737014.26,
+          "cumulative_revenue": 5458955.8
+        },
+        {
+          "month": "2011-09",
+          "revenue": 1058590.17,
+          "cumulative_revenue": 6517545.97
+        },
+        {
+          "month": "2011-10",
+          "revenue": 1154979.3,
+          "cumulative_revenue": 7672525.27
+        },
+        {
+          "month": "2011-11",
+          "revenue": 1509496.33,
+          "cumulative_revenue": 9182021.6
+        },
+        {
+          "month": "2011-12",
+          "revenue": 638792.68,
+          "cumulative_revenue": 9820814.28
+        }
+      ],
+      "actual_rows": [
+        {
+          "month": "2011-01",
+          "monthly_revenue": 691364.56,
+          "cumulative_revenue": 691364.56
+        },
+        {
+          "month": "2011-02",
+          "monthly_revenue": 523631.89,
+          "cumulative_revenue": 1214996.4500000002
+        },
+        {
+          "month": "2011-03",
+          "monthly_revenue": 717639.36,
+          "cumulative_revenue": 1932635.81
+        },
+        {
+          "month": "2011-04",
+          "monthly_revenue": 537808.621,
+          "cumulative_revenue": 2470444.431
+        },
+        {
+          "month": "2011-05",
+          "monthly_revenue": 770536.02,
+          "cumulative_revenue": 3240980.4510000004
+        },
+        {
+          "month": "2011-06",
+          "monthly_revenue": 761739.9,
+          "cumulative_revenue": 4002720.3510000003
+        },
+        {
+          "month": "2011-07",
+          "monthly_revenue": 719221.191,
+          "cumulative_revenue": 4721941.542
+        },
+        {
+          "month": "2011-08",
+          "monthly_revenue": 737014.26,
+          "cumulative_revenue": 5458955.802
+        },
+        {
+          "month": "2011-09",
+          "monthly_revenue": 1058590.172,
+          "cumulative_revenue": 6517545.974
+        },
+        {
+          "month": "2011-10",
+          "monthly_revenue": 1154979.3,
+          "cumulative_revenue": 7672525.274
+        },
+        {
+          "month": "2011-11",
+          "monthly_revenue": 1509496.33,
+          "cumulative_revenue": 9182021.604
+        },
+        {
+          "month": "2011-12",
+          "monthly_revenue": 638792.68,
+          "cumulative_revenue": 9820814.284
+        }
+      ],
+      "latency_ms": 10617.88,
+      "input_tokens": 10133,
+      "output_tokens": 672,
+      "sql_query_count": 1,
+      "failed_sql_query_count": 0,
+      "error": null
+    },
+    {
+      "id": "H11",
+      "category": "hard",
+      "question": "Which day of the week has the highest average revenue per non-cancelled invoice? Compute each invoice's total from positive-quantity line items, group by the weekday of the invoice date, and return only the single best weekday (one row): the English weekday name (e.g. Monday), average invoice revenue rounded to 2 decimals, and invoice count.",
+      "passed": false,
+      "strict_passed": false,
+      "failure_type": "wrong_result",
+      "agent_answer": "The day of the week with the highest average revenue per non-cancelled invoice is Monday, with an average revenue of $1835.58 and 93,492 invoices.",
+      "executed_queries": [
+        {
+          "error": "no such column: invoice_date",
+          "sql": "SELECT CASE strftime('%w', invoice_date) WHEN '0' THEN 'Sunday' WHEN '1' THEN 'Monday' WHEN '2' THEN 'Tuesday' WHEN '3' THEN 'Wednesday' WHEN '4' THEN 'Thursday' WHEN '5' THEN 'Friday' ELSE 'Saturday' END AS weekday, ROUND(AVG(T2.invoice_total), 2) AS avg_revenue, COUNT(T2.invoice_no) AS invoice_count FROM (SELECT invoice_no, SUM(quantity * unit_price) AS invoice_total FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 GROUP BY invoice_no) T2 JOIN (SELECT invoice_no, strftime('%w', invoice_date) AS invoice_weekday FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0) T1 ON T2.invoice_no = T1.invoice_no GROUP BY weekday ORDER BY avg_revenue DESC LIMIT 1",
+          "duration_ms": 0.55,
+          "hint": "Column 'invoice_date' exists on retail_transactions, but the outer query cannot see it because the inner subquery did not select/group by 'invoice_date'. Add 'invoice_date' to the inner subquery SELECT list and GROUP BY clause."
+        },
+        {
+          "sql": "SELECT CASE strftime('%w', T1.invoice_date) WHEN '0' THEN 'Sunday' WHEN '1' THEN 'Monday' WHEN '2' THEN 'Tuesday' WHEN '3' THEN 'Wednesday' WHEN '4' THEN 'Thursday' WHEN '5' THEN 'Friday' ELSE 'Saturday' END AS weekday, ROUND(AVG(T2.invoice_total), 2) AS avg_revenue, COUNT(T2.invoice_no) AS invoice_count FROM (SELECT invoice_no, SUM(quantity * unit_price) AS invoice_total, invoice_date FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 GROUP BY invoice_no, invoice_date) T2 JOIN (SELECT invoice_no, strftime('%w', invoice_date) AS invoice_weekday, invoice_date FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0) T1 ON T2.invoice_no = T1.invoice_no GROUP BY weekday ORDER BY avg_revenue DESC LIMIT 1",
+          "columns": [
+            "weekday",
+            "avg_revenue",
+            "invoice_count"
+          ],
+          "rows": [
+            {
+              "weekday": "Monday",
+              "avg_revenue": 1835.58,
+              "invoice_count": 93492
+            }
+          ],
+          "row_count": 1,
+          "truncated": false,
+          "duration_ms": 567.03
+        }
+      ],
+      "expected_rows": [
+        {
+          "weekday": "Tuesday",
+          "avg_invoice_revenue": 586.13,
+          "invoices": 3717
+        }
+      ],
+      "actual_rows": [
+        {
+          "weekday": "Monday",
+          "avg_revenue": 1835.58,
+          "invoice_count": 93492
+        }
+      ],
+      "latency_ms": 12646.04,
+      "input_tokens": 14811,
+      "output_tokens": 773,
+      "sql_query_count": 2,
+      "failed_sql_query_count": 1,
+      "error": null
+    },
+    {
+      "id": "H12",
+      "category": "hard",
+      "question": "How many customers placed orders in every one of the twelve calendar months from 2011-01 through 2011-12? Consider only non-cancelled positive-quantity orders with a recorded customer_id. Return the count of customers.",
+      "passed": false,
+      "strict_passed": false,
+      "failure_type": "wrong_result",
+      "agent_answer": "0",
+      "executed_queries": [
+        {
+          "sql": "SELECT COUNT(DISTINCT customer_id) FROM (SELECT customer_id, strftime('%Y-%m', invoice_date) AS month FROM retail_transactions WHERE invoice_no NOT LIKE 'C%' AND quantity > 0 AND customer_id IS NOT NULL GROUP BY customer_id, month HAVING COUNT(DISTINCT month) = 12)",
+          "columns": [
+            "COUNT(DISTINCT customer_id)"
+          ],
+          "rows": [
+            {
+              "COUNT(DISTINCT customer_id)": 0
+            }
+          ],
+          "row_count": 1,
+          "truncated": false,
+          "duration_ms": 321.1
+        }
+      ],
+      "expected_rows": [
+        {
+          "customers": 48
+        }
+      ],
+      "actual_rows": [
+        {
+          "COUNT(DISTINCT customer_id)": 0
+        }
+      ],
+      "latency_ms": 4860.63,
+      "input_tokens": 9411,
+      "output_tokens": 265,
+      "sql_query_count": 1,
+      "failed_sql_query_count": 0,
+      "error": null
+    }
+  ]
+}

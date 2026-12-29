@@ -275,3 +275,19 @@ Notes and limits:
   export Trace JSON. 3 UI tests -> 47 total.
 - Re-downloaded Qwen2.5-7B-Instruct to the GPU host for the dual-model comparison
   (local 7B vs gateway `fast/sn`); comparison runs pending.
+
+## 2026-12-29 (v1.5): dual-model comparison (7B vs gateway fast/sn)
+
+- Re-downloaded Qwen2.5-7B-Instruct (15 GB) to the GPU host; ran the final prompt +
+  routed mode on dev/test/hard with both backends (same code):
+  - Qwen2.5-7B: dev 26/28 (92.9%), test 10/13 (76.9%), hard 3/12 (25.0%, strict 16.7%);
+    latency 3.93 s dev / 9.94 s hard; tokens 9.8k/197 dev, 13.3k/600 hard; 4 failed SQL
+    on dev, 4 on hard.
+  - gateway fast/sn: dev 28/28 (100%), test 13/13 (100%), hard 12/12 (100%);
+    latency 2.96 s dev / 7.13 s hard; tokens 10.5k/373 dev, 10.9k/1,425 hard; 0 SQL errors.
+  - Failure family for 7B: multi-level subquery / window / median tasks (dev-17/25,
+    test-02/10/13, 9/12 hard).
+- Gateway does not expose a parameter count; model self-identifies as Shennong AI Model 4.0
+  ("small volume, high intelligence, low cost" in its system prompt) -> compare by
+  observed behaviour/latency/tokens, not claimed parameter size.
+- Reports: `reports/{dev,test,hard}-7b-routed.json`, `reports/{dev,test,hard}-gateway-final.json`.

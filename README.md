@@ -41,6 +41,31 @@ guardrail, and a held-out test split.
 - Reports: `reports/dev-gateway-{none,tool,routed,routed-v2}.json`,
   `reports/test-gateway-routed.json`.
 
+## Dual-model adaptation: local 7B vs gateway model (`fast/sn`)
+
+The same agent/eval stack runs on two model backends: local `Qwen2.5-7B-Instruct`
+(`--provider transformers`) and the gateway-served `fast/sn` (`--provider openai-compatible`),
+selected per run via model_factory (and via the UI model selector). All rows below use
+the same final prompt + `--knowledge-mode routed`:
+
+| split | Qwen2.5-7B (local, small) | gateway `fast/sn` |
+|---|---|---|
+| dev (28) | 26/28 = **92.9%** (strict 92.9%; fails dev-17, dev-25) | **28/28 = 100%** |
+| test (13) | 10/13 = **76.9%** (fails test-02, test-10, test-13) | **13/13 = 100%** |
+| hard (12) | 3/12 = **25.0%** (strict 16.7%; fails 9/12) | **12/12 = 100%** |
+| mean latency dev / hard | 3.93 s / 9.94 s | 2.96 s / 7.13 s |
+| mean tokens in/out (dev) | 9,846 / 197 | 10,484 / 373 |
+| mean tokens in/out (hard) | 13,349 / 600 | 10,888 / 1,425 |
+
+Reading: the 7B model handles single-table filtering/aggregation but fails multi-level
+subquery, window-function and median tasks (dev-17/25, test-02/10/13, 9/12 hard); the
+gateway model passes all 53 questions with fewer failed SQL attempts and fewer retries.
+The 7B side emits fewer output tokens per answer, so a natural cost/quality design is a
+two-tier router (small model for easy questions, escalate on failure/guardrail/abstain).
+Note: the gateway does not expose a parameter count; its system prompt self-identifies as
+"Shennong AI Model 4.0", so this is compared by observable behaviour, latency and tokens,
+not by claimed parameter size. Reports: `reports/*-7b-routed.json`, `reports/*-gateway-final.json`.
+
 ## Hard challenge set (12 hand-written hard questions)
 
 `benchmarks/hard_cases.json` adds 12 deliberately harder questions using window
